@@ -48,7 +48,8 @@ def publish_project(project, site):
     metadata = {'id': project.id, 'project': project.id, 'name': project.name}
     folder = project.work / 'postprocess'
     catalogue = publish([folder / 'archive_tiff', folder / 'tiff'], destination,
-                        grid=f'{dx:g}x{dy:g}', domain=metadata, ranges=project.display.get('ranges'))
+                        grid=f'{dx:g}x{dy:g}', domain=metadata, ranges=project.display.get('ranges'),
+                        swe_scale=project.display.get('swe_scale'))
     for directory in (site, site / 'data', site / 'data' / project.id):
         directory.chmod(0o755)
     # The domain becomes discoverable only after its complete catalogue exists.

@@ -23,6 +23,7 @@ from rasterio.shutil import copy as raster_copy
 from rasterio.warp import transform_bounds
 
 from .cog_store import atomic_json, cleanup_locked, make_assets_public, store_lock
+from .colour_scale import seasonal_swe_range, swe_scale_config
 
 VARIABLES = {
     "swe": {"label": "SWE", "title": "Snow water equivalent", "unit": "mm", "range": [0, 400], "palette": "snow"},
@@ -191,12 +192,14 @@ def convert(source: Path, destination: Path) -> dict:
 def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None = None,
             base_url: str | None = None, now: datetime | None = None,
             grid: str = DEFAULT_GRID, weekly_days: int | None = None,
-            domain: dict | None = None, ranges: dict | None = None) -> dict:
+            domain: dict | None = None, ranges: dict | None = None,
+            swe_scale: dict | None = None) -> dict:
     if not 1 <= days <= 366:
         raise ValueError("days must be between 1 and 366")
     if weekly_days is not None and not 0 <= weekly_days <= 366:
         raise ValueError("weekly_days must be None or between 0 and 366")
     resolution = grid_resolution(grid)
+    swe_scale = swe_scale_config(swe_scale)
     for variable, span in (ranges or {}).items():
         if variable not in VARIABLES or len(span) != 2 or not all(math.isfinite(v) for v in span) or span[0] >= span[1]:
             raise ValueError('Invalid variable colour range')
@@ -231,6 +234,12 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
             raise ValueError(f"No timestamped SnowCast TIFFs or existing catalogue assets found for grid {grid}")
         latest = datetime.fromisoformat(max(times).replace("Z", "+00:00"))
         year_start = hydrological_year_start(latest)
+        previous_swe_upper = None
+        if previous and hydrological_year_start(datetime.fromisoformat(
+                previous['latest_time'].replace('Z', '+00:00'))) == year_start:
+            previous_swe = next((v for v in previous['variables'] if v['id'] == 'swe'), None)
+            if previous_swe:
+                previous_swe_upper = previous_swe['range'][1]
         # At the September rollover, do not fill the recent window with dates
         # from the previous hydrological year (including missing UI slots).
         window_days = min(days, (latest.astimezone(UTC).date() - year_start).days + 1)
@@ -269,8 +278,12 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
                 asset["bytes"] = (output / asset["path"]).stat().st_size
             if retained:
                 validate_alignment(retained, variable)
-                variables.append({"id": variable, **settings,
-                                  "range": (ranges or {}).get(variable, settings['range']), "assets": retained})
+                definition = {"id": variable, **settings,
+                              "range": (ranges or {}).get(variable, settings['range']), "assets": retained}
+                if variable == 'swe' and swe_scale['mode'] == 'seasonal':
+                    definition['range'], definition['range_policy'] = seasonal_swe_range(
+                        retained, output, definition['range'], previous_swe_upper, year_start, swe_scale)
+                variables.append(definition)
         all_bounds = [a["bounds"] for v in variables for a in v["assets"]]
         # Conversion/backfill can take hours; grace starts when this catalogue
         # actually replaces the old references, not when conversion started.

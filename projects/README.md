@@ -108,8 +108,56 @@ PATH inside the job environment. Commands use argument arrays, not shell strings
 | `postprocess` | `variables`, `source_resolution`, `method`, `recent_steps`, `exporter`, optional topology `mesh`, `grid`, `ascii`, `job` |
 | `grid` | `crs`, `[dx, dy]` `resolution`, optional `[west, south, east, north]` `bounds`, `resampling` |
 | `ascii` | `enabled` (false), `variables` (`swe`, `t`), `resolution` (0.036 degrees) |
-| `display` | Suggested `ranges` for `swe`, `snowdepthavg`, and `t` |
+| `display` | `ranges` for `swe`, `snowdepthavg`, and `t`; optional `swe_scale` policy (seasonal by default) |
 | `notifications` | Optional `webhook_env` environment-variable name |
+
+## Seasonal SWE colour scale
+
+`snowcast publish` automatically raises each project's SWE upper colour limit
+as its snowpack grows. The defaults are the **95th percentile**, rounded **up to
+200 mm increments**, with the existing 400 mm upper limit as a minimum. For
+example, a percentile of 450 mm gives a 0–600 mm scale; 601 mm raises it to
+0–800 mm. The upper limit never falls within the same September–August
+hydrological year, including during melt or when an older peak date is pruned.
+It resets when the latest model date enters a new year on September 1, regardless
+of when publication runs. All dates in the current catalogue share this scale.
+
+For each published SWE raster, the calculation uses the nearest-rank percentile
+of full-resolution **physical SWE in mm**, after scale/offset. Valid zeros count;
+nodata, masked cells, NaN/Inf and negative SWE do not. Cells have equal weight;
+this is not an area-weighted statistic or a confidence interval. Values above
+the colour limit keep their actual raster/point/download values and use the top
+colour. Snow-depth and temperature ranges remain configured fixed ranges.
+
+The following settings are optional; omitting `swe_scale` enables these defaults:
+
+```json
+"display": {
+  "ranges": {"swe": [0, 400], "snowdepthavg": [0, 2], "t": [-25, 10]},
+  "swe_scale": {"mode": "seasonal", "percentile": 95, "step_mm": 200}
+}
+```
+
+In seasonal mode, `ranges.swe[1]` is the minimum upper limit, rounded up to a
+step. Set it to 200 to start at 0–200 mm instead. The lower endpoint is preserved.
+Use `"swe_scale": {"mode": "fixed"}` to make `ranges.swe` an exact fixed range.
+The percentile must be greater than 0 and at most 100; `step_mm` must be a positive
+integer. Changing either statistic setting recomputes cached bounds but does
+not lower the season's accumulated upper limit.
+
+On upgrade, all retained SWE COGs are scanned once, block by block, and the
+largest per-date percentile seeds the scale. Subsequent publications reuse
+per-asset statistics and scan only new/revised COGs. This does **not** re-encode
+or rename existing rasters. The running upper limit and statistics live in
+`STAGING/data/PROJECT/catalog.json`; keep local staging when clearing/rebuilding
+the remote site. Deleting staging loses peaks no longer present in retained
+data. The first scan cannot recover dates pruned before this feature was enabled.
+
+After updating the installed runner, publish each project normally. Existing
+web UIs read the new range from the catalogue; no model rerun or UI build is needed.
+The shared overview uses the widest project range unless the site explicitly sets
+`overview_ranges.swe`. Remove that override and run `snowcast site configure
+sites/snowcast.json --upload` if the overview should grow automatically too.
 
 ## CHM base configuration and overrides
 

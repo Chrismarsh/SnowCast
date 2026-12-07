@@ -130,8 +130,15 @@ IDs must be unique. TVC is your own project and is not supplied by the example.
 See the [project guide](../projects/README.md) to create/validate model projects.
 
 `staging` must be outside every project's `work/` directory. Later projects in
-the list draw above earlier ones where domains overlap. `overview_ranges` can
-set the shared overview scale; named projects retain their configured scales.
+the list draw above earlier ones where domains overlap. Without an override,
+the shared overview uses the widest project scale. `overview_ranges` can set a
+fixed shared overview scale; named projects retain their own scales. SWE scales
+now grow automatically at publication using each project's 95th percentile in
+200 mm steps, keeping the season's highest limit until September 1. See
+[seasonal SWE colour scales](../projects/README.md#seasonal-swe-colour-scale)
+for the minimum, fixed-mode opt-out, and upgrade behaviour. Remove an existing
+`overview_ranges.swe` override if the shared overview should grow too, then
+configure the site with `--upload` before republishing.
 
 Omitting `observations` uses the installed registry and default cache. Optional
 registry/cache overrides are described [below](#observation-datasets). Set
