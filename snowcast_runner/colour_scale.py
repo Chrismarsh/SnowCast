@@ -5,6 +5,8 @@ import math
 
 
 DEFAULT_SWE_SCALE = {'mode': 'rolling', 'percentile': 95, 'step_mm': 200, 'window_days': 21}
+# Version 1 included snow-free pixels in the percentile population.
+SWE_BOUND_VERSION = 2
 
 
 def swe_scale_config(raw=None):
@@ -34,7 +36,7 @@ def scale_start(latest, year_start, config):
 
 
 def matching_bound(bound, config):
-    return (isinstance(bound, dict) and bound.get('version') == 1
+    return (isinstance(bound, dict) and bound.get('version') == SWE_BOUND_VERSION
             and bound.get('percentile') == config['percentile']
             and bound.get('step_mm') == config['step_mm'])
 
@@ -42,20 +44,23 @@ def matching_bound(bound, config):
 def swe_upper_bound(path, percentile, step_mm):
     """Exact nearest-rank percentile rounded UP to a display step, in physical mm.
 
-    Count native-resolution pixels in (0, step], (step, 2*step], ... bins,
-    with a separate zero bin. The first bin containing the percentile rank is
+    Count positive native-resolution pixels in (0, step], (step, 2*step], ...
+    bins. The first bin containing the percentile rank is
     exactly ceil(Q / step) * step; no sorting/holding of the full grid or
     sampling of averaged overviews is needed. Memory holds one raster block
     and a sparse counter (one entry per occupied display interval).
 
-    Snow-free cells count. Nodata, explicit masks, NaN/Inf and negative physical
-    SWE do not. Each raster cell has equal weight, not geographic area weight.
+    Snow-free cells are excluded after physical scale/offset conversion, as are
+    nodata, explicit masks, NaN/Inf and negative SWE. Each positive raster cell
+    has equal weight, not geographic area weight. Count valid zero cells only
+    to distinguish a snow-free raster (upper 0) from missing data (upper None).
     """
     import numpy as np
     import rasterio
 
     counts = Counter()
-    total = 0
+    valid_cells = 0
+    snow_cells = 0
     with rasterio.open(path) as source:
         for _, window in source.block_windows(1):
             raw = source.read(1, window=window, masked=True)
@@ -71,12 +76,14 @@ def swe_upper_bound(path, percentile, step_mm):
                     values = values[values != float(np.float32(source.nodata))]
                 values = values * source.scales[0] + source.offsets[0]
             values = values[np.isfinite(values) & (values >= 0)]
-            total += values.size
+            valid_cells += values.size
+            values = values[values > 0]
+            snow_cells += values.size
             bins, frequencies = np.unique(np.ceil(values / step_mm), return_counts=True)
             counts.update({float(b): int(n) for b, n in zip(bins, frequencies)})
-    upper = None
-    if total:
-        rank = math.ceil(total * percentile / 100)
+    upper = 0 if valid_cells else None
+    if snow_cells:
+        rank = math.ceil(snow_cells * percentile / 100)
         cumulative = 0
         for bin_number, count in sorted(counts.items()):
             cumulative += count
@@ -85,8 +92,8 @@ def swe_upper_bound(path, percentile, step_mm):
                 if not math.isfinite(upper):
                     raise ValueError(f'SWE display limit is not finite: {path}')
                 break
-    return {'version': 1, 'percentile': percentile, 'step_mm': step_mm,
-            'valid_cells': int(total), 'upper_mm': upper}
+    return {'version': SWE_BOUND_VERSION, 'percentile': percentile, 'step_mm': step_mm,
+            'valid_cells': int(valid_cells), 'snow_cells': int(snow_cells), 'upper_mm': upper}
 
 
 def swe_colour_range(observations, baseline, previous, latest, year_start, config):
@@ -122,7 +129,8 @@ def swe_colour_range(observations, baseline, previous, latest, year_start, confi
         if not matching_bound(bound, config):
             if (cached and cached['datetime'] == stamp
                     and cached['source_sha256'] == observation['source_sha256']):
-                bound = {key: cached[key] for key in ('version', 'percentile', 'step_mm', 'valid_cells', 'upper_mm')}
+                bound = {key: cached[key] for key in ('version', 'percentile', 'step_mm',
+                                                     'valid_cells', 'snow_cells', 'upper_mm')}
             else:
                 print(f"SWE colour scale: measuring {stamp}…", flush=True)
                 bound = swe_upper_bound(observation['path'], config['percentile'], step)
@@ -145,5 +153,5 @@ def swe_colour_range(observations, baseline, previous, latest, year_start, confi
               'history': [history[day] for day in sorted(history)]}
     period = f"{config['window_days']}-day window" if config['mode'] == 'rolling' else f'season {year_start}'
     print(f"SWE colour scale: {span[0]:g}–{upper:g} mm "
-          f"({config['percentile']:g}th percentile, {step} mm steps; {period})", flush=True)
+          f"({config['percentile']:g}th percentile of positive SWE, {step} mm steps; {period})", flush=True)
     return span, policy

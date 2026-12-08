@@ -114,8 +114,9 @@ PATH inside the job environment. Commands use argument arrays, not shell strings
 ## Rolling SWE colour scale
 
 `snowcast publish` automatically adjusts each project's SWE upper colour limit
-using the **highest daily 95th percentile in the latest 21 model days**, rounded
-**up to 200 mm increments**, with the existing 400 mm upper limit as a minimum.
+using the **highest daily 95th percentile of positive SWE in the latest 21 model
+days**, rounded **up to 200 mm increments**, with the existing 400 mm upper limit
+as a minimum.
 This follows winter accumulation and spring melt without rescaling independently
 for every date. It is a rolling maximum of daily spatial percentiles, not one
 percentile pooled over three weeks of pixels.
@@ -129,9 +130,11 @@ the current catalogue share this scale; older weekly archive peaks outside the
 window may therefore use the top colour.
 
 For each available daily SWE raster, the calculation uses the nearest-rank percentile
-of full-resolution **physical SWE in mm**, after scale/offset. Valid zeros count;
-nodata, masked cells, NaN/Inf and negative SWE do not. Cells have equal weight;
-this is not an area-weighted statistic or a confidence interval. Values above
+of full-resolution **positive physical SWE in mm**, after scale/offset. Zero-SWE
+cells are excluded, along with nodata, masked cells, NaN/Inf and negative SWE.
+Every strictly positive value counts; there is no additional snow threshold.
+Cells have equal weight; this is not an area-weighted statistic or a confidence
+interval. Values above
 the colour limit keep their actual raster/point/download values and use the top
 colour. Snow-depth and temperature ranges remain configured fixed ranges.
 
@@ -158,9 +161,13 @@ bounds from other settings are not reused. Expanding the window cannot recover
 missing daily rasters whose statistics have already expired.
 
 On upgrade, available daily SWE within the window is scanned block by block.
-Existing COG statistics are reused. Unretained daily source TIFFs can supply
-statistics without creating or uploading extra COGs; they are interpreted with
-the same Float32 encoding. Only the latest timestamp in each UTC day counts.
+Only statistics using the current positive-SWE calculation are reused. Old
+zero-inclusive statistics are invalidated automatically, including cached daily
+history; republishing recomputes them wherever a source TIFF or COG remains.
+Old summaries whose rasters no longer exist cannot be converted and are omitted.
+Unretained daily source TIFFs can supply statistics without creating or uploading
+extra COGs; they are interpreted with the same Float32 encoding. Only the latest
+timestamp in each UTC day counts.
 Subsequent publications reuse cached statistics, with source hashes detecting
 revisions. This does **not** re-encode or rename existing rasters.
 
@@ -170,8 +177,10 @@ until they leave the scale window, so pruning a raster does not drop its peak
 early. Keep local staging when rebuilding the remote site. First publication
 cannot recover a daily bound if neither its source nor its COG survives.
 Missing days are omitted, not treated as zero. If the entire window has no valid
-SWE, the previous same-season range is held until data resume; valid zero-SWE
-cells do permit the scale to return to its minimum.
+SWE, the previous same-season range is held until data resume. A valid all-zero
+raster contributes a zero upper bound, allowing the scale to return to its
+minimum once earlier snowy days leave the window. This distinguishes complete
+melt from missing data without including zeros in the percentile population.
 
 After updating the installed runner, publish each project normally. Existing
 web UIs read the new range from the catalogue; no model rerun or UI build is needed.

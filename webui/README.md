@@ -616,10 +616,11 @@ cover site navigation, full-domain reset, date/point preservation, and dismissal
   They are regridded values, not original CHM triangle values.
 - Colours use one range per variable across all dates in a publication, with
   nearest-neighbour display interpolation. By default, the publisher sets SWE's
-  upper limit from the highest daily 95th percentile in the latest 21 model days,
-  rounded up in 200 mm steps. It can decrease during melt as older peaks leave
-  the window, which never crosses September 1. The existing UI reads this range
-  directly from the catalogue. Overviews may aggregate pixels; the point value
+  upper limit from the highest daily 95th percentile of positive SWE in the latest
+  21 model days, rounded up in 200 mm steps. It can decrease during melt as older peaks leave
+  the window, which never crosses September 1. Zero-SWE pixels are excluded from
+  the percentile regardless of the viewer's **Hide zero snow** setting. The existing
+  UI reads this range directly from the catalogue. Overviews may aggregate pixels; the point value
   never depends on map zoom. Zero and nodata are distinct.
 - SWE, snow depth, and temperature use transparent missing-data pixels in both
   renderers. The WebGL colour expression explicitly checks the validity band

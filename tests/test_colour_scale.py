@@ -33,7 +33,7 @@ def publish(source, output, **kwargs):
     return publisher.publish([source], output, **kwargs)['variables'][0]
 
 
-@pytest.mark.parametrize('value,expected', [(0, 0), (200, 200), (200.01, 400), (599, 600), (600.01, 800)])
+@pytest.mark.parametrize('value,expected', [(0.01, 200), (200, 200), (200.01, 400), (599, 600), (600.01, 800)])
 def test_outliers_do_not_control_nearest_rank_bound(tmp_path, value, expected):
     values = np.full(1024, value)
     values[:40] = 1e8  # Less than 5%; not a maximum or mean + standard deviation.
@@ -41,15 +41,17 @@ def test_outliers_do_not_control_nearest_rank_bound(tmp_path, value, expected):
     result = colour_scale.swe_upper_bound(source, 95, 200)
     assert result['upper_mm'] == expected
     assert result['valid_cells'] == 1024
+    assert result['snow_cells'] == 1024
 
 
 def test_exact_percentile_counts_native_cells_across_blocks_and_ignores_overviews(tmp_path):
     values = np.random.default_rng(18).uniform(0, 1800, 1024).astype('float32')
+    values[::2] = 0  # Snow-free pixels must not dilute any percentile.
     source = raster(tmp_path, values)
     with rasterio.open(source, 'r+') as dataset:
         dataset.build_overviews([2, 4, 8], Resampling.average)
     for percentile in (5, 50, 95, 100):
-        expected = np.ceil(np.quantile(values, percentile / 100, method='inverted_cdf') / 200) * 200
+        expected = np.ceil(np.quantile(values[values > 0], percentile / 100, method='inverted_cdf') / 200) * 200
         assert colour_scale.swe_upper_bound(source, percentile, 200)['upper_mm'] == expected
 
 
@@ -69,12 +71,30 @@ def test_masks_nodata_finite_values_and_physical_scale_offset(tmp_path):
     assert colour_scale.swe_upper_bound(source, 95, 200)['valid_cells'] == 7
 
 
-def test_zero_snow_counts_and_all_invalid_has_no_percentile(tmp_path):
+def test_zero_snow_is_excluded_from_percentile(tmp_path):
     source = raster(tmp_path, [0] * 1000 + [5000] * 24)
-    assert colour_scale.swe_upper_bound(source, 95, 200)['upper_mm'] == 0
+    bound = colour_scale.swe_upper_bound(source, 95, 200)
+    assert bound['upper_mm'] == 5000
+    assert bound['valid_cells'] == 1024
+    assert bound['snow_cells'] == 24
+
+
+@pytest.mark.parametrize('scale,offset,raw_zero,raw_snow', [(10, -100, 10, 60), (-10, 100, 10, -40)])
+def test_zeros_are_excluded_after_physical_scale_offset(tmp_path, scale, offset, raw_zero, raw_snow):
+    source = raster(tmp_path, [raw_zero] * 1000 + [raw_snow] * 24, scale=scale, offset=offset)
+    bound = colour_scale.swe_upper_bound(source, 95, 200)
+    assert bound['upper_mm'] == 600  # Positive SWE is 500 mm in both encodings.
+    assert bound['valid_cells'] == 1024
+    assert bound['snow_cells'] == 24
+
+
+def test_all_zero_snow_has_zero_bound_but_all_invalid_has_no_bound(tmp_path):
+    source = raster(tmp_path, [0] * 1024)
+    bound = colour_scale.swe_upper_bound(source, 95, 200)
+    assert bound['upper_mm'] == 0 and bound['valid_cells'] == 1024 and bound['snow_cells'] == 0
     source = raster(tmp_path, [-9999] * 1024)
     bound = colour_scale.swe_upper_bound(source, 95, 200)
-    assert bound['upper_mm'] is None and bound['valid_cells'] == 0
+    assert bound['upper_mm'] is None and bound['valid_cells'] == 0 and bound['snow_cells'] == 0
     assert publish(source.parent, tmp_path / 'site')['range'] == [0, 400]
 
 
@@ -262,6 +282,35 @@ def test_changing_percentile_or_step_invalidates_cached_bound(tmp_path):
     high = publish(source, output, swe_scale={'percentile': 95, 'step_mm': 250})
     assert high['range'] == [0, 1000]
     assert high['assets'][0]['swe_display_bound']['step_mm'] == 250
+
+
+def test_upgrade_recomputes_zero_inclusive_asset_and_history_caches(tmp_path, monkeypatch):
+    source, output = tmp_path / 'input', tmp_path / 'site'
+    # One unretained source and one retained COG exercise both cache paths.
+    raster(source, [0] * 1000 + [850] * 24, '20261101T230000')
+    latest_source = raster(source, [0] * 1000 + [650] * 24, '20261102T230000')
+    publish(source, output, days=1, weekly_days=0)
+    catalogue_path = output / 'catalog.json'
+    legacy = json.loads(catalogue_path.read_text())
+    variable = legacy['variables'][0]
+    variable['range'] = [0, 400]
+    for bound in [*variable['range_policy']['history'], variable['assets'][0]['swe_display_bound']]:
+        bound.update(version=1, upper_mm=0)
+        bound.pop('snow_cells')
+    catalogue_path.write_text(json.dumps(legacy))
+    latest_source.unlink()  # Recompute the retained date directly from its COG.
+    asset_path = output / variable['assets'][0]['path']
+    before = asset_path.read_bytes(), asset_path.stat().st_mtime_ns
+
+    upgraded = publish(source, output, days=1, weekly_days=0)
+    assert upgraded['range'] == [0, 1000]
+    assert (asset_path.read_bytes(), asset_path.stat().st_mtime_ns) == before
+    history = upgraded['range_policy']['history']
+    assert [h['upper_mm'] for h in history] == [1000, 800]
+    assert all(h['version'] == 2 and h['valid_cells'] == 1024 and h['snow_cells'] == 24 for h in history)
+    assert upgraded['assets'][0]['swe_display_bound']['upper_mm'] == 800
+    monkeypatch.setattr(colour_scale, 'swe_upper_bound', lambda *a: pytest.fail('Upgraded bound was rescanned'))
+    assert publish(source, output, days=1, weekly_days=0) == upgraded
 
 
 def test_failed_statistics_preserve_old_catalogue(tmp_path, monkeypatch):
