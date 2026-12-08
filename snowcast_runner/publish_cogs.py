@@ -23,7 +23,7 @@ from rasterio.shutil import copy as raster_copy
 from rasterio.warp import transform_bounds
 
 from .cog_store import atomic_json, cleanup_locked, make_assets_public, store_lock
-from .colour_scale import seasonal_swe_range, swe_scale_config
+from .colour_scale import scale_start, swe_colour_range, swe_scale_config
 
 VARIABLES = {
     "swe": {"label": "SWE", "title": "Snow water equivalent", "unit": "mm", "range": [0, 400], "palette": "snow"},
@@ -234,12 +234,10 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
             raise ValueError(f"No timestamped SnowCast TIFFs or existing catalogue assets found for grid {grid}")
         latest = datetime.fromisoformat(max(times).replace("Z", "+00:00"))
         year_start = hydrological_year_start(latest)
-        previous_swe_upper = None
-        if previous and hydrological_year_start(datetime.fromisoformat(
+        previous_swe = None
+        if previous and previous.get('grid') == grid and hydrological_year_start(datetime.fromisoformat(
                 previous['latest_time'].replace('Z', '+00:00'))) == year_start:
             previous_swe = next((v for v in previous['variables'] if v['id'] == 'swe'), None)
-            if previous_swe:
-                previous_swe_upper = previous_swe['range'][1]
         # At the September rollover, do not fill the recent window with dates
         # from the previous hydrological year (including missing UI slots).
         window_days = min(days, (latest.astimezone(UTC).date() - year_start).days + 1)
@@ -247,10 +245,12 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
             set(assets.get(variable, {})) | {stamp for name, stamp in candidates if name == variable},
             latest, days, weekly_days if variable in ("swe", "snowdepthavg") else 0,
         ) for variable in VARIABLES}
+        source_hashes = {}
         for (variable, stamp), source in sorted(candidates.items()):
             if stamp not in selected[variable]:
                 continue
             digest = dataset_sha256(source)
+            source_hashes[(variable, stamp)] = digest
             current = assets.setdefault(variable, {}).get(stamp)
             if (current and current.get("source_sha256") == digest
                     and current.get("cog_encoding") == COG_ENCODING and (output / current["path"]).exists()):
@@ -280,9 +280,31 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
                 validate_alignment(retained, variable)
                 definition = {"id": variable, **settings,
                               "range": (ranges or {}).get(variable, settings['range']), "assets": retained}
-                if variable == 'swe' and swe_scale['mode'] == 'seasonal':
-                    definition['range'], definition['range_policy'] = seasonal_swe_range(
-                        retained, output, definition['range'], previous_swe_upper, year_start, swe_scale)
+                if variable == 'swe' and swe_scale['mode'] != 'fixed':
+                    # Statistics retain daily information independently of the
+                    # daily/weekly COG policy. Backfills can read unretained
+                    # original TIFFs without generating/uploading extra COGs.
+                    cutoff = scale_start(latest, year_start, swe_scale).isoformat()
+                    swe_sources = {stamp: path for (name, stamp), path in candidates.items() if name == 'swe'}
+                    daily = {}
+                    for stamp in sorted(set(assets['swe']) | set(swe_sources)):
+                        if cutoff <= stamp[:10] <= latest.date().isoformat():
+                            daily[stamp[:10]] = stamp
+                    observations = []
+                    for stamp in daily.values():
+                        asset = assets['swe'].get(stamp)
+                        source = swe_sources.get(stamp)
+                        if source:
+                            digest = source_hashes.get(('swe', stamp)) or dataset_sha256(source)
+                            if asset and asset.get('source_sha256') != digest:
+                                asset = None
+                        else:
+                            digest = asset.get('source_sha256')
+                        path = output / asset['path'] if asset else source
+                        observations.append({'datetime': stamp, 'source_sha256': digest,
+                                             'path': path, 'asset': asset})
+                    definition['range'], definition['range_policy'] = swe_colour_range(
+                        observations, definition['range'], previous_swe, latest, year_start, swe_scale)
                 variables.append(definition)
         all_bounds = [a["bounds"] for v in variables for a in v["assets"]]
         # Conversion/backfill can take hours; grace starts when this catalogue

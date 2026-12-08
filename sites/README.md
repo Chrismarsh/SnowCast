@@ -133,11 +133,12 @@ See the [project guide](../projects/README.md) to create/validate model projects
 the list draw above earlier ones where domains overlap. Without an override,
 the shared overview uses the widest project scale. `overview_ranges` can set a
 fixed shared overview scale; named projects retain their own scales. SWE scales
-now grow automatically at publication using each project's 95th percentile in
-200 mm steps, keeping the season's highest limit until September 1. See
-[seasonal SWE colour scales](../projects/README.md#seasonal-swe-colour-scale)
+now adjust at publication using the highest daily 95th percentile in each
+project's latest 21 model days, rounded up to 200 mm steps. The scale can rise
+with accumulation and fall as older peaks leave the window during melt. See
+[rolling SWE colour scales](../projects/README.md#rolling-swe-colour-scale)
 for the minimum, fixed-mode opt-out, and upgrade behaviour. Remove an existing
-`overview_ranges.swe` override if the shared overview should grow too, then
+`overview_ranges.swe` override if the shared overview should adjust too, then
 configure the site with `--upload` before republishing.
 
 Omitting `observations` uses the installed registry and default cache. Optional

@@ -15,8 +15,8 @@ zero wherever data is valid. SWE and snow depth use brown for decreases and
 blue for increases. Air temperature uses blue for cooling and red for warming.
 The neutral midpoint is zero. Symmetric colour limits stay fixed across pairs
 within a publication: ±the SWE range width (initially ±400 mm by default),
-±2 m snow depth and ±35 °C temperature. SWE's range can grow between publications
-with the [seasonal colour scale](../projects/README.md#seasonal-swe-colour-scale).
+±2 m snow depth and ±35 °C temperature. SWE's range can rise or fall between
+publications with the [rolling colour scale](../projects/README.md#rolling-swe-colour-scale).
 
 The browser range-reads the two existing numeric COGs and subtracts aligned
 native tiles before styling and map reprojection, with both WebGL and Canvas
@@ -615,9 +615,10 @@ cover site navigation, full-domain reset, date/point preservation, and dismissal
   affine/CRS transformation, nodata/mask handling, and scale/offset applied.
   They are regridded values, not original CHM triangle values.
 - Colours use one range per variable across all dates in a publication, with
-  nearest-neighbour display interpolation. By default, the publisher raises
-  SWE's upper limit to the 95th percentile in 200 mm steps and holds the maximum
-  until the next September–August model year. The existing UI reads this range
+  nearest-neighbour display interpolation. By default, the publisher sets SWE's
+  upper limit from the highest daily 95th percentile in the latest 21 model days,
+  rounded up in 200 mm steps. It can decrease during melt as older peaks leave
+  the window, which never crosses September 1. The existing UI reads this range
   directly from the catalogue. Overviews may aggregate pixels; the point value
   never depends on map zoom. Zero and nodata are distinct.
 - SWE, snow depth, and temperature use transparent missing-data pixels in both

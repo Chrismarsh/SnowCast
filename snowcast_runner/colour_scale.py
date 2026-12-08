@@ -1,9 +1,10 @@
-"""Seasonal SWE display limits, independent of the immutable raster encoding."""
+"""Rolling SWE display limits, independent of the immutable raster encoding."""
 from collections import Counter
+from datetime import timedelta
 import math
 
 
-DEFAULT_SWE_SCALE = {'mode': 'seasonal', 'percentile': 95, 'step_mm': 200}
+DEFAULT_SWE_SCALE = {'mode': 'rolling', 'percentile': 95, 'step_mm': 200, 'window_days': 21}
 
 
 def swe_scale_config(raw=None):
@@ -11,16 +12,31 @@ def swe_scale_config(raw=None):
     if raw is None:
         raw = {}
     if not isinstance(raw, dict) or set(raw) - DEFAULT_SWE_SCALE.keys():
-        raise ValueError('display.swe_scale must contain only mode, percentile and step_mm')
+        raise ValueError('display.swe_scale must contain only mode, percentile, step_mm and window_days')
     config = {**DEFAULT_SWE_SCALE, **raw}
-    if config['mode'] not in ('seasonal', 'fixed'):
-        raise ValueError('display.swe_scale.mode must be seasonal or fixed')
+    if config['mode'] not in ('rolling', 'seasonal', 'fixed'):
+        raise ValueError('display.swe_scale.mode must be rolling, seasonal or fixed')
     percentile = config['percentile']
     if type(percentile) not in (int, float) or not math.isfinite(percentile) or not 0 < percentile <= 100:
         raise ValueError('display.swe_scale.percentile must be greater than 0 and at most 100')
     if type(config['step_mm']) is not int or config['step_mm'] <= 0:
         raise ValueError('display.swe_scale.step_mm must be a positive integer')
+    if type(config['window_days']) is not int or not 1 <= config['window_days'] <= 366:
+        raise ValueError('display.swe_scale.window_days must be an integer between 1 and 366')
     return config
+
+
+def scale_start(latest, year_start, config):
+    """Inclusive model-day cutoff; never extend into the previous snow season."""
+    if config['mode'] == 'seasonal':
+        return year_start
+    return max(year_start, latest.date() - timedelta(days=config['window_days'] - 1))
+
+
+def matching_bound(bound, config):
+    return (isinstance(bound, dict) and bound.get('version') == 1
+            and bound.get('percentile') == config['percentile']
+            and bound.get('step_mm') == config['step_mm'])
 
 
 def swe_upper_bound(path, percentile, step_mm):
@@ -48,6 +64,11 @@ def swe_upper_bound(path, percentile, step_mm):
             # the viewer by checking both, before physical scale/offset.
             values = values[np.isfinite(values) & (values != source.nodata)]
             with np.errstate(over='ignore', invalid='ignore'):
+                # Unretained source TIFFs may be Float64. Match the published
+                # Float32 encoding without creating another COG just for stats.
+                values = values.astype('float32').astype('float64')
+                if source.nodata is not None:
+                    values = values[values != float(np.float32(source.nodata))]
                 values = values * source.scales[0] + source.offsets[0]
             values = values[np.isfinite(values) & (values >= 0)]
             total += values.size
@@ -68,32 +89,61 @@ def swe_upper_bound(path, percentile, step_mm):
             'valid_cells': int(total), 'upper_mm': upper}
 
 
-def seasonal_swe_range(assets, output, baseline, previous_upper, year_start, config):
-    """Cache per-asset bounds and persist the season's high-water mark in catalog.json.
+def swe_colour_range(observations, baseline, previous, latest, year_start, config):
+    """Keep a rolling maximum of daily spatial percentiles, not pooled pixels.
 
-    All retained SWE dates seed the first publication after upgrading. Thereafter
-    the previous range preserves peaks even after those dates leave retention or
-    their sources are revised. Model dates, never publication wall time, choose
-    the September rollover. Removing local staging loses this accumulated state.
+    Observations supply local paths and source hashes; only compact daily bounds
+    go into public history. These survive COG/source pruning until their model
+    dates leave the window. Revisions replace a day's bound rather than keeping
+    its old peak. The latest timestamp wins when a model day has multiple outputs.
+    The caller passes previous state only for the same grid and hydrological year.
     """
     step = config['step_mm']
     upper = max(step, math.ceil(baseline[1] / step) * step)
-    if previous_upper is not None:
-        upper = max(upper, math.ceil(previous_upper / step) * step)
+    cutoff = scale_start(latest, year_start, config).isoformat()
+    latest_day = latest.date().isoformat()
+    history = {}
+    for entry in (previous or {}).get('range_policy', {}).get('history', []):
+        day = entry['datetime'][:10]
+        if cutoff <= day <= latest_day and matching_bound(entry, config):
+            if day not in history or entry['datetime'] > history[day]['datetime']:
+                history[day] = entry
 
-    for asset in assets:
-        bound = asset.get('swe_display_bound')
-        if not (isinstance(bound, dict) and bound.get('version') == 1
-                and bound.get('percentile') == config['percentile'] and bound.get('step_mm') == step):
-            print(f"SWE colour scale: measuring {asset['datetime']}…", flush=True)
-            bound = swe_upper_bound(output / asset['path'], config['percentile'], step)
+    for observation in sorted(observations, key=lambda entry: entry['datetime']):
+        stamp = observation['datetime']
+        day = stamp[:10]
+        if not cutoff <= day <= latest_day:
+            continue
+        cached = history.get(day)
+        if cached and cached['datetime'] > stamp:
+            continue
+        asset = observation.get('asset')
+        bound = asset.get('swe_display_bound') if asset else None
+        if not matching_bound(bound, config):
+            if (cached and cached['datetime'] == stamp
+                    and cached['source_sha256'] == observation['source_sha256']):
+                bound = {key: cached[key] for key in ('version', 'percentile', 'step_mm', 'valid_cells', 'upper_mm')}
+            else:
+                print(f"SWE colour scale: measuring {stamp}…", flush=True)
+                bound = swe_upper_bound(observation['path'], config['percentile'], step)
+        if asset is not None:
             asset['swe_display_bound'] = bound
-        if bound['upper_mm'] is not None:
-            upper = max(upper, bound['upper_mm'])
+        history[day] = {'datetime': stamp, 'source_sha256': observation['source_sha256'], **bound}
+
+    valid = [entry['upper_mm'] for entry in history.values() if entry['upper_mm'] is not None]
+    if valid:
+        upper = max(upper, *valid)
+    # Missing data is not evidence of melt. With no valid observations anywhere
+    # in the window, hold the last range until SWE data resume. A valid all-zero
+    # raster *is* evidence of melt and permits returning to the configured floor.
+    if previous and (not valid or config['mode'] == 'seasonal'):
+        upper = max(upper, math.ceil(previous['range'][1] / step) * step)
 
     span = [baseline[0], upper]
     policy = {**config, 'hydrological_year_start': year_start.isoformat(),
-              'minimum_upper_mm': baseline[1]}
+              'minimum_upper_mm': baseline[1], 'window_start': cutoff,
+              'history': [history[day] for day in sorted(history)]}
+    period = f"{config['window_days']}-day window" if config['mode'] == 'rolling' else f'season {year_start}'
     print(f"SWE colour scale: {span[0]:g}–{upper:g} mm "
-          f"({config['percentile']:g}th percentile, {step} mm steps; season {year_start})", flush=True)
+          f"({config['percentile']:g}th percentile, {step} mm steps; {period})", flush=True)
     return span, policy

@@ -108,21 +108,27 @@ PATH inside the job environment. Commands use argument arrays, not shell strings
 | `postprocess` | `variables`, `source_resolution`, `method`, `recent_steps`, `exporter`, optional topology `mesh`, `grid`, `ascii`, `job` |
 | `grid` | `crs`, `[dx, dy]` `resolution`, optional `[west, south, east, north]` `bounds`, `resampling` |
 | `ascii` | `enabled` (false), `variables` (`swe`, `t`), `resolution` (0.036 degrees) |
-| `display` | `ranges` for `swe`, `snowdepthavg`, and `t`; optional `swe_scale` policy (seasonal by default) |
+| `display` | `ranges` for `swe`, `snowdepthavg`, and `t`; optional `swe_scale` policy (21-day rolling by default) |
 | `notifications` | Optional `webhook_env` environment-variable name |
 
-## Seasonal SWE colour scale
+## Rolling SWE colour scale
 
-`snowcast publish` automatically raises each project's SWE upper colour limit
-as its snowpack grows. The defaults are the **95th percentile**, rounded **up to
-200 mm increments**, with the existing 400 mm upper limit as a minimum. For
-example, a percentile of 450 mm gives a 0–600 mm scale; 601 mm raises it to
-0–800 mm. The upper limit never falls within the same September–August
-hydrological year, including during melt or when an older peak date is pruned.
-It resets when the latest model date enters a new year on September 1, regardless
-of when publication runs. All dates in the current catalogue share this scale.
+`snowcast publish` automatically adjusts each project's SWE upper colour limit
+using the **highest daily 95th percentile in the latest 21 model days**, rounded
+**up to 200 mm increments**, with the existing 400 mm upper limit as a minimum.
+This follows winter accumulation and spring melt without rescaling independently
+for every date. It is a rolling maximum of daily spatial percentiles, not one
+percentile pooled over three weeks of pixels.
 
-For each published SWE raster, the calculation uses the nearest-rank percentile
+For example, a window maximum of 450 mm gives a 0–600 mm scale; 601 mm gives
+0–800 mm. A peak on May 1 remains in the window through May 21 and stops setting
+the scale on May 22. The window includes the latest model day and the preceding
+20 calendar days, limited to the current September–August hydrological year.
+Publication wall time and number of cron runs do not advance it. All dates in
+the current catalogue share this scale; older weekly archive peaks outside the
+window may therefore use the top colour.
+
+For each available daily SWE raster, the calculation uses the nearest-rank percentile
 of full-resolution **physical SWE in mm**, after scale/offset. Valid zeros count;
 nodata, masked cells, NaN/Inf and negative SWE do not. Cells have equal weight;
 this is not an area-weighted statistic or a confidence interval. Values above
@@ -134,30 +140,44 @@ The following settings are optional; omitting `swe_scale` enables these defaults
 ```json
 "display": {
   "ranges": {"swe": [0, 400], "snowdepthavg": [0, 2], "t": [-25, 10]},
-  "swe_scale": {"mode": "seasonal", "percentile": 95, "step_mm": 200}
+  "swe_scale": {"mode": "rolling", "percentile": 95, "step_mm": 200, "window_days": 21}
 }
 ```
 
-In seasonal mode, `ranges.swe[1]` is the minimum upper limit, rounded up to a
+In rolling mode, `ranges.swe[1]` is the minimum upper limit, rounded up to a
 step. Set it to 200 to start at 0–200 mm instead. The lower endpoint is preserved.
 Use `"swe_scale": {"mode": "fixed"}` to make `ranges.swe` an exact fixed range.
+The optional `"mode": "seasonal"` retains the former behaviour: the scale can
+only rise until September 1. If you explicitly configured that mode with the
+earlier PR, switch it to `"rolling"` (or remove `swe_scale` to use defaults) to
+allow spring decreases. `window_days` accepts an integer from 1 to 366; for
+four weeks, set it to 28. It applies to rolling mode.
 The percentile must be greater than 0 and at most 100; `step_mm` must be a positive
-integer. Changing either statistic setting recomputes cached bounds but does
-not lower the season's accumulated upper limit.
+integer. Changing either statistic setting recomputes available bounds; cached
+bounds from other settings are not reused. Expanding the window cannot recover
+missing daily rasters whose statistics have already expired.
 
-On upgrade, all retained SWE COGs are scanned once, block by block, and the
-largest per-date percentile seeds the scale. Subsequent publications reuse
-per-asset statistics and scan only new/revised COGs. This does **not** re-encode
-or rename existing rasters. The running upper limit and statistics live in
-`STAGING/data/PROJECT/catalog.json`; keep local staging when clearing/rebuilding
-the remote site. Deleting staging loses peaks no longer present in retained
-data. The first scan cannot recover dates pruned before this feature was enabled.
+On upgrade, available daily SWE within the window is scanned block by block.
+Existing COG statistics are reused. Unretained daily source TIFFs can supply
+statistics without creating or uploading extra COGs; they are interpreted with
+the same Float32 encoding. Only the latest timestamp in each UTC day counts.
+Subsequent publications reuse cached statistics, with source hashes detecting
+revisions. This does **not** re-encode or rename existing rasters.
+
+Compact daily bounds live in `range_policy.history` in
+`STAGING/data/PROJECT/catalog.json`. They survive the 10-day daily COG retention
+until they leave the scale window, so pruning a raster does not drop its peak
+early. Keep local staging when rebuilding the remote site. First publication
+cannot recover a daily bound if neither its source nor its COG survives.
+Missing days are omitted, not treated as zero. If the entire window has no valid
+SWE, the previous same-season range is held until data resume; valid zero-SWE
+cells do permit the scale to return to its minimum.
 
 After updating the installed runner, publish each project normally. Existing
 web UIs read the new range from the catalogue; no model rerun or UI build is needed.
 The shared overview uses the widest project range unless the site explicitly sets
 `overview_ranges.swe`. Remove that override and run `snowcast site configure
-sites/snowcast.json --upload` if the overview should grow automatically too.
+sites/snowcast.json --upload` if the overview should adjust automatically too.
 
 ## CHM base configuration and overrides
 
