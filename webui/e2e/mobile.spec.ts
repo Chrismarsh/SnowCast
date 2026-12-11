@@ -63,9 +63,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(details.locator('.large-value')).not.toContainText('—');
     const value = await details.locator('.large-value').innerText();
     await expect(details.getByRole('button', { name: 'Download CSV', exact: true })).toBeEnabled();
+    await details.getByRole('button', { name: 'Download CSV', exact: true }).scrollIntoViewIfNeeded();
     await page.getByRole('button', { name: 'Close Location details', exact: true }).tap();
     await page.getByRole('button', { name: 'Point details', exact: true }).tap();
     await expect(details.locator('.large-value')).toHaveText(value);
+    await expect(details.locator('.large-value')).toBeInViewport();
     await page.getByRole('button', { name: 'Close Location details', exact: true }).tap();
     await fits(page);
   });

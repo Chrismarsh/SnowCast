@@ -10,7 +10,12 @@
   // The same controls stay in the desktop layout or in a native modal sheet.
   // Native dialogs provide focus containment, Escape and inert map controls.
   $: if (container instanceof HTMLDialogElement) {
-    if (open && !container.open) container.showModal();
+    if (open && !container.open) {
+      container.showModal();
+      // Reopening details for another point should reveal its value, even if
+      // the previous visit ended at the CSV buttons below a long chart.
+      container.querySelector<HTMLElement>('.sheet-content')?.scrollTo(0, 0);
+    }
     else if (!open && container.open) container.close();
   }
 
