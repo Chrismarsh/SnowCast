@@ -76,3 +76,6 @@ webui/playwright-report/
 /dist/
 /runs/
 /projects/*/work/
+
+.ski-build/
+webui/public/ski.geojson.gz

@@ -24,6 +24,7 @@ export const basemaps = {
     attributions: 'Tiles © Esri, HERE, Garmin, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors',
     maxZoom: 17,
   },
+  mapterhorn: { label: 'Mapterhorn 3D · satellite', url: undefined, attributions: '', maxZoom: 17 },
   none: { label: 'None — data only', url: undefined, attributions: '', maxZoom: 19 },
 } as const;
 

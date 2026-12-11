@@ -78,7 +78,7 @@ def test_week_year_boundary_uses_calendar_weeks_not_week_number_alone():
     assert retained_times(stamps, datetime.fromisoformat(stamps[-1]), 10) == set(stamps[1:])
 
 
-def test_publisher_archives_snow_only_and_skips_unselected_source_hashing(tmp_path, monkeypatch):
+def test_publisher_archives_snow_only_and_hashes_extra_snow_only_for_scale_window(tmp_path, monkeypatch):
     source, output = tmp_path / 'input', tmp_path / 'output'
     for stamp in ("20261024T230000", "20261025T230000", "20261109T230000"):
         for variable in ("swe", "snowdepthavg", "t"):
@@ -97,7 +97,12 @@ def test_publisher_archives_snow_only_and_skips_unselected_source_hashing(tmp_pa
     groups = {v['id']: v['assets'] for v in catalogue['variables']}
     assert [a['datetime'] for a in groups['swe']] == ['2026-10-25T23:00:00Z', '2026-11-09T23:00:00Z']
     assert len(groups['snowdepthavg']) == 2 and len(groups['t']) == 1
-    assert len(hashed) == 5 and not any('20261024' in name for name in hashed)
+    # Unretained daily SWE and depth sources contribute to their 21-day scales;
+    # temperature siblings and previous-year files are untouched.
+    assert len(hashed) == 7
+    assert {name for name in hashed if '20261024' in name} == {
+        'swe-0.001x0.001_20261024T230000.tiff', 'snowdepthavg-0.001x0.001_20261024T230000.tiff'}
+    assert not any('20260831' in name for name in hashed)
     assert catalogue['storage_bytes'] == sum((output / a['path']).stat().st_size for v in catalogue['variables'] for a in v['assets'])
     # Rotation of originals must not remove the weekly COG archive.
     for path in source.glob('*'):
@@ -110,7 +115,7 @@ def test_publisher_archives_snow_only_and_skips_unselected_source_hashing(tmp_pa
     assert retention['hydrological_year_start'] == '2026-09-01'
 
 
-def test_september_rollover_drops_published_previous_year_and_cleans_after_grace(tmp_path, monkeypatch):
+def test_september_rollover_drops_previous_year_and_cleans_immediately(tmp_path, monkeypatch):
     from snowcast_runner import publish_cogs as publisher
     source, output = tmp_path / 'input', tmp_path / 'output'
     for variable in ('swe', 'snowdepthavg', 't'):
@@ -135,8 +140,5 @@ def test_september_rollover_drops_published_previous_year_and_cleans_after_grace
     assert len(current['variables']) == 3
     assert all([a['datetime'] for a in v['assets']] == ['2026-09-01T23:00:00Z'] for v in current['variables'])
     assert len(hashed) == 3 and all('20260901' in name for name in hashed)
-    assert all(path.exists() for path in old_paths)
-
-    publish([source], output, now=now + timedelta(hours=48, seconds=1))
     assert all(not path.exists() for path in old_paths)
     assert len(list(source.glob('*.tiff'))) == 6  # Daily source archive is untouched.

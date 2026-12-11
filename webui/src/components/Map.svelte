@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import type { TerrainMap } from '../lib/terrainMap';
   import OLMap from 'ol/Map';
   import View from 'ol/View';
   import TileLayer from 'ol/layer/Tile';
@@ -20,6 +21,7 @@
   import { HlsSource } from '../lib/hlsSource';
   import { HLS_MIN_ZOOM, hlsWindow, initialHls, type HlsSettings, type HlsStatus, type HlsPick } from '../lib/hls';
   import { CaldasLayer, type CaldasStatus } from '../lib/caldas';
+  import { SkiLayer, skiDescription, type SkiStatus } from '../lib/ski';
   import { ModelLayers } from '../lib/modelLayers';
   import type { ModelFrame } from '../lib/projects';
   import 'ol/ol.css';
@@ -48,11 +50,26 @@
   export let caldasOpacity = .7;
   export let caldasRevision = 0;
   export let oncaldasstatus: (status: CaldasStatus) => void = () => {};
+  export let skiEnabled = false;
+  export let skiOpacity = .9;
+  export let skiRevision = 0;
+  export let skiURL = '';
+  export let onskistatus: (status: SkiStatus) => void = () => {};
+  let skiLayer: SkiLayer;
+  let skiHover = '';
+  let hoverPixel = [0, 0];
   let caldasLayer: CaldasLayer;
   let satelliteLayer: TileLayer<HlsSource>;
   let satelliteKey = '';
   let satelliteStatusFrame = 0;
   let target: HTMLDivElement;
+  let terrainTarget: HTMLDivElement;
+  let terrain: TerrainMap | undefined;
+  let terrainActive = false;
+  let terrainError = '';
+  let terrainGeneration = 0;
+  let terrainPitch = initialView?.pitch ?? 50;
+  let terrainBearing = initialView?.bearing ?? 0;
   let map: OLMap;
   let mounted = false;
   let marker: VectorSource;
@@ -69,6 +86,7 @@
   const lowDetail = options.get('detail') === 'low';
 
   export function viewState(): MapViewState | undefined {
+    if (terrain) return terrain.viewState();
     const view = map?.getView(), center = view?.getCenter(), zoom = view?.getZoom();
     if (!view || !center || zoom === undefined) return;
     const [lon, lat] = toLonLat(center, view.getProjection());
@@ -77,6 +95,11 @@
 
   export function fit(duration = 400, targetBounds = bounds) {
     if (!map) return;
+    if (terrain) {
+      fitted = true;
+      terrain.map.fitBounds([[targetBounds[0], targetBounds[1]], [targetBounds[2], targetBounds[3]]], { padding: 80, duration });
+      return;
+    }
     const view = map.getView();
     view.cancelAnimations();
     // Keep a user's chosen area if they navigate before the first COG is ready.
@@ -86,10 +109,11 @@
       duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration,
     });
   }
-  export function zoom(delta: number) { if (map) map.getView().animate({ zoom: (map.getView().getZoom() || 8) + delta, duration: 200 }); }
+  export function zoom(delta: number) { if (terrain) { terrain.map.zoomTo(terrain.map.getZoom() + delta); return; } if (map) map.getView().animate({ zoom: (map.getView().getZoom() || 8) + delta, duration: 200 }); }
   export function focusStation(station: SnowStation) {
     if (!map) return;
     fitted = true;
+    if (terrain) { terrain.map.easeTo({ center: [station.lon, station.lat], zoom: Math.max(terrain.map.getZoom(), 10) }); return; }
     map.getView().animate({ center: fromLonLat([station.lon, station.lat]), zoom: Math.max(map.getView().getZoom() || 8, 11), duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250 });
   }
   export function retry() { models?.retry(); }
@@ -97,7 +121,7 @@
   export function diagnostics() {
     return JSON.stringify({ ...models?.diagnostics(), detail: lowDetail ? 'low' : 'automatic', hideZeroSnow,
       viewport: map?.getSize(), devicePixelRatio: window.devicePixelRatio, mapPixelRatio: map?.getPixelRatio(),
-      projection: map?.getView().getProjection().getCode(), basemap, basemapTiles: baseProgress.snapshot(),
+      projection: map?.getView().getProjection().getCode(), basemap, terrain: terrain?.viewState(), terrainError, basemapTiles: baseProgress.snapshot(),
       satellite: satellite.enabled ? { mode: satellite.mode, view: satellite.view, ...hlsWindow(satellite),
         ...satelliteLayer?.getSource()?.status(map.getView().calculateExtent(map.getSize()), map.getView().getResolution() || 1) } : { enabled: false },
     }, null, 2);
@@ -106,6 +130,7 @@
   function setBasemap(mode: BasemapId) {
     if (baseMode === mode) return;
     baseMode = mode;
+    void setTerrain(mode === 'mapterhorn');
     baseProgress = new TileProgress();
     const counter = baseProgress;
     const definition = basemaps[mode];
@@ -118,6 +143,50 @@
       source?.on('tileloaderror', e => counter.end(e.tile, true));
       layer.setSource(source); old?.dispose();
     }
+  }
+
+  async function setTerrain(enabled: boolean) {
+    const generation = ++terrainGeneration;
+    terrainError = '';
+    if (!enabled) {
+      const view = terrain?.viewState();
+      terrain?.dispose(); terrain = undefined; terrainActive = false; skiHover = '';
+      target.style.width = ''; target.style.height = ''; map.updateSize();
+      if (view) { map.getView().setCenter(fromLonLat([view.lon, view.lat])); map.getView().setZoom(view.zoom); }
+      return;
+    }
+    const view = viewState() || initialView || { lon: (bounds[0] + bounds[2]) / 2, lat: (bounds[1] + bounds[3]) / 2, zoom: 7 };
+    try {
+      const { TerrainMap } = await import('../lib/terrainMap');
+      if (!mounted || generation !== terrainGeneration) return;
+      // Canvas layers can be composited reliably, including after GPU buffer swaps.
+      if (rendering.mode !== 'canvas') { rendering.mode = 'canvas'; models.retry(); }
+      terrainActive = true;
+      terrain = new TerrainMap(terrainTarget, map, { ...view, pitch: terrainPitch, bearing: terrainBearing }, () => {
+        if (terrain) { terrainPitch = terrain.map.getPitch(); terrainBearing = terrain.map.getBearing(); onviewchange(terrain.viewState(), terrain.extent()); }
+      }, message => terrainError = message, lonLat => {
+        const pixel = terrain?.pixel(lonLat);
+        if (pixel && pickStation(pixel)) return;
+        onpick(lonLat);
+      }, (lonLat, pixel) => {
+        const flatPixel = lonLat && terrain?.pixel(lonLat);
+        const feature = flatPixel && skiEnabled && skiOpacity > 0 ? map.forEachFeatureAtPixel(flatPixel, f => f, { layerFilter: l => l === skiLayer, hitTolerance: 4 }) : null;
+        skiHover = feature ? skiDescription(feature) : ''; hoverPixel = pixel;
+      });
+    } catch (error) {
+      terrain?.dispose(); terrain = undefined; terrainActive = false;
+      target.style.width = ''; target.style.height = ''; map.updateSize();
+      terrainError = `3D terrain could not start: ${error instanceof Error ? error.message : error}. Choose a 2D basemap to continue.`;
+    }
+  }
+
+  function pickStation(pixel: number[]): boolean {
+    const cluster = map.forEachFeatureAtPixel(pixel, feature => feature, { layerFilter: layer => layer === stationLayer, hitTolerance: 6 });
+    if (!cluster) return false;
+    const members = cluster.get('features') as Feature<Point>[];
+    if (members.length === 1) onstation(members[0].get('station'));
+    else onstationcluster(members.map(f => f.get('station')));
+    return true;
   }
 
   onMount(() => {
@@ -133,6 +202,7 @@
     baseLabels = new TileLayer({ preload: 0, zIndex: 1 });
     satelliteLayer = new TileLayer({ zIndex: 20, preload: 0, cacheSize: 64, visible: false, minZoom: HLS_MIN_ZOOM - 0.001 });
     caldasLayer = new CaldasLayer(status => oncaldasstatus(status));
+    skiLayer = new SkiLayer(status => onskistatus(status));
     marker = new VectorSource();
     stationSource = new VectorSource();
     const stationStyles = new globalThis.Map<string, Style>();
@@ -152,7 +222,7 @@
       target,
       pixelRatio: displayPixelRatio(window.devicePixelRatio, [target.clientWidth, target.clientHeight], lowDetail),
       controls: defaults({ zoom: false, rotate: false, attributionOptions: { collapsible: false } }),
-      layers: [base, baseLabels, satelliteLayer, caldasLayer, stationLayer, new VectorLayer({
+      layers: [base, baseLabels, satelliteLayer, caldasLayer, skiLayer, stationLayer, new VectorLayer({
         source: marker, zIndex: 50,
         style: new Style({ image: new Circle({ radius: 7, fill: new Fill({ color: '#08777a' }), stroke: new Stroke({ color: 'white', width: 3 }) }) }),
       })],
@@ -168,9 +238,9 @@
     map.on('moveend', () => {
       queueSatelliteStatus();
       const view = viewState();
-      if (view) onviewchange(view, transformExtent(map.getView().calculateExtent(map.getSize()), map.getView().getProjection(), 'EPSG:4326'));
+      if (view && !terrainActive) onviewchange(view, transformExtent(map.getView().calculateExtent(map.getSize()), map.getView().getProjection(), 'EPSG:4326'));
     });
-    map.on('change:size', () => map.setPixelRatio(displayPixelRatio(window.devicePixelRatio, map.getSize() || [1, 1], lowDetail)));
+    map.on('change:size', () => { if (!terrainActive) map.setPixelRatio(displayPixelRatio(window.devicePixelRatio, map.getSize() || [1, 1], lowDetail)); });
     map.on('singleclick', e => {
       const cluster = map.forEachFeatureAtPixel(e.pixel, feature => feature, { layerFilter: layer => layer === stationLayer, hitTolerance: 6 });
       if (cluster) {
@@ -184,9 +254,14 @@
       }
       onpick(toLonLat(e.coordinate, map.getView().getProjection()));
     });
-    map.on('pointermove', e => { if (!e.dragging) target.style.cursor = map.hasFeatureAtPixel(e.pixel, { layerFilter: layer => layer === stationLayer, hitTolerance: 6 }) ? 'pointer' : ''; });
+    map.on('pointermove', e => {
+      const feature = !e.dragging && skiEnabled && skiOpacity > 0 ? map.forEachFeatureAtPixel(e.pixel, f => f, { layerFilter: l => l === skiLayer, hitTolerance: 4 }) : null;
+      skiHover = feature ? skiDescription(feature) : ''; hoverPixel = e.pixel;
+      if (!e.dragging) target.style.cursor = map.hasFeatureAtPixel(e.pixel, { layerFilter: layer => layer === stationLayer, hitTolerance: 6 }) ? 'pointer' : ''; });
+    const clearSkiHover = () => { skiHover = ''; };
+    target.addEventListener('pointerleave', clearSkiHover);
     mounted = true;
-    return () => { mounted = false; cancelAnimationFrame(satelliteStatusFrame); base.getSource()?.dispose(); baseLabels.getSource()?.dispose(); satelliteLayer.getSource()?.dispose(); caldasLayer.dispose(); models.dispose(); map.setTarget(undefined); map.dispose(); };
+    return () => { mounted = false; terrainGeneration++; terrain?.dispose(); target.removeEventListener('pointerleave', clearSkiHover); cancelAnimationFrame(satelliteStatusFrame); base.getSource()?.dispose(); baseLabels.getSource()?.dispose(); satelliteLayer.getSource()?.dispose(); caldasLayer.dispose(); skiLayer.dispose(); models.dispose(); map.setTarget(undefined); map.dispose(); };
   });
 
   function queueSatelliteStatus() {
@@ -246,6 +321,22 @@
   }
   $: if (mounted) stationLayer.setVisible(stationsVisible);
   $: if (mounted) setSatellite(satellite, satelliteRevision);
+  $: if (mounted) skiLayer.configure(skiEnabled, skiOpacity, skiURL, skiRevision);
+  $: if (!skiEnabled || skiOpacity === 0) skiHover = '';
   $: if (mounted) caldasLayer.configure(caldasEnabled, caldasOpacity, caldasRevision);
 </script>
-<div bind:this={target} class="map-canvas" aria-label="Interactive snowpack map"></div>
+<div bind:this={terrainTarget} class="map-canvas" class:terrain-hidden={!terrainActive} aria-label="Interactive 3D snowpack map"></div>
+<div bind:this={target} class="map-canvas" class:terrain-offscreen={terrainActive} aria-label="Interactive snowpack map"></div>
+{#if terrainActive}<div class="terrain-tools surface"><label>Tilt <input aria-label="Terrain tilt" type="range" min="0" max="60" value={terrainPitch} on:input={e => terrain?.map.setPitch(Number(e.currentTarget.value))}/></label><button on:click={() => terrain?.map.easeTo({ bearing: 0, pitch: 0 })}>Top down / north</button><span>Right-drag to rotate and tilt</span></div>{/if}
+{#if terrainError}<div class="terrain-error surface" role="alert">{terrainError}</div>{/if}
+{#if skiHover}<div class="ski-tooltip surface" role="tooltip" style:left={`${Math.min(hoverPixel[0] + 12, (map?.getSize()?.[0] || 400) - 220)}px`} style:top={`${Math.max(0, hoverPixel[1] - 36)}px`}>{skiHover}</div>{/if}
+<style>
+  .map-canvas{position:absolute;inset:0}
+  .terrain-hidden{visibility:hidden;pointer-events:none}
+  .terrain-offscreen{position:fixed!important;left:-10000px!important;top:0!important;pointer-events:none}
+  .terrain-tools{position:absolute;top:80px;left:12px;bottom:auto;z-index:30;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;max-width:calc(100% - 24px)}
+  .terrain-tools label{display:flex;align-items:center;gap:6px}.terrain-tools input{width:90px}
+  .terrain-error{position:absolute;top:90px;left:12px;z-index:40;padding:10px;max-width:450px}
+
+  .ski-tooltip{position:absolute;z-index:45;pointer-events:none;max-width:210px;padding:6px 9px;font-size:12px;overflow-wrap:anywhere}
+</style>

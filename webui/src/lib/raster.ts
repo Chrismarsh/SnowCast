@@ -21,7 +21,7 @@ export function ensureProjection(code: string, definition?: string): void {
   register(proj4);
 }
 
-async function open(url: string): Promise<GeoTIFF> {
+export async function openRaster(url: string): Promise<GeoTIFF> {
   let item = files.get(url);
   if (!item) {
     item = fromUrl(url, { allowFullFile: false }, AbortSignal.timeout(30000));
@@ -38,7 +38,7 @@ export async function sample(asset: Asset, lonlat: number[], signal?: AbortSigna
   if (!pixel) return null;
   const cacheKey = `${asset.href}:${pixel.join(',')}`;
   if (values.has(cacheKey)) return values.get(cacheKey)!;
-  const tiff = await open(asset.href);
+  const tiff = await openRaster(asset.href);
   const image = await tiff.getImage(0); // Always full resolution, independent of map zoom.
   const [x, y] = pixel;
   const window = [x, y, x + 1, y + 1];

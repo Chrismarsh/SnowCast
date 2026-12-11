@@ -21,12 +21,13 @@ class Site:
     observations: list
     observation_registry: Path | None
     observation_cache: Path | None
+    ski: dict | None = None
 
 
 def load_site(filename):
     filename = Path(filename).expanduser().resolve()
     raw = json.loads(filename.read_text())
-    keys(raw, 'version title projects staging deploy overview_ranges observations', 'site')
+    keys(raw, 'version title projects staging deploy overview_ranges observations ski', 'site')
     if type(raw.get('version')) is not int or raw['version'] != 1:
         raise ValueError('site.version must be 1')
     entries = raw.get('projects')
@@ -56,13 +57,15 @@ def load_site(filename):
         if not all(isinstance(deploy.get(k), str) for k in ('host', 'directory')):
             raise ValueError('site.deploy requires host and directory')
         _validate_destination(deploy['host'], deploy['directory'])
-    return Site(filename, staging, projects, spec, deploy, entries, registry, cache)
+    from .ski import options as ski_options
+    ski = ski_options(raw.get('ski'), filename.parent)
+    return Site(filename, staging, projects, spec, deploy, entries, registry, cache, ski)
 
 
 def remote_site(site, action, project_id=None):
     if site.deploy is None:
         raise ValueError('--upload requires site.deploy.host and site.deploy.directory')
-    command = _remote_store(site.deploy['host'], site.deploy['directory'], action, project_id or '')
+    command = _remote_store(site.deploy['host'], site.deploy['directory'], action, project_id)
     # Configuration conflicts need operator action, not hours of transfer retries.
     subprocess.run(command, input=json.dumps(site.spec).encode(), check=True)
 
@@ -101,4 +104,11 @@ def publish_selected(site, project_id, *, remote=True):
         if errors:
             raise ValueError('Model published, but observations were incomplete; previous valid observations retained. '
                              + '; '.join(errors))
+    # An optional overlay failure must not invalidate a completed model publish.
+    from .ski import sync
+    try:
+        sync(site, remote=remote)
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as error:
+        import sys
+        print(f"WARNING: Model published, but ski overlay sync failed; previous overlay retained: {error}", file=sys.stderr)
     return catalogue

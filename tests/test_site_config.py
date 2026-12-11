@@ -11,7 +11,7 @@ from snowcast_runner.cli import main
 from snowcast_runner.cog_store import site_action
 from snowcast_runner.project import load_project
 from snowcast_runner.site import publish_project, deploy_ui
-from snowcast_runner.site_config import configure, load_site, publish_selected
+from snowcast_runner.site_config import configure, load_site, publish_selected, remote_site
 from project_helpers import clone_project
 from test_project_runner import project_file, exports
 
@@ -200,3 +200,19 @@ def test_host_rejects_stale_registration_and_symlink_catalogues(site_file):
     with pytest.raises(ValueError, match='symlinks'):
         site_action('register-site', site.staging, changed, 'tvc')
     assert (site.staging / 'site.json').read_bytes() == before
+
+
+def test_remote_site_check_without_project_still_enforces_selection(site_file, monkeypatch):
+    site = load_site(site_file)
+    actual_run = subprocess.run
+    def local_ssh(command, **kwargs):
+        assert command[:2] == ['ssh', site.deploy['host']]
+        return actual_run(shlex.split(command[2]), capture_output=True, **kwargs)
+    monkeypatch.setattr(subprocess, 'run', local_ssh)
+    configure(site, remote=True)
+    remote_site(site, 'check-site')
+    remote_site(site, 'check-site', 'west')
+    for project_id in ('missing', ''):
+        with pytest.raises(subprocess.CalledProcessError) as error:
+            remote_site(site, 'check-site', project_id)
+        assert b'not selected for this site' in error.value.stderr

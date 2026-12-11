@@ -47,3 +47,13 @@ describe('shared map views', () => {
     expect(params.has('lat')).toBe(false);
   });
 });
+
+it('round trips terrain camera orientation and removes it for 2D views', () => {
+  const params = new URLSearchParams();
+  mapViewParams(params, { lon: -116, lat: 51, zoom: 12, pitch: 50, bearing: -35 });
+  expect(readMapView(params)).toEqual({ lon: -116, lat: 51, zoom: 12, pitch: 50, bearing: -35 });
+  params.set('pitch', '80'); params.set('bearing', 'NaN');
+  expect(readMapView(params)).toEqual({ lon: -116, lat: 51, zoom: 12 });
+  mapViewParams(params, { lon: -116, lat: 51, zoom: 12 });
+  expect(params.has('pitch')).toBe(false); expect(params.has('bearing')).toBe(false);
+});

@@ -65,10 +65,15 @@ def upload_download_index(host: str, directory: str):
     print(f'Published TIFF download index → {host}:{directory}/download-index.json')
 
 
-def _remote_store(host, directory, action, token):
+def _remote_store(host, directory, action, token=None):
     # Ship the stdlib-only helper with the command; no repo install on the host.
     source = Path(__file__).with_name('cog_store.py').read_text()
-    command = ' '.join(shlex.quote(part) for part in ('python3', '-c', source, action, directory, token))
+    args = ['python3', '-c', source, action, directory]
+    # A site-wide check omits the optional project argument. Quoting an empty
+    # string would instead ask the server to validate a project named "".
+    if token is not None:
+        args.append(token)
+    command = ' '.join(shlex.quote(part) for part in args)
     return ['ssh', host, command]
 
 

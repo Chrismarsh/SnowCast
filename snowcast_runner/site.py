@@ -48,7 +48,9 @@ def publish_project(project, site):
     metadata = {'id': project.id, 'project': project.id, 'name': project.name}
     folder = project.work / 'postprocess'
     catalogue = publish([folder / 'archive_tiff', folder / 'tiff'], destination,
-                        grid=f'{dx:g}x{dy:g}', domain=metadata, ranges=project.display.get('ranges'))
+                        grid=f'{dx:g}x{dy:g}', domain=metadata, ranges=project.display.get('ranges'),
+                        swe_scale=project.display.get('swe_scale'),
+                        snowdepth_scale=project.display.get('snowdepth_scale'))
     for directory in (site, site / 'data', site / 'data' / project.id):
         directory.chmod(0o755)
     # The domain becomes discoverable only after its complete catalogue exists.
@@ -63,7 +65,7 @@ def deploy_ui(dist, site):
     if dist == site or dist.is_relative_to(site) or site.is_relative_to(dist):
         raise ValueError('UI build and site directories must be separate')
     files = []
-    reserved = {'observations', 'observations.json', '.observation-projects', '.observation-build', 'data', 'domains.json', 'site.json', '.site-config.json', 'catalog.json', '.publish.lock', 'demo', 'demo-site'}
+    reserved = {'ski.geojson.gz', '.ski-build', 'observations', 'observations.json', '.observation-projects', '.observation-build', 'data', 'domains.json', 'site.json', '.site-config.json', 'catalog.json', '.publish.lock', 'demo', 'demo-site'}
     for source in dist.rglob('*'):
         relative = source.relative_to(dist)
         if source.is_symlink():

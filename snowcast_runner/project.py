@@ -8,6 +8,8 @@ import os
 from pathlib import Path
 import re
 
+from .colour_scale import swe_scale_config, snowdepth_scale_config
+
 SLUG = re.compile(r'[a-z][a-z0-9_-]{0,63}\Z')
 VARIABLES = {'swe', 'snowdepthavg', 't'}
 MODEL_RESERVED_NAMES = {'output', 'log', 'config', 'config.json', 'met'}
@@ -227,7 +229,9 @@ def load_project(filename):
     if pp['ascii']['enabled'] and not set(pp['ascii']['variables']) <= set(pp['variables']):
         raise ValueError('ASCII variables must be included in postprocess.variables')
     display = raw.get('display', {})
-    keys(display, 'ranges', 'display')
+    keys(display, 'ranges swe_scale snowdepth_scale', 'display')
+    swe_scale = swe_scale_config(display.get('swe_scale'))
+    snowdepth_scale_config(display.get('snowdepth_scale'), swe_scale)
     if not isinstance(display.get('ranges', {}), dict):
         raise ValueError('display.ranges must be an object')
     for var, span in display.get('ranges', {}).items():

@@ -1,0 +1,145 @@
+import { Map, AttributionControl, type CanvasSource, type StyleSpecification } from 'maplibre-gl';
+import type OLMap from 'ol/Map';
+import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
+import { unByKey } from 'ol/Observable';
+import type { MapViewState } from './mapView';
+import { basemaps } from './basemaps';
+import 'maplibre-gl/dist/maplibre-gl.css';
+
+/** A bounded, georeferenced texture of the existing scientific layers. MapLibre
+ * drapes this texture on terrain; it is never a flat screen overlay. Keeping the
+ * OL sources also preserves COG reprojection, difference masks and point values.
+ * The texture refreshes after navigation and whenever the OL layers render.
+ */
+export class TerrainMap {
+  readonly map: Map;
+  private canvas = document.createElement('canvas');
+  private frame = 0;
+  private resize: ResizeObserver;
+  private renderKey;
+  private loaded = false;
+  private disposed = false;
+  private lastError = '';
+  private attribution = new AttributionControl({ compact: false });
+  private attributionKey = '';
+  private pauseAfterRender: (() => void) | undefined;
+
+  constructor(container: HTMLElement, private flat: OLMap, view: MapViewState,
+    private changed: () => void, private error: (message: string) => void,
+    pick: (lonLat: number[]) => void, hover: (lonLat: number[] | null, pixel: number[]) => void) {
+    const style: StyleSpecification = {
+      version: 8,
+      sources: {
+        imagery: { type: 'raster', tiles: [basemaps.satellite.url], tileSize: 256, maxzoom: 17, attribution: basemaps.satellite.attributions },
+        elevation: { type: 'raster-dem', url: 'https://tiles.mapterhorn.com/tilejson.json', encoding: 'terrarium', tileSize: 512,
+          attribution: '© <a href="https://mapterhorn.com/attribution" target="_blank" rel="noreferrer">Mapterhorn</a>' },
+      },
+      layers: [{ id: 'imagery', type: 'raster', source: 'imagery' }],
+      terrain: { source: 'elevation', exaggeration: 1 },
+    };
+    this.map = new Map({ container, style, center: [view.lon, view.lat], zoom: Math.max(0, view.zoom - 1),
+      pitch: view.pitch ?? 50, bearing: view.bearing ?? 0, maxPitch: 60, maxZoom: 16,
+      renderWorldCopies: false, attributionControl: false });
+    this.map.addControl(this.attribution);
+    this.map.on('error', event => {
+      const message = `3D terrain: ${event.error.message}`;
+      if (message !== this.lastError) { this.lastError = message; this.error(message); }
+    });
+    this.map.on('load', () => { if (!this.disposed) { this.loaded = true; this.sync(); } });
+    this.map.on('moveend', () => { this.sync(); this.changed(); });
+    this.map.on('mousemove', event => hover([event.lngLat.lng, event.lngLat.lat], [event.point.x, event.point.y]));
+    this.map.on('mouseout', () => hover(null, [0, 0]));
+    this.map.on('movestart', () => hover(null, [0, 0]));
+    this.map.on('click', event => pick([event.lngLat.lng, event.lngLat.lat]));
+    this.renderKey = flat.on('postrender', () => this.queueTexture());
+    this.resize = new ResizeObserver(() => { this.map.resize(); this.sync(); });
+    this.resize.observe(container);
+  }
+
+  viewState(): MapViewState {
+    const center = this.map.getCenter();
+    return { lon: center.lng, lat: center.lat, zoom: this.map.getZoom() + 1,
+      pitch: this.map.getPitch(), bearing: this.map.getBearing() };
+  }
+
+  extent() {
+    const bounds = this.map.getBounds();
+    return [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()];
+  }
+
+  private sync() {
+    if (!this.loaded || this.disposed) return;
+    const extent = transformExtent(this.extent(), 'EPSG:4326', 'EPSG:3857');
+    if (!extent.every(Number.isFinite)) return;
+    // Keep the full pitched footprint with a bounded texture. The flat map is
+    // offscreen but laid out; display:none would prevent OL from rendering.
+    const width = extent[2] - extent[0], height = extent[3] - extent[1];
+    if (width <= 0 || height <= 0) return;
+    const scale = 2048 / Math.max(width, height);
+    const size = [Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale))];
+    const target = this.flat.getTargetElement();
+    if (!target) return;
+    target.style.width = `${size[0]}px`; target.style.height = `${size[1]}px`;
+    this.flat.setPixelRatio(1); this.flat.setSize(size);
+    this.flat.getView().setRotation(0);
+    this.flat.getView().fit(extent, { size, nearest: false });
+    this.flat.render();
+  }
+
+  private queueTexture() {
+    if (this.frame || !this.loaded || this.disposed) return;
+    this.frame = requestAnimationFrame(() => { this.frame = 0; this.texture(); });
+  }
+
+  private texture() {
+    const size = this.flat.getSize();
+    if (!size) return;
+    this.canvas.width = size[0]; this.canvas.height = size[1];
+    const ctx = this.canvas.getContext('2d')!;
+    // Same transform/opacity composition as OpenLayers' map export example.
+    for (const canvas of this.flat.getViewport()!.querySelectorAll<HTMLCanvasElement>('.ol-layer canvas')) {
+      if (!canvas.width || !canvas.height || canvas.parentElement?.style.display === 'none') continue;
+      const opacity = canvas.parentElement?.style.opacity || canvas.style.opacity;
+      ctx.globalAlpha = opacity === '' || opacity === undefined ? 1 : Number(opacity);
+      const transform = canvas.style.transform;
+      const matrix = transform ? new DOMMatrix(transform) : new DOMMatrix();
+      ctx.setTransform(matrix); ctx.drawImage(canvas, 0, 0);
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1;
+    const credits = Array.from(this.flat.getViewport()!.querySelectorAll('.ol-attribution li'), el => el.innerHTML);
+    const creditKey = credits.join('|');
+    if (creditKey !== this.attributionKey) {
+      this.attributionKey = creditKey; this.map.removeControl(this.attribution);
+      this.attribution = new AttributionControl({ compact: false, customAttribution: credits });
+      this.map.addControl(this.attribution);
+    }
+    const e = this.flat.getView().calculateExtent(size);
+    const coordinates = [[e[0], e[3]], [e[2], e[3]], [e[2], e[1]], [e[0], e[1]]].map(p => toLonLat(p)) as [[number, number], [number, number], [number, number], [number, number]];
+    const source = this.map.getSource('snowcast') as CanvasSource | undefined;
+    if (source) {
+      source.setCoordinates(coordinates);
+      // MapLibre 5 invalidates only the canvas source's containing tile on a
+      // content update, although this image can cover several terrain tiles.
+      // Reassert its position above the imagery through the public style API
+      // to invalidate all draped textures, including the newly exposed area.
+      this.map.moveLayer('snowcast');
+      if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
+      this.pauseAfterRender = () => { source.pause(); this.pauseAfterRender = undefined; };
+      this.map.once('render', this.pauseAfterRender);
+      // Keep the canvas live until MapLibre actually draws it. An independent
+      // animation-frame callback can run before the renderer uploads the image.
+      source.play();
+    }
+    else {
+      this.map.addSource('snowcast', { type: 'canvas', canvas: this.canvas, coordinates, animate: false });
+      this.map.addLayer({ id: 'snowcast', type: 'raster', source: 'snowcast', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } });
+    }
+  }
+
+  pixel(lonLat: number[]) { return this.flat.getPixelFromCoordinate(fromLonLat(lonLat)); }
+  dispose() {
+    this.disposed = true; cancelAnimationFrame(this.frame);
+    if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
+    this.resize.disconnect(); unByKey(this.renderKey); this.map.remove();
+  }
+}

@@ -5,6 +5,7 @@ export interface Asset {
 }
 export interface Variable {
   id: string; label: string; title: string; unit: string;
+  range_policy?: { percentile?: number; step_mm?: number; step_m?: number };
   range: [number, number]; palette: 'snow' | 'temperature' | 'difference' | 'temperature-difference'; assets: Asset[];
 }
 export interface Catalogue {

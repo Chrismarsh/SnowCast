@@ -13,8 +13,10 @@ Switch the timeline from **Value** to **Difference**, then choose **From** and
 temperature. Swap reverses the subtraction; comparing a date with itself gives
 zero wherever data is valid. SWE and snow depth use brown for decreases and
 blue for increases. Air temperature uses blue for cooling and red for warming.
-The neutral midpoint is zero. Symmetric colour limits stay fixed across pairs:
-±400 mm SWE, ±2 m snow depth and ±35 °C temperature for the default catalogue.
+The neutral midpoint is zero. Symmetric colour limits stay fixed across pairs
+within a publication: ±the SWE range width (initially ±400 mm by default),
+±2 m snow depth and ±35 °C temperature. SWE's range can rise or fall between
+publications with the [rolling colour scale](../projects/README.md#rolling-swe-and-snow-depth-colour-scales).
 
 The browser range-reads the two existing numeric COGs and subtracts aligned
 native tiles before styling and map reprojection, with both WebGL and Canvas
@@ -158,13 +160,22 @@ New URLs prevent browsers/CDNs from reusing cached Float64 bytes; the uploader
 still transfers the files before switching the catalogue. No catalogue edits
 or manual deletion are needed.
 
-Source content identities include the TIFF and GDAL-reported sidecars, including
-external validity masks and auxiliary metadata. Adding, revising or removing a
-sidecar invalidates the published asset. This replaces the former TIFF-only
-hash and rebuilds available source datasets once on upgrade. Moving a dataset
-and its sidecars together from the current directory to the archive keeps the
-same identity. `catalog.json` is made publicly readable (0644) before its atomic
-replacement, including when the publisher runs with a restrictive umask.
+Source content identities are the **SHA-256 of the source TIFF bytes only**.
+GDAL may recreate `.msk` or `.aux.xml` sidecars between runs; adding, rewriting
+or removing those files does not change the identity. Re-publishing unchanged
+TIFFs reuses the existing COG filename and mtime, so rsync skips them. Moving
+the TIFF from the current directory to the archive also keeps its identity.
+Conversion still reads GDAL masks and metadata, but a meaningful mask, scale or
+offset revision must be embedded in the TIFF itself to trigger re-publication;
+changing only a sidecar or touching the TIFF's mtime is insufficient.
+
+Upgrading from sidecar-manifest hashing regenerates available source dates once
+under the TIFF-only identity. Older COGs become unreferenced and follow normal
+cleanup; dates without source TIFFs retain their existing assets. If space is
+tight, use the [immediate orphan cleanup](#reclaiming-space-from-superseded-cogs)
+before publishing. The next successful publication automatically removes
+superseded migration copies after the catalogue switch. No model rerun is required. `catalog.json` is made publicly readable (0644)
+before its atomic replacement, including under a restrictive umask.
 
 ## Hosting on an ordinary disk
 
@@ -288,11 +299,11 @@ source cleanup.
 
 Esri topographic is the default basemap in Light mode; Esri dark grey is the default
 in Dark mode when no explicit basemap is selected. The layers button opens a picker for
-OpenStreetMap, Esri topographic, Esri satellite, Esri dark grey, or None (model data only).
+OpenStreetMap, Esri topographic, Esri satellite, Esri dark grey, Mapterhorn 3D, or None (model data only).
 The choice is saved in this browser and in the page URL; an explicit
-`?basemap=osm`, `terrain`, `satellite`, `dark`, or `none` takes precedence over the saved
-choice. `?basemap=auto` resets to Esri topographic. Switching basemaps does not
-reload the COG layer, reset the date, or clear the selected point.
+`?basemap=osm`, `terrain`, `satellite`, `dark`, `mapterhorn`, or `none` takes precedence over the saved
+choice. `?basemap=auto` resets to Esri topographic. Switching basemaps keeps the date and selected point. Entering 3D switches
+the scientific layers to Canvas rendering and may reload their tiles.
 
 The OpenStreetMap source uses the official HTTPS tile endpoint, visible linked
 attribution, normal browser caching/referrer behavior, and no basemap prefetch.
@@ -493,10 +504,13 @@ The catalogue records `retention.hydrological_year_start`; `window_days` is capp
 at the number of days since September 1 so the viewer does not show previous-year
 gap slots during the first nine days. There is at most one timestamp
 per UTC day and one snapshot per older calendar week for each snow variable.
-A week with no output contributes no snapshot. Each expired or superseded COG
-is kept for **48 hours after it first becomes unreferenced**, allowing existing
-browser sessions to finish. Cleanup never uses file mtime as its age criterion.
-Reintroducing a file into a catalogue or upload pin resets its grace period.
+A week with no output contributes no snapshot. Cleanup defaults to **zero grace
+hours** on both machines: after each successful catalogue switch, expired or
+superseded COGs are removed immediately unless a current catalogue or upload pin
+still references them. The new assets are transferred and verified before the
+remote catalogue switches. Already-open pages using an older catalogue may need
+a refresh. Cleanup never removes current catalogue assets to make room for an
+upload that has not completed.
 Catalogue and pin references must use canonical paths (no `./` or repeated `/`);
 invalid references stop cleanup before any deletion. Referenced COGs cannot use
 symlink aliases. Only publisher-named COGs under `cogs/swe`, `cogs/snowdepthavg` and `cogs/t` are
@@ -505,16 +519,17 @@ invalid catalogue/pin/state data stops cleanup without deleting files.
 
 Every successful publication/upload reports active and managed COG bytes and
 cleanup totals. At the measured November sizes, a full hydrological year would
-reach about 23 GB of active COGs, with additional space required during the 48-hour grace
-period, revisions and the initial migration/backfill. A 25 GB allocation is tight;
+reach about 23 GB of active COGs. Extra space is still required for new assets
+while conversion/upload is in progress, before the catalogue switch frees
+superseded files, and for initial migration/backfill. A 25 GB allocation is tight;
 this is a retention policy, not a hard quota or guarantee of seasonal file sizes.
 The first run only backfills selected weekly dates within the current hydrological
 year where source TIFFs are available. Existing COGs from previous years leave the
-catalogue and enter the same 48-hour cleanup grace period. Original daily TIFF
+catalogue and are cleaned immediately unless an upload pin still references them. Original daily TIFF
 and ASCII download archives, including earlier hydrological years, are unchanged.
 Older dates without either an original or a published COG cannot be recovered.
 
-To preview cleanup without deleting COGs or starting any grace clocks:
+To preview cleanup without deleting COGs or changing cleanup state:
 
 ```bash
 python -m snowcast_runner.cog_store cleanup /srv/snowcast/data/western-cordillera --dry-run
@@ -526,14 +541,48 @@ To inspect the web host using the same stdlib-only helper from your updated repo
 ssh USER@HOST 'python3 - cleanup /var/www/html/v3/data/western-cordillera --dry-run' < snowcast_runner/cog_store.py
 ```
 
-Omit `--dry-run` to record unreferenced files and remove those already past the
-grace period. Regular publisher/uploads do this automatically; no extra cron is
-needed. Do not remove `.cog-cleanup.json` while relying on its recorded grace
-periods. A process crash releases its local lock. Failed uploads unpin their
+Omit `--dry-run` to remove the reported unreferenced files immediately. Regular
+publishers/uploads do this automatically; no extra cron is needed. An explicit
+`cleanup --grace-hours 48` delays deletion for that maintenance invocation only;
+it does not change the zero-hour default of later publications. With a nonzero
+period, age starts at first observed loss of references, never file mtime;
+re-referencing an asset resets that age. Preserve `.cog-cleanup.json` if relying
+on those recorded ages. A process crash releases its local lock. Failed uploads unpin their
 snapshot when the host is reachable; otherwise the next upload from the same
 machine/source directory replaces that stale pin. If permanently retiring that
 source, remove its specific `.uploads/*.json` pin only after confirming no upload
 from it is running. Pins from active uploads must be preserved.
+
+### Reclaiming space from superseded COGs
+
+`cleanup` defaults to `--grace-hours 0` and immediately removes generated COGs
+that are absent from both the current catalogue and every upload pin. It works
+even if the files have not previously been recorded in `.cog-cleanup.json`.
+It does not choose a copy by filename, hash or mtime: the current catalogue is
+authoritative. All validation, locking, symlink and unmanaged-file protections
+still apply. Automatic publication cleanup uses the same zero-hour default.
+
+From the updated SnowCast checkout, preview both production projects on the host
+(substitute the SSH host and `deploy.directory` from your site configuration):
+
+```bash
+for project in western-cordillera tvc; do
+  ssh USER@HOST "python3 - cleanup /var/www/html/v3/data/$project --grace-hours 0 --dry-run" < snowcast_runner/cog_store.py
+done
+```
+
+Repeat without `--dry-run` to reclaim the reported space. The helper requires
+only Python's standard library on the host; the SnowCast package need not be
+installed there. Use the equivalent local command to free staging space:
+
+```bash
+python -m snowcast_runner.cog_store cleanup site-staging/data/tvc --grace-hours 0 --dry-run
+```
+
+Already-open browser sessions using an older catalogue may need a refresh after
+cleanup. Current catalogue assets and active upload pins remain protected. If a pin
+keeps an old copy alive, follow the stale-pin guidance above rather than deleting
+all pins. Original TIFF/ASCII archives and other projects are outside this cleanup.
 
 ## Areas of interest
 
@@ -565,9 +614,15 @@ cover site navigation, full-domain reset, date/point preservation, and dismissal
 - Point values come from the containing full-resolution raster cell, with
   affine/CRS transformation, nodata/mask handling, and scale/offset applied.
   They are regridded values, not original CHM triangle values.
-- Colours use one fixed range per variable across dates, with nearest-neighbour
-  display interpolation. Overviews may aggregate pixels; the point value never
-  depends on map zoom. Zero and nodata are distinct.
+- Published colours use one range per variable across all dates in a publication, with
+  nearest-neighbour display interpolation. By default, the publisher sets SWE's
+  upper limit from the highest daily 95th percentile of positive SWE in the latest
+  21 model days, rounded up in 200 mm steps. It can decrease during melt as older peaks leave
+  the window, which never crosses September 1. Zero-SWE pixels are excluded from
+  the percentile regardless of the viewer's **Hide zero snow** setting. The existing
+  UI reads this range directly from the catalogue; close views can use the local
+  display estimate described below. Overviews may aggregate pixels; the point value
+  never depends on map zoom. Zero and nodata are distinct.
 - SWE, snow depth, and temperature use transparent missing-data pixels in both
   renderers. The WebGL colour expression explicitly checks the validity band
   and the raw nodata sentinel before scaling/colour mapping. Valid zero snow
@@ -742,6 +797,19 @@ the authoritative `site.json` contract, `snowcast site configure` and `snowcast 
 dates, point attribution and domain-aware legends. Explicit `?catalog=...` links
 still load one catalogue.
 
+## Adaptive snow colour limits
+
+The viewer reads SWE and snow-depth limits from each project's published
+catalogue. `snowcast publish` computes separate positive-cell percentile bounds;
+depth follows the SWE window and percentile by default, with 0.5 m increments.
+This allows both scales to increase during accumulation and decrease after older
+peaks leave the rolling window. Temperature stays fixed.
+
+Settings belong in the model project's `display` block, including
+`snowdepth_scale.step_m`. Republishing updates the existing UI without a rebuild.
+The shared overview uses the widest project range unless the site supplies an
+explicit `overview_ranges` override. See [configuration and migration](../projects/README.md#rolling-swe-and-snow-depth-colour-scales).
+
 ## Sentinel-2 / Landsat satellite overlay
 
 Open **Map layers → Sentinel-2 / Landsat** to enable recent 30 m HLS imagery.
@@ -800,3 +868,105 @@ References: [NASA HLS products](https://hls.gsfc.nasa.gov/data-products/),
 [tile API](https://planetarycomputer.microsoft.com/api/data/v1/docs).
 
 ![HLS satellite imagery over synthetic model data, with source observation date](docs/hls-satellite-preview.png)
+
+
+### Ski runs and lifts overlay
+
+Map layers → **Ski runs & lifts** displays OpenSkiData resort names, ski trails and
+lifts above the model, imagery and CaLDAS. Runs follow source regional difficulty
+colours; lifts are dashed purple. Resort labels start around zoom 6, runs/lifts
+around zoom 11, and trail names around zoom 14. Hover gives feature details. Point
+queries, animation and Difference mode continue to use SnowCast model data.
+
+The toggle defaults off and shares `?ski=1&skiOpacity=0.9` in map links. No request
+is made while disabled. Enabled viewers read `ski.geojson.gz` next to the selected
+`site.json`; they never access upstream OpenSkiMap tiles. The layer checks the
+published file every 15 minutes while enabled and visible, and keeps loaded data
+if a refresh fails. **Reload ski overlay** retries that file. Weekly acquisition
+runs on the publisher, independently of the browser, with atomic replacement of
+the previous snapshot. The public download and map attribution cover the ODbL
+derivative and its contributing sources.
+
+See [ski configuration, sync and deployment](../sites/README.md#ski-runs-and-lifts).
+The initial UI upgrade needs a build/deploy; later ski data updates do not.
+
+
+### Mapterhorn 3D terrain
+
+Choose **Map layers → Basemap → Mapterhorn 3D · satellite**, or use
+`?basemap=mapterhorn`. This requires a WebGL-capable browser. MapLibre is loaded
+only for this option. Mapterhorn elevation tiles shape real terrain beneath Esri
+satellite imagery at **1× vertical scale**. Linked attribution is displayed on
+the map. Terrain and imagery are fetched directly from their providers; no API
+key, model rerun, publication step or server-side terrain download is needed.
+
+Use the **Tilt** slider, right-drag to rotate/tilt, and **Top down / north** to
+reset the camera. Share location preserves pitch and bearing as well as the
+centre, zoom, selected date and layers. Existing zoom and fit controls work in 3D.
+
+SnowCast composites its existing scientific layers into a georeferenced,
+transparent texture and MapLibre drapes it over the terrain. This preserves
+model COG reprojection, differences, zero masks, CaLDAS, satellite and ski
+layers. Point queries still sample the original data at the clicked geographic
+location. CANSWE station clicks open the station or cluster list.
+The texture is capped at 2048 pixels on its longest side and refreshed after
+navigation and layer changes. During a pan, the previous texture remains at its
+original geographic location until the new view renders. This bounds GPU memory,
+but the draped labels and symbols can distort with perspective; use 2D for the
+sharpest labels and pixel-level inspection. Terrain resolution does not increase
+the resolution of the model data.
+
+Deploy this option by rebuilding and uploading the **complete `webui/dist/`**
+using the protected UI deployment procedure above. `snowcast publish` and
+`site sync` do not deploy JavaScript. A terrain/network error is shown separately
+from model-data errors; choose another basemap to return to 2D.
+
+
+### Zoom-aware snow legends
+
+SWE and snow depth automatically use a **local colour scale at zoom 9 and above**.
+The legend says **Visible area · local scale**, and the same limits colour every
+model layer on the map. Zooming back out restores the published project or common
+site scale. Under **Layer settings**, turn off **Adjust snow colours when zoomed
+in** to keep the published scale at every zoom. The choice is remembered locally;
+shared links include `?scale=local` or `?scale=published`, overriding the saved
+preference. Temperature, Difference mode and CaLDAS's separate legend are unchanged.
+
+The browser estimates the positive-cell percentile inside the geographic bounds
+of the view from **each visible project's latest available raster for that
+variable**, then uses the largest of those local bounds as the common limit. This
+reference does not follow the selected date: the range stays fixed when stepping
+through dates or playing an animation, so changing colours still indicates
+changing snow. Panning or zooming can change the scale. Earlier dates can exceed
+the latest-date local bound and saturate at the `+` end; use the published scale
+for regional comparisons or older seasonal peaks.
+
+The estimate uses each project's published `range_policy.percentile` and
+`step_mm` / `step_m`. For older/fixed catalogues without those settings, it uses
+the 95th percentile, 200 mm SWE steps and 0.5 m depth steps. Zeros, negative
+values, nodata, masks and nonfinite values are excluded after conversion to
+physical units. **The published minimum upper limit is not a local floor**: a
+regional 0–2 m legend can become 0–0.5 m around a shallow-snow site. The zero end
+of the local scale stays at zero. Point samples, charts, CSVs and COG files keep
+their original numeric values.
+
+This is a bounded display estimate, not an exact census of native raster cells
+or a new rolling publication statistic. Per project, it reads the finest COG
+image/overview whose clipped window has at most 512×512 pixels, then samples at
+most 128×128 cells. Overview values may be spatial averages. Geographic bounds
+are used in both 2D and 3D; a rotated/pitched view's bounding rectangle can include
+some ground outside the visible corners. Different screen sizes can also give
+different local limits. No extra server products or terrain downloads are created.
+
+Estimation waits 300 ms after navigation and cancels obsolete work. While a nearby
+view updates, the prior local scale remains labelled as updating. Failed reads,
+missing overviews/masks, areas without valid positive samples or a timeout restore
+the published range and show a status in Layer settings. Switching the option off
+and on retries failures. Requests are serial across projects and successful view
+estimates use a bounded cache. The UI remains usable while statistics load.
+
+Deployment requires rebuilding and uploading the complete `webui/dist/`; neither
+`snowcast publish` nor `site sync` uploads UI code. Existing published COGs and
+catalogues work immediately: no model rerun, archive upload or republish is
+required for zoom-aware legends. The published rolling SWE/depth scales remain
+independent and continue to update when projects are published.

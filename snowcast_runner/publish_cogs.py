@@ -23,6 +23,8 @@ from rasterio.shutil import copy as raster_copy
 from rasterio.warp import transform_bounds
 
 from .cog_store import atomic_json, cleanup_locked, make_assets_public, store_lock
+from .colour_scale import (scale_start, swe_colour_range, swe_scale_config,
+                           snowdepth_colour_range, snowdepth_scale_config)
 
 VARIABLES = {
     "swe": {"label": "SWE", "title": "Snow water equivalent", "unit": "mm", "range": [0, 400], "palette": "snow"},
@@ -81,14 +83,14 @@ def sha256(path: Path) -> str:
 
 
 def dataset_sha256(path: Path) -> str:
-    """Identify the TIFF and GDAL-reported sidecars, independent of its directory."""
-    path = path.resolve()
-    with rasterio.open(path) as src:
-        files = {Path(name).resolve() for name in src.files} | {path}
-    # Hash the manifest as well as the bytes: adding/removing a .msk or .aux.xml
-    # must invalidate the COG even when the TIFF itself has not changed.
-    manifest = sorted((os.path.relpath(name, path.parent), sha256(name)) for name in files)
-    return hashlib.sha256(json.dumps(manifest, separators=(",", ":")).encode()).hexdigest()
+    """Identify the source TIFF bytes, independent of sidecars or its directory.
+
+    GDAL can rewrite .msk/.aux.xml files without changing the model TIFF.
+    Those rewrites must not mint another immutable COG for every retained date.
+    Data, mask or metadata revisions intended for publication must change the
+    TIFF itself (for example, use an internal TIFF mask).
+    """
+    return sha256(path)
 
 
 def grid_resolution(grid: str) -> tuple[float, float]:
@@ -191,12 +193,16 @@ def convert(source: Path, destination: Path) -> dict:
 def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None = None,
             base_url: str | None = None, now: datetime | None = None,
             grid: str = DEFAULT_GRID, weekly_days: int | None = None,
-            domain: dict | None = None, ranges: dict | None = None) -> dict:
+            domain: dict | None = None, ranges: dict | None = None,
+            swe_scale: dict | None = None, snowdepth_scale: dict | None = None) -> dict:
     if not 1 <= days <= 366:
         raise ValueError("days must be between 1 and 366")
     if weekly_days is not None and not 0 <= weekly_days <= 366:
         raise ValueError("weekly_days must be None or between 0 and 366")
     resolution = grid_resolution(grid)
+    swe_scale = swe_scale_config(swe_scale)
+    snow_scales = {'swe': (swe_scale, swe_colour_range),
+                   'snowdepthavg': (snowdepth_scale_config(snowdepth_scale, swe_scale), snowdepth_colour_range)}
     for variable, span in (ranges or {}).items():
         if variable not in VARIABLES or len(span) != 2 or not all(math.isfinite(v) for v in span) or span[0] >= span[1]:
             raise ValueError('Invalid variable colour range')
@@ -231,6 +237,10 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
             raise ValueError(f"No timestamped SnowCast TIFFs or existing catalogue assets found for grid {grid}")
         latest = datetime.fromisoformat(max(times).replace("Z", "+00:00"))
         year_start = hydrological_year_start(latest)
+        previous_snow = {}
+        if previous and previous.get('grid') == grid and hydrological_year_start(datetime.fromisoformat(
+                previous['latest_time'].replace('Z', '+00:00'))) == year_start:
+            previous_snow = {v['id']: v for v in previous['variables'] if v['id'] in snow_scales}
         # At the September rollover, do not fill the recent window with dates
         # from the previous hydrological year (including missing UI slots).
         window_days = min(days, (latest.astimezone(UTC).date() - year_start).days + 1)
@@ -238,10 +248,12 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
             set(assets.get(variable, {})) | {stamp for name, stamp in candidates if name == variable},
             latest, days, weekly_days if variable in ("swe", "snowdepthavg") else 0,
         ) for variable in VARIABLES}
+        source_hashes = {}
         for (variable, stamp), source in sorted(candidates.items()):
             if stamp not in selected[variable]:
                 continue
             digest = dataset_sha256(source)
+            source_hashes[(variable, stamp)] = digest
             current = assets.setdefault(variable, {}).get(stamp)
             if (current and current.get("source_sha256") == digest
                     and current.get("cog_encoding") == COG_ENCODING and (output / current["path"]).exists()):
@@ -269,8 +281,35 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
                 asset["bytes"] = (output / asset["path"]).stat().st_size
             if retained:
                 validate_alignment(retained, variable)
-                variables.append({"id": variable, **settings,
-                                  "range": (ranges or {}).get(variable, settings['range']), "assets": retained})
+                definition = {"id": variable, **settings,
+                              "range": (ranges or {}).get(variable, settings['range']), "assets": retained}
+                if variable in snow_scales and snow_scales[variable][0]['mode'] != 'fixed':
+                    scale, colour_range = snow_scales[variable]
+                    # Statistics retain daily information independently of the
+                    # daily/weekly COG policy. Backfills can read unretained
+                    # original TIFFs without generating/uploading extra COGs.
+                    cutoff = scale_start(latest, year_start, scale).isoformat()
+                    sources = {stamp: path for (name, stamp), path in candidates.items() if name == variable}
+                    daily = {}
+                    for stamp in sorted(set(assets[variable]) | set(sources)):
+                        if cutoff <= stamp[:10] <= latest.date().isoformat():
+                            daily[stamp[:10]] = stamp
+                    observations = []
+                    for stamp in daily.values():
+                        asset = assets[variable].get(stamp)
+                        source = sources.get(stamp)
+                        if source:
+                            digest = source_hashes.get((variable, stamp)) or dataset_sha256(source)
+                            if asset and asset.get('source_sha256') != digest:
+                                asset = None
+                        else:
+                            digest = asset.get('source_sha256')
+                        path = output / asset['path'] if asset else source
+                        observations.append({'datetime': stamp, 'source_sha256': digest,
+                                             'path': path, 'asset': asset})
+                    definition['range'], definition['range_policy'] = colour_range(
+                        observations, definition['range'], previous_snow.get(variable), latest, year_start, scale)
+                variables.append(definition)
         all_bounds = [a["bounds"] for v in variables for a in v["assets"]]
         # Conversion/backfill can take hours; grace starts when this catalogue
         # actually replaces the old references, not when conversion started.
