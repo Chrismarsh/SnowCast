@@ -28,6 +28,7 @@
   export let frames: ModelFrame[] = [];
   export let selectionId = '';
   export let opacity = 0.7;
+  export let compact = false;
   export let hideZeroSnow = false;
   export let point: number[] | null = null;
   export let initialView: MapViewState | undefined = undefined;
@@ -84,6 +85,9 @@
   let baseMode = '';
   const options = new URLSearchParams(window.location.search);
   const lowDetail = options.get('detail') === 'low';
+
+  export function setTerrainPitch(pitch: number) { terrain?.map.setPitch(pitch); }
+  export function resetTerrain() { terrain?.map.easeTo({ bearing: 0, pitch: 0 }); }
 
   export function viewState(): MapViewState | undefined {
     if (terrain) return terrain.viewState();
@@ -327,7 +331,7 @@
 </script>
 <div bind:this={terrainTarget} class="map-canvas" class:terrain-hidden={!terrainActive} aria-label="Interactive 3D snowpack map"></div>
 <div bind:this={target} class="map-canvas" class:terrain-offscreen={terrainActive} aria-label="Interactive snowpack map"></div>
-{#if terrainActive}<div class="terrain-tools surface"><label>Tilt <input aria-label="Terrain tilt" type="range" min="0" max="60" value={terrainPitch} on:input={e => terrain?.map.setPitch(Number(e.currentTarget.value))}/></label><button on:click={() => terrain?.map.easeTo({ bearing: 0, pitch: 0 })}>Top down / north</button><span>Right-drag to rotate and tilt</span></div>{/if}
+{#if terrainActive && !compact}<div class="terrain-tools surface"><label>Tilt <input aria-label="Terrain tilt" type="range" min="0" max="60" value={terrainPitch} on:input={e => setTerrainPitch(Number(e.currentTarget.value))}/></label><button on:click={resetTerrain}>Top down / north</button><span>Right-drag to rotate and tilt</span></div>{/if}
 {#if terrainError}<div class="terrain-error surface" role="alert">{terrainError}</div>{/if}
 {#if skiHover}<div class="ski-tooltip surface" role="tooltip" style:left={`${Math.min(hoverPixel[0] + 12, (map?.getSize()?.[0] || 400) - 220)}px`} style:top={`${Math.max(0, hoverPixel[1] - 36)}px`}>{skiHover}</div>{/if}
 <style>

@@ -2,6 +2,7 @@
   export let name = 'pin';
   export let size = 20;
   const paths: Record<string, string> = {
+    menu: 'M4 6h16M4 12h16M4 18h16',
     sun: 'M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
     moon: 'M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z',
     monitor: 'M3 4h18v13H3ZM8 21h8M12 17v4',

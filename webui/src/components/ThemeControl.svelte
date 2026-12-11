@@ -38,5 +38,5 @@
   summary::-webkit-details-marker{display:none}summary:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
   .theme-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:100;width:172px;padding:10px;background:var(--ui-surface,#fff);border:1px solid var(--border);border-radius:9px;box-shadow:0 8px 30px #0003;color:var(--ui-text-primary,#252f32)}
   .theme-menu strong{display:block;font-size:11px;margin:3px 7px 8px}.theme-menu button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:9px 8px;border-radius:5px;font-size:12px}.theme-menu button span{margin-left:auto}.theme-menu button[aria-pressed=true],.theme-menu button:hover{background:var(--ui-selected,#e5f3ef);color:var(--teal)}.theme-menu p{font-size:10px;color:var(--muted);margin:9px 7px 3px}
-  @media(max-width:760px){.theme-control summary{width:34px;padding:7px;justify-content:center}.theme-control summary span{display:none}}
+  @media(max-width:760px),(max-height:500px) and (pointer:coarse){.theme-control summary{width:44px;min-height:44px;padding:7px;justify-content:center}.theme-control summary span{display:none}.theme-menu button{min-height:44px}}
 </style>
