@@ -44,7 +44,7 @@ class NoLegacy(importlib.abc.MetaPathFinder):
 sys.meta_path.insert(0, NoLegacy())
 import snowcast_runner
 assert pathlib.Path(snowcast_runner.__file__).is_relative_to(installed)
-for name in ['cli', 'chm_config', 'forcing', 'met', 'model', 'backfill', 'rasters', 'jobs', 'state', 'site', 'site_config', 'publish_cogs', 'upload', 'downloads', 'canswe', 'observation_data', 'observations', 'archive', 'archive_store']:
+for name in ['cli', 'chm_config', 'forcing', 'met', 'model', 'backfill', 'rasters', 'jobs', 'state', 'site', 'site_config', 'publish_cogs', 'upload', 'downloads', 'canswe', 'observation_data', 'observations', 'realtime', 'archive', 'archive_store']:
     importlib.import_module('snowcast_runner.' + name)
 from snowcast_runner.cli import main
 raise SystemExit(main(sys.argv[1:]))
@@ -73,6 +73,8 @@ raise SystemExit(main(sys.argv[1:]))
     assert json.loads((tmp_path / 'website/site.json').read_text())['domains'][0]['available'] is True
     # The installed wheel carries the registry; source data is never packaged.
     registry = json.loads((installed / 'snowcast_runner/observations.json').read_text())
+    assert (installed / 'snowcast_runner/realtime_stations.json').is_file()
+    registry['datasets'] = registry['datasets'][:1]
     registry['datasets'][0]['source']['checksum'] = 'md5:' + hashlib.md5(regional_source.read_bytes()).hexdigest()
     registry_file = tmp_path / 'observations.json'
     registry_file.write_text(json.dumps(registry))

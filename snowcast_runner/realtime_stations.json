@@ -1,0 +1,338 @@
+{
+  "version": 1,
+  "stations": [
+    {
+      "id": "peyto-moraine",
+      "name": "Peyto Moraine",
+      "lat": 51.68549,
+      "lon": -116.54495,
+      "elevation": 2240,
+      "source_url": "https://giws1.usask.ca/cfh/GOES/peytochart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/GOES/C40024B8_SnowDepth.xml",
+          "unit": "cm",
+          "unit_confirmed": false
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/peyto.php",
+      "notes": "Snow-depth values are withheld pending confirmation of source units: the chart labels cm, but the numerical values may be metres."
+    },
+    {
+      "id": "helen-creek",
+      "name": "Helen Creek",
+      "lat": 51.693027,
+      "lon": -116.420957,
+      "elevation": 2535,
+      "source_url": "https://giws1.usask.ca/cfh/GOES/Helenlakechart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/GOES/C4008440_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "scripts/SnowCast_stations.json"
+    },
+    {
+      "id": "bow-hut",
+      "name": "Bow Hut",
+      "lat": 51.63517,
+      "lon": -116.49031,
+      "elevation": 2421,
+      "source_url": "https://giws1.usask.ca/cfh/GOES/BowHutchart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/GOES/C400415E_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/peyto.php"
+    },
+    {
+      "id": "burstall-pass",
+      "name": "Burstall Pass",
+      "lat": 50.76061,
+      "lon": -115.36715,
+      "elevation": 2260,
+      "source_url": "https://giws1.usask.ca/cfh/GOES/Burstallchart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/GOES/C4000254S1_SnowDepth.xml",
+          "unit": "cm"
+        }
+      },
+      "location_source": "scripts/SnowCast_stations.json"
+    },
+    {
+      "id": "centennial-ridge",
+      "name": "Centennial Ridge",
+      "lat": 50.94472,
+      "lon": -115.1937,
+      "elevation": 2468,
+      "source_url": "https://giws1.usask.ca/cfh/marmot/CentennialRidgechart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/marmot/NA15_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "https://research-groups.usask.ca/hydrology/science/research-facilities/marmot-basin.php"
+    },
+    {
+      "id": "upper-clearing",
+      "name": "Upper Clearing",
+      "lat": 50.95654,
+      "lon": -115.1754,
+      "elevation": 1845,
+      "source_url": "https://giws1.usask.ca/cfh/Marmot/UpperClearingchart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Marmot/UC15_SnowDepth.xml",
+          "unit": "m"
+        },
+        "swe": {
+          "url": "https://giws1.usask.ca/cfh/Marmot/UC15_SnowWaterEquivalent.xml",
+          "unit": "mm"
+        }
+      },
+      "location_source": "https://research-groups.usask.ca/hydrology/science/research-facilities/marmot-basin.php"
+    },
+    {
+      "id": "fisera-ridge",
+      "name": "Fisera Ridge",
+      "lat": 50.95683,
+      "lon": -115.2044,
+      "elevation": 2325,
+      "source_url": "https://giws1.usask.ca/cfh/Marmot/Fiserachart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Marmot/FR15_SnowDepth.xml",
+          "unit": "m"
+        },
+        "swe": {
+          "url": "https://giws1.usask.ca/cfh/Marmot/FR15_SnowWaterEquivalent.xml",
+          "unit": "mm"
+        }
+      },
+      "location_source": "https://research-groups.usask.ca/hydrology/science/research-facilities/marmot-basin.php"
+    },
+    {
+      "id": "vista-view",
+      "name": "Vista View",
+      "lat": 50.97094,
+      "lon": -115.1722,
+      "elevation": 1956,
+      "source_url": "https://giws1.usask.ca/cfh/Marmot/VistaViewchart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Marmot/VV15_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "https://research-groups.usask.ca/hydrology/science/research-facilities/marmot-basin.php"
+    },
+    {
+      "id": "hay-meadow",
+      "name": "Hay Meadow",
+      "lat": 50.94411,
+      "lon": -115.1389,
+      "elevation": 1437,
+      "source_url": "https://giws1.usask.ca/cfh/Marmot/HayMeadowchart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Marmot/HM15_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "https://research-groups.usask.ca/hydrology/science/research-facilities/marmot-basin.php"
+    },
+    {
+      "id": "powerline",
+      "name": "Powerline",
+      "lat": 50.82598,
+      "lon": -115.1982,
+      "elevation": 2100,
+      "source_url": "https://giws1.usask.ca/cfh/Fortress/Powerlinechart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/PWL15_SnowDepth.xml",
+          "unit": "m"
+        },
+        "swe": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/PWL15_SnowWaterEquivalent.xml",
+          "unit": "mm"
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/fortress.php"
+    },
+    {
+      "id": "canadian-ridge",
+      "name": "Canadian Ridge",
+      "lat": 50.8215,
+      "lon": -115.2063,
+      "elevation": 2211,
+      "source_url": "https://giws1.usask.ca/cfh/Fortress/CanadianRidgechart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/CRG15_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/fortress.php"
+    },
+    {
+      "id": "canadian-ridge-north",
+      "name": "Canadian Ridge North",
+      "lat": 50.8216,
+      "lon": -115.2065,
+      "elevation": 2205,
+      "source_url": "https://giws1.usask.ca/cfh/Fortress/CanadianRidgeNorthchart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/CRN15_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/fortress.php"
+    },
+    {
+      "id": "bonsai",
+      "name": "Bonsai",
+      "lat": 50.82092,
+      "lon": -115.21391,
+      "elevation": 2099,
+      "source_url": "https://giws1.usask.ca/cfh/Fortress/Bonsaichart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/BNS15_SnowDepth.xml",
+          "unit": "m"
+        },
+        "swe": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/BNS15_SnowWaterEquivalent.xml",
+          "unit": "mm"
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/fortress.php"
+    },
+    {
+      "id": "fortress-ledge",
+      "name": "Fortress Ledge",
+      "lat": 50.83004,
+      "lon": -115.22851,
+      "elevation": 2565,
+      "source_url": "https://giws1.usask.ca/cfh/Fortress/FortressLedgechart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/FLG15_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/fortress.php"
+    },
+    {
+      "id": "fortress-ridge",
+      "name": "Fortress Ridge",
+      "lat": 50.83642,
+      "lon": -115.22049,
+      "elevation": 2327,
+      "source_url": "https://giws1.usask.ca/cfh/Fortress/FortressRidgechart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/FRG15_SnowDepth.xml",
+          "unit": "m"
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/fortress.php"
+    },
+    {
+      "id": "fortress-ridge-south",
+      "name": "Fortress Ridge South",
+      "lat": 50.83823,
+      "lon": -115.2157,
+      "elevation": 2306,
+      "source_url": "https://giws1.usask.ca/cfh/Fortress/FortressRidgeSouthchart.html",
+      "utc_offset_hours": -6,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/FRS15_SnowDepth.xml",
+          "unit": "m"
+        },
+        "swe": {
+          "url": "https://giws1.usask.ca/cfh/Fortress/FRS360_KSnowWaterEquivalentK.xml",
+          "unit": "mm"
+        }
+      },
+      "location_source": "https://gwfo.ca/sites/fortress.php",
+      "notes": "SWE uses the K instrument feed (FRS360); this channel is present in the source but its chart is currently hidden on the provider page."
+    },
+    {
+      "id": "wolf-creek-alpine",
+      "name": "Alpine (Wolf Creek)",
+      "lat": 60.5673333,
+      "lon": -135.1496667,
+      "elevation": 1615,
+      "source_url": "https://giws1.usask.ca/cfh/GOES/WOLF/mobile/WCA_mob.html",
+      "utc_offset_hours": -7,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/GOES/WOLF/WCA/47011656_SnowDepth.xml",
+          "unit": "cm",
+          "unit_confirmed": false
+        }
+      },
+      "location_source": "https://waternet.ca/Metadata/Record/T-2023-02-22-p1tUFOIEzV0C9GQk4VYThRQ",
+      "notes": "Snow-depth values are withheld pending confirmation of source units: the chart labels cm, but the numerical values may be metres."
+    },
+    {
+      "id": "wolf-creek-buckbrush",
+      "name": "Buckbrush (Wolf Creek)",
+      "lat": 60.5223333,
+      "lon": -135.1973333,
+      "elevation": 1250,
+      "source_url": "https://giws1.usask.ca/cfh/GOES/WOLF/mobile/WCB_mob.html",
+      "utc_offset_hours": -7,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/GOES/WOLF/WCB/47011656_SnowDepth.xml",
+          "unit": "cm",
+          "unit_confirmed": false
+        }
+      },
+      "location_source": "https://waternet.ca/Metadata/Record/T-2023-02-22-p1tUFOIEzV0C9GQk4VYThRQ",
+      "notes": "Snow-depth values are withheld pending confirmation of source units: the chart labels cm, but the numerical values may be metres."
+    },
+    {
+      "id": "wolf-creek-forest",
+      "name": "Forest (Wolf Creek)",
+      "lat": 60.596,
+      "lon": -134.9528333,
+      "elevation": 750,
+      "source_url": "https://giws1.usask.ca/cfh/GOES/WOLF/mobile/WFT_mob.html",
+      "utc_offset_hours": -7,
+      "feeds": {
+        "depth": {
+          "url": "https://giws1.usask.ca/cfh/GOES/WOLF/WFT/47010BF2_SnowDepth.xml",
+          "unit": "cm",
+          "unit_confirmed": false
+        }
+      },
+      "location_source": "https://waternet.ca/Metadata/Record/T-2023-02-22-p1tUFOIEzV0C9GQk4VYThRQ",
+      "notes": "Snow-depth values are withheld pending confirmation of source units: the chart labels cm, but the numerical values may be metres."
+    }
+  ]
+}

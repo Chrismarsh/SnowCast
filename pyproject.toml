@@ -17,4 +17,4 @@ include = ["snowcast_runner*"]
 namespaces = true
 
 [tool.setuptools.package-data]
-snowcast_runner = ["observations.json"]
+snowcast_runner = ["observations.json", "realtime_stations.json"]

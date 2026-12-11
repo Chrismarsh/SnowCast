@@ -49,9 +49,12 @@ runs/publication and UI deployment. Original archives have their own command.
 **`publish` uploads model and observation data by default; it does not
 run `site configure`, download CanSWE, archive originals, or build/deploy the UI.**
 
+`run` also refreshes [real-time SWE/snow-depth observations](sites/README.md#real-time-snow-stations)
+once per UTC day in the shared cache; `publish` uploads them. The explorer offers
+a **Real time** source and an optional nearby live series in CanSWE comparisons.
+
 After the [one-time setup](sites/README.md#first-setup-or-migration), routine
 operation is one run and one publish per project:
-
 ```bash
 snowcast run projects/western-cordillera &&
 snowcast publish sites/snowcast.json --project western-cordillera
