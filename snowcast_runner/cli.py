@@ -44,10 +44,12 @@ def parser():
     command.add_argument('--source', type=Path, help='Import an existing source download without network access')
     site = commands.add_parser('site', help='Configure a website and its observation datasets')
     actions = site.add_subparsers(dest='site_action', required=True)
-    for action in ('validate', 'configure'):
+    for action in ('validate', 'configure', 'sync-ski'):
         command = actions.add_parser(action)
         command.add_argument('config', type=Path, help='Authored site JSON')
-        if action != 'validate':
+        if action == 'sync-ski':
+            command.add_argument('--no-upload', action='store_true', help='Refresh the ski overlay in local staging only')
+        if action == 'configure':
             command.add_argument('--upload', action='store_true', help='Also update the configured webserver over SSH')
     return root
 
@@ -66,6 +68,10 @@ def main(argv=None):
                 publish_selected(site, args.project, remote=not args.no_upload)
                 destination = str(site.staging) if args.no_upload else f'{site.deploy["host"]}:{site.deploy["directory"]}'
                 print(f'Published {args.project} to {destination}' + (' (local only; no upload)' if args.no_upload else ''))
+                return 0
+            if args.site_action == 'sync-ski':
+                from .ski import sync
+                sync(site, remote=not args.no_upload)
                 return 0
             if args.site_action == 'configure':
                 configure(site, remote=args.upload)

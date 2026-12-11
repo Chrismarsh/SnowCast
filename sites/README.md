@@ -16,6 +16,7 @@ site config and UI upload destination as shown below.
 - [What to rerun after a change](#what-to-rerun-after-a-change)
 - [Where configuration and data live](#where-configuration-and-data-live)
 - [Observation datasets](#observation-datasets)
+- [Ski runs and lifts](#ski-runs-and-lifts)
 - [Troubleshooting](#troubleshooting)
 
 ## What each command does
@@ -32,6 +33,7 @@ site config and UI upload destination as shown below.
 | `snowcast archive PROJECT --dry-run` | Shows changed-file counts without contacting destinations | Before the first archive or a configuration change |
 | `snowcast publish SITE_CONFIG --project ID` | Builds local COGs/catalogue, prepares cached observation subsets, uploads the selected project's data and updates the website manifests | After that project's output is ready; uploads by default |
 | `snowcast publish SITE_CONFIG --project ID --no-upload` | Prepares the same model and observation data in local staging | Local testing; no SSH/rsync or observation downloads |
+| `snowcast site sync-ski SITE_CONFIG [--no-upload]` | Refreshes the ski overlay if due and publishes all selected, available regions | Initial ski setup, independent cron or retry; uploads by default |
 | `npm --prefix webui run build` | Compiles the UI into `webui/dist/` | After UI code/dependency changes |
 | `snowcast deploy-ui --dist webui/dist --site-dir DIRECTORY` | Installs an already-built UI into a **local or mounted** directory, preserving published data | Local installation; does not upload over SSH |
 | `rsync … webui/dist/ USER@HOST:/var/www/html/v3/` | Uploads the compiled UI to the webserver | Initial UI installation and UI updates |
@@ -278,6 +280,7 @@ to the same host/directory as the site's `deploy` settings:
 rsync -rt --protect-args \
   --exclude=data/ --exclude=observations/ --exclude=observations.json \
   --exclude=site.json --exclude=.site-config.json --exclude=domains.json \
+  --exclude=ski.geojson.gz --exclude=.ski-build/ \
   --exclude=demo/ --exclude=demo-site/ \
   webui/dist/ USER@HOST:/var/www/html/v3/
 ```
@@ -302,7 +305,7 @@ configuration and observations. It does not invoke npm and does not read the
 site's SSH deployment settings.
 
 Apache must serve byte-range GETs for COGs. Use revalidation/no-cache headers for
-HTML, `site.json`, `observations.json` and each model `catalog.json`. Immutable
+HTML, `site.json`, `observations.json`, `ski.geojson.gz` and each model `catalog.json`. Immutable
 hashed UI assets, COGs and observation indexes/histories may use long cache times.
 The [COG hosting checks](../webui/README.md#hosting-on-an-ordinary-disk) still apply.
 
@@ -550,3 +553,96 @@ an alternate model manifest and `?catalog=URL` selects one catalogue explicitly;
 the observation registry still comes from beside the deployed UI's `index.html`.
 Only a missing default model `site.json` (HTTP 404) falls back to legacy
 `data/catalog.json`. A malformed configured manifest reports an error.
+
+## Ski runs and lifts
+
+The **Ski runs & lifts** toggle in Map layers adds resort names, runs coloured by
+regional difficulty and dashed purple lifts above model data, satellite imagery
+and CaLDAS. It is off by default. Resort labels appear from about zoom 6; lines
+from zoom 11 and trail names from zoom 14. Hover shows names and difficulty/lift
+type; map clicks still sample SnowCast. Downhill, nordic and ski-touring trails,
+snow parks and connections are included. This is geographic context, not live
+trail/lift opening information. The UI retains the overlay through model dates
+and Difference mode; share URLs preserve `ski=1` and `skiOpacity`.
+
+Enable data publication in **sites/snowcast.json**, alongside `projects`,
+`observations` and `deploy` (not inside a model project's JSON):
+
+```json
+"ski": {
+  "refresh_days": 7,
+  "buffer_km": 25
+}
+```
+
+`"ski": true` uses these defaults. Omitted/false disables acquisition; after a
+previously enabled site is published/synced with false, its public snapshot is
+replaced with a disabled empty snapshot. `refresh_days` accepts 1–365 and
+`buffer_km` accepts 0–200. An optional `cache` path is relative to the site JSON.
+The default cache is `$SNOWCAST_DATA_CACHE/openskidata`, or
+`~/.cache/snowcast/data/openskidata` (respecting `XDG_CACHE_HOME`). Production and
+testing can share it; each site keeps its own clipping and public snapshot.
+
+After pulling the feature branch, install the updated runner dependencies and
+build/deploy the UI **once**, using the [UI deployment instructions](#build-and-deploy):
+
+```bash
+python -m pip install -e .
+npm --prefix webui ci
+npm --prefix webui run build
+# Upload webui/dist/ with the protected rsync command above.
+
+snowcast site sync-ski sites/snowcast.json
+```
+
+The site must already be configured and have at least one model catalogue in
+local staging. If setting up a new site, run `site configure ... --upload` and
+publish its model projects first. Changing only `ski` options does not require
+another `site configure`. Use `--no-upload` for a local-only snapshot; upstream
+ski data may still be downloaded when due, but no SSH/rsync runs.
+
+Your normal `snowcast publish` commands now check the enabled ski source after
+successful model/observation publication. They download a new source at most once
+per seven elapsed days by default. Thus existing daily cron publication supplies
+the weekly refresh automatically; **the browser does not perform that refresh**.
+To make ski updates independent of model runs, optionally add a weekly cron entry
+with your usual Python/Spack environment activation:
+
+```cron
+# Example: Monday 04:30, after activating the environment used by snowcast.
+30 4 * * 1 cd /path/to/SnowCast && snowcast site sync-ski sites/snowcast.json
+```
+
+`sync-ski` obeys the same freshness check; it does not force another download.
+Refresh failures retain the last complete source and public overlay. Network
+attempts are limited to once per 24 hours, including failures, to respect the
+provider's download policy. A model publish reports an overlay failure as a
+warning without invalidating the model output. An independent sync returns a
+nonzero status if no usable source exists, conversion fails or upload fails.
+SSH upload retries still happen with a fresh cache; they do not redownload data.
+
+Only published, selected project bounding boxes plus the buffer participate.
+Adding a project or changing bounds re-clips the cached source immediately, even
+before the next weekly download. Source records are processed one at a time;
+geometry is clipped to the union, reduced to two dimensions and rounded to six
+decimal degrees. Non-operating features and non-ski trail uses are excluded.
+A valid region with no features publishes an empty overlay with an explanatory
+UI message. Unknown difficulty uses grey; Europe and Japan use their source
+colour conventions. Runs may consist of multiple source segments.
+
+The complete worldwide source exports remain compressed in the shared cache;
+the December 2026 source used about **340 MB**. A refresh temporarily needs both
+old and new source generations, then removes the old one. The public derivative
+for Cordillera + TVC with a 25 km buffer was approximately **3.7 MB** compressed.
+It is one atomically replaced `STAGING/ski.geojson.gz` file, with no growing weekly
+archive. Keep `STAGING/.ski-build/` for reuse. Parallel publishers serialize the
+site build/upload and shared source acquisition. The UI handles the gzip snapshot
+with or without an Apache Content-Encoding rule; use revalidation cache headers.
+The layer's **Reload ski overlay** button reloads this published file only.
+
+Data comes from [OpenSkiData](https://www.openskidata.org/), the data behind
+OpenSkiMap. We download its three GeoJSON exports; the browser never requests
+OpenSkiMap vector tiles. Those hosted tiles are not permitted for direct reuse.
+The map credits OpenSkiMap/OpenSkiData, OpenStreetMap contributors (ODbL),
+Skimap.org, Who's On First and Mapterhorn. The clipped derivative is downloadable
+from the layer controls under ODbL with its attribution and source IDs included.

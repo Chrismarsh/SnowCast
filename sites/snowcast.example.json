@@ -12,5 +12,9 @@
   },
   "observations": {
     "registry": "../snowcast_runner/observations.json"
+  },
+  "ski": {
+    "refresh_days": 7,
+    "buffer_km": 25
   }
 }

@@ -47,6 +47,8 @@ def main():
             destination = output / 'data' / identity
             catalogue = publish([folder], destination, grid=grid,
                                 domain={'id': identity, 'name': name}, ranges={'swe': [0, maximum]},
+                                # Keep the distinct fixture scales used by browser tests.
+                                swe_scale={'mode': 'fixed'},
                                 now=datetime(2026, 11, 13, tzinfo=timezone.utc), run_id='synthetic-multisite-demo')
             catalogue['sample_data'] = True
             atomic_json(destination / 'catalog.json', catalogue)

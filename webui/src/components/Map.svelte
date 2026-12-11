@@ -20,6 +20,7 @@
   import { HlsSource } from '../lib/hlsSource';
   import { HLS_MIN_ZOOM, hlsWindow, initialHls, type HlsSettings, type HlsStatus, type HlsPick } from '../lib/hls';
   import { CaldasLayer, type CaldasStatus } from '../lib/caldas';
+  import { SkiLayer, skiDescription, type SkiStatus } from '../lib/ski';
   import { ModelLayers } from '../lib/modelLayers';
   import type { ModelFrame } from '../lib/projects';
   import 'ol/ol.css';
@@ -48,6 +49,14 @@
   export let caldasOpacity = .7;
   export let caldasRevision = 0;
   export let oncaldasstatus: (status: CaldasStatus) => void = () => {};
+  export let skiEnabled = false;
+  export let skiOpacity = .9;
+  export let skiRevision = 0;
+  export let skiURL = '';
+  export let onskistatus: (status: SkiStatus) => void = () => {};
+  let skiLayer: SkiLayer;
+  let skiHover = '';
+  let hoverPixel = [0, 0];
   let caldasLayer: CaldasLayer;
   let satelliteLayer: TileLayer<HlsSource>;
   let satelliteKey = '';
@@ -133,6 +142,7 @@
     baseLabels = new TileLayer({ preload: 0, zIndex: 1 });
     satelliteLayer = new TileLayer({ zIndex: 20, preload: 0, cacheSize: 64, visible: false, minZoom: HLS_MIN_ZOOM - 0.001 });
     caldasLayer = new CaldasLayer(status => oncaldasstatus(status));
+    skiLayer = new SkiLayer(status => onskistatus(status));
     marker = new VectorSource();
     stationSource = new VectorSource();
     const stationStyles = new globalThis.Map<string, Style>();
@@ -152,7 +162,7 @@
       target,
       pixelRatio: displayPixelRatio(window.devicePixelRatio, [target.clientWidth, target.clientHeight], lowDetail),
       controls: defaults({ zoom: false, rotate: false, attributionOptions: { collapsible: false } }),
-      layers: [base, baseLabels, satelliteLayer, caldasLayer, stationLayer, new VectorLayer({
+      layers: [base, baseLabels, satelliteLayer, caldasLayer, skiLayer, stationLayer, new VectorLayer({
         source: marker, zIndex: 50,
         style: new Style({ image: new Circle({ radius: 7, fill: new Fill({ color: '#08777a' }), stroke: new Stroke({ color: 'white', width: 3 }) }) }),
       })],
@@ -184,9 +194,14 @@
       }
       onpick(toLonLat(e.coordinate, map.getView().getProjection()));
     });
-    map.on('pointermove', e => { if (!e.dragging) target.style.cursor = map.hasFeatureAtPixel(e.pixel, { layerFilter: layer => layer === stationLayer, hitTolerance: 6 }) ? 'pointer' : ''; });
+    map.on('pointermove', e => {
+      const feature = !e.dragging && skiEnabled && skiOpacity > 0 ? map.forEachFeatureAtPixel(e.pixel, f => f, { layerFilter: l => l === skiLayer, hitTolerance: 4 }) : null;
+      skiHover = feature ? skiDescription(feature) : ''; hoverPixel = e.pixel;
+      if (!e.dragging) target.style.cursor = map.hasFeatureAtPixel(e.pixel, { layerFilter: layer => layer === stationLayer, hitTolerance: 6 }) ? 'pointer' : ''; });
+    const clearSkiHover = () => { skiHover = ''; };
+    target.addEventListener('pointerleave', clearSkiHover);
     mounted = true;
-    return () => { mounted = false; cancelAnimationFrame(satelliteStatusFrame); base.getSource()?.dispose(); baseLabels.getSource()?.dispose(); satelliteLayer.getSource()?.dispose(); caldasLayer.dispose(); models.dispose(); map.setTarget(undefined); map.dispose(); };
+    return () => { mounted = false; target.removeEventListener('pointerleave', clearSkiHover); cancelAnimationFrame(satelliteStatusFrame); base.getSource()?.dispose(); baseLabels.getSource()?.dispose(); satelliteLayer.getSource()?.dispose(); caldasLayer.dispose(); skiLayer.dispose(); models.dispose(); map.setTarget(undefined); map.dispose(); };
   });
 
   function queueSatelliteStatus() {
@@ -246,6 +261,12 @@
   }
   $: if (mounted) stationLayer.setVisible(stationsVisible);
   $: if (mounted) setSatellite(satellite, satelliteRevision);
+  $: if (mounted) skiLayer.configure(skiEnabled, skiOpacity, skiURL, skiRevision);
+  $: if (!skiEnabled || skiOpacity === 0) skiHover = '';
   $: if (mounted) caldasLayer.configure(caldasEnabled, caldasOpacity, caldasRevision);
 </script>
 <div bind:this={target} class="map-canvas" aria-label="Interactive snowpack map"></div>
+{#if skiHover}<div class="ski-tooltip surface" role="tooltip" style:left={`${Math.min(hoverPixel[0] + 12, (map?.getSize()?.[0] || 400) - 220)}px`} style:top={`${Math.max(0, hoverPixel[1] - 36)}px`}>{skiHover}</div>{/if}
+<style>
+  .ski-tooltip{position:absolute;z-index:45;pointer-events:none;max-width:210px;padding:6px 9px;font-size:12px;overflow-wrap:anywhere}
+</style>

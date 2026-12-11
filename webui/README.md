@@ -854,3 +854,24 @@ References: [NASA HLS products](https://hls.gsfc.nasa.gov/data-products/),
 [tile API](https://planetarycomputer.microsoft.com/api/data/v1/docs).
 
 ![HLS satellite imagery over synthetic model data, with source observation date](docs/hls-satellite-preview.png)
+
+
+### Ski runs and lifts overlay
+
+Map layers → **Ski runs & lifts** displays OpenSkiData resort names, ski trails and
+lifts above the model, imagery and CaLDAS. Runs follow source regional difficulty
+colours; lifts are dashed purple. Resort labels start around zoom 6, runs/lifts
+around zoom 11, and trail names around zoom 14. Hover gives feature details. Point
+queries, animation and Difference mode continue to use SnowCast model data.
+
+The toggle defaults off and shares `?ski=1&skiOpacity=0.9` in map links. No request
+is made while disabled. Enabled viewers read `ski.geojson.gz` next to the selected
+`site.json`; they never access upstream OpenSkiMap tiles. The layer checks the
+published file every 15 minutes while enabled and visible, and keeps loaded data
+if a refresh fails. **Reload ski overlay** retries that file. Weekly acquisition
+runs on the publisher, independently of the browser, with atomic replacement of
+the previous snapshot. The public download and map attribution cover the ODbL
+derivative and its contributing sources.
+
+See [ski configuration, sync and deployment](../sites/README.md#ski-runs-and-lifts).
+The initial UI upgrade needs a build/deploy; later ski data updates do not.

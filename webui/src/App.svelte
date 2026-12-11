@@ -12,6 +12,8 @@
   import StationControls from './components/StationControls.svelte';
   import CaldasControls from './components/CaldasControls.svelte';
   import type { CaldasStatus } from './lib/caldas';
+  import SkiControls from './components/SkiControls.svelte';
+  import type { SkiStatus } from './lib/ski';
   import SatelliteControls from './components/SatelliteControls.svelte';
   import { initialHls, hlsWindow, hlsParams, sceneLabel, type HlsSettings, type HlsStatus, type HlsPick } from './lib/hls';
   import { stationsForDomains, parseIndex, type SnowStation, type StationIndex } from './lib/stations';
@@ -86,6 +88,19 @@
     window.history.replaceState(null, '', url);
   }
   function refreshCaldas() { caldasRevision++; }
+  let skiEnabled = params.get('ski') === '1';
+  const requestedSkiOpacity = Number(params.get('skiOpacity') ?? .9);
+  let skiOpacity = Number.isFinite(requestedSkiOpacity) ? Math.max(0, Math.min(1, requestedSkiOpacity)) : .9;
+  let skiRevision = 0;
+  let skiStatus: SkiStatus = { loading: false };
+  const skiURL = new URL('./ski.geojson.gz', new URL(params.get('site') || './site.json', document.baseURI)).href;
+  function changeSki(enabled: boolean, opacity: number) {
+    skiEnabled = enabled; skiOpacity = opacity;
+    const url = new URL(window.location.href);
+    url.searchParams.set('ski', enabled ? '1' : '0');
+    url.searchParams.set('skiOpacity', String(opacity));
+    window.history.replaceState(null, '', url);
+  }
   let satellite = initialHls(params);
   let satelliteRevision = 0;
   let satelliteStatus: HlsStatus = { pending: 0, loaded: 0, empty: 0, failed: 0 };
@@ -502,14 +517,14 @@
 
 <main class="workspace">
   <section class="map-workspace" class:comparison={mode === 'difference'} aria-label="Map and playback">
-    <Map bind:this={map} frames={frameSelection.frames} selectionId={selected?.id || ''} initialView={initialMapView} onviewchange={saveMapView} {caldasEnabled} {caldasOpacity} {caldasRevision} oncaldasstatus={value => caldasStatus = value} {satellite} {satelliteRevision} onsatellitestatus={satelliteProgress} onsatellitepick={value => satellitePick = value} {opacity} {hideZeroSnow} {point} {basemap} bounds={domainBounds || [-132, 46.4, -109.8, 56]} stations={domainStations} {stationsVisible} onstation={station => selectStation(station)} onstationcluster={showCluster} onpick={pick} onready={ready} onerror={failed} onslow={id => slowFrameId = id}/>
+    <Map bind:this={map} frames={frameSelection.frames} selectionId={selected?.id || ''} initialView={initialMapView} onviewchange={saveMapView} {skiEnabled} {skiOpacity} {skiRevision} {skiURL} onskistatus={value => skiStatus = value} {caldasEnabled} {caldasOpacity} {caldasRevision} oncaldasstatus={value => caldasStatus = value} {satellite} {satelliteRevision} onsatellitestatus={satelliteProgress} onsatellitepick={value => satellitePick = value} {opacity} {hideZeroSnow} {point} {basemap} bounds={domainBounds || [-132, 46.4, -109.8, 56]} stations={domainStations} {stationsVisible} onstation={station => selectStation(station)} onstationcluster={showCluster} onpick={pick} onready={ready} onerror={failed} onslow={id => slowFrameId = id}/>
     <div class="map-toolbar">
       {#if siteMode}<label class="project-picker surface"><span>Zoom to</span><select aria-label="Zoom to project" value={zoomProjectId} onchange={e => zoomProject(e.currentTarget.value)}><option value="">All projects</option>{#each projects as project}<option value={project.id}>{project.name}</option>{/each}</select></label>{/if}
       <AreaPicker bounds={domainBounds} onchoose={chooseArea}/>
       <div class="variable-tabs surface" role="group" aria-label="Map variable">{#each variables as v}<button class:active={variableId === v.id} onclick={() => chooseVariable(v.id)}>{v.label}</button>{/each}</div>
     </div>
     <div class="map-tools"><div class="surface tool-pair"><button aria-label="Zoom in" onclick={() => map?.zoom(1)}><Icon name="plus"/></button><button aria-label="Zoom out" onclick={() => map?.zoom(-1)}><Icon name="minus"/></button></div><button class="surface icon-button" aria-label="Fit model domain" onclick={() => map?.fit()}><Icon name="target"/></button><button class="surface icon-button" aria-label="Choose map layers" aria-expanded={basemapOpen} aria-controls="basemap-picker" onclick={() => { basemapOpen = !basemapOpen; stationCluster = []; }}><Icon name="layers"/></button>
-      {#if basemapOpen}<div class="basemap-picker surface" id="basemap-picker"><div class="basemap-heading"><strong>Map layers</strong><button class="icon-button" aria-label="Close map layers" onclick={() => basemapOpen = false}><Icon name="close" size={14}/></button></div><label class="basemap-label" for="basemap-select">Basemap</label><select id="basemap-select" value={basemap} onchange={e => chooseBasemap(e.currentTarget.value)}>{#each basemapIds as id}<option value={id}>{basemaps[id].label}</option>{/each}</select><p>None hides the basemap; model data and stations remain available.</p><CaldasControls enabled={caldasEnabled} opacity={caldasOpacity} status={caldasStatus} onchange={changeCaldas} onrefresh={refreshCaldas}/><SatelliteControls settings={satellite} onchange={changeSatellite} onrefresh={refreshSatellite}/><section class="observation-datasets" aria-label="Observation datasets"><label class="basemap-label" for="observation-dataset">Observations</label>
+      {#if basemapOpen}<div class="basemap-picker surface" id="basemap-picker"><div class="basemap-heading"><strong>Map layers</strong><button class="icon-button" aria-label="Close map layers" onclick={() => basemapOpen = false}><Icon name="close" size={14}/></button></div><label class="basemap-label" for="basemap-select">Basemap</label><select id="basemap-select" value={basemap} onchange={e => chooseBasemap(e.currentTarget.value)}>{#each basemapIds as id}<option value={id}>{basemaps[id].label}</option>{/each}</select><p>None hides the basemap; model data and stations remain available.</p><CaldasControls enabled={caldasEnabled} opacity={caldasOpacity} status={caldasStatus} onchange={changeCaldas} onrefresh={refreshCaldas}/><SkiControls enabled={skiEnabled} opacity={skiOpacity} status={skiStatus} download={skiURL} onchange={changeSki} onrefresh={() => skiRevision++}/><SatelliteControls settings={satellite} onchange={changeSatellite} onrefresh={refreshSatellite}/><section class="observation-datasets" aria-label="Observation datasets"><label class="basemap-label" for="observation-dataset">Observations</label>
       {#if registryLoading}<p role="status">Loading observation datasets…</p>
       {:else if registryError}<p role="status">{registryError} <button class="text-button" onclick={loadObservationRegistry}>Retry</button></p>
       {:else if !observationDatasets.length}<p>No observation datasets have been published for this site.</p>
@@ -522,6 +537,13 @@
     {:else if stale && !catalogue?.sample_data}<div class="map-banner">Latest model output is over 48 hours old. <button class="text-button" onclick={load}>Refresh</button></div>{/if}
     {#if variable}
       <div class="map-bottom">
+      {#if skiEnabled && (skiStatus.loading || skiStatus.error)}
+        <div class="satellite-caption surface" role="status" aria-label="Ski overlay status">
+          <button class="text-button" onclick={() => basemapOpen = true}>Ski runs &amp; lifts · Map layers</button>
+          {#if skiStatus.error}<span class="satellite-error">{skiStatus.error} {skiStatus.retained ? 'Showing the previous data.' : ''} <button class="text-button" onclick={() => skiRevision++}>Retry ski overlay</button></span>
+          {:else}<span>Loading ski overlay…</span>{/if}
+        </div>
+      {/if}
       {#if caldasEnabled}
         <div class="caldas-caption satellite-caption surface" role="status" aria-label="CaLDAS overlay status">
           <button class="text-button" onclick={() => basemapOpen = true}>CaLDAS SWE · 2.5 km · Legend / settings</button>
