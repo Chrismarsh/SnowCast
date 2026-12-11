@@ -796,6 +796,19 @@ the authoritative `site.json` contract, `snowcast site configure` and `snowcast 
 dates, point attribution and domain-aware legends. Explicit `?catalog=...` links
 still load one catalogue.
 
+## Adaptive snow colour limits
+
+The viewer reads SWE and snow-depth limits from each project's published
+catalogue. `snowcast publish` computes separate positive-cell percentile bounds;
+depth follows the SWE window and percentile by default, with 0.5 m increments.
+This allows both scales to increase during accumulation and decrease after older
+peaks leave the rolling window. Temperature stays fixed.
+
+Settings belong in the model project's `display` block, including
+`snowdepth_scale.step_m`. Republishing updates the existing UI without a rebuild.
+The shared overview uses the widest project range unless the site supplies an
+explicit `overview_ranges` override. See [configuration and migration](../projects/README.md#rolling-swe-and-snow-depth-colour-scales).
+
 ## Sentinel-2 / Landsat satellite overlay
 
 Open **Map layers → Sentinel-2 / Landsat** to enable recent 30 m HLS imagery.

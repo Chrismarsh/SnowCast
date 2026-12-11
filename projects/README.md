@@ -108,60 +108,80 @@ PATH inside the job environment. Commands use argument arrays, not shell strings
 | `postprocess` | `variables`, `source_resolution`, `method`, `recent_steps`, `exporter`, optional topology `mesh`, `grid`, `ascii`, `job` |
 | `grid` | `crs`, `[dx, dy]` `resolution`, optional `[west, south, east, north]` `bounds`, `resampling` |
 | `ascii` | `enabled` (false), `variables` (`swe`, `t`), `resolution` (0.036 degrees) |
-| `display` | `ranges` for `swe`, `snowdepthavg`, and `t`; optional `swe_scale` policy (21-day rolling by default) |
+| `display` | `ranges` for `swe`, `snowdepthavg`, and `t`; optional `swe_scale` (21-day rolling by default) and `snowdepth_scale` policies |
 | `notifications` | Optional `webhook_env` environment-variable name |
 
-## Rolling SWE colour scale
+## Rolling SWE and snow-depth colour scales
 
-`snowcast publish` automatically adjusts each project's SWE upper colour limit
-using the **highest daily 95th percentile of positive SWE in the latest 21 model
-days**, rounded **up to 200 mm increments**, with the existing 400 mm upper limit
-as a minimum.
+`snowcast publish` automatically adjusts each project's SWE and snow-depth upper
+colour limits using the **highest daily 95th percentile of positive cells in the
+latest 21 model days**. Each variable is measured independently from its own
+rasters after physical scale/offset conversion; depth is never inferred from SWE
+or an assumed density.
+
+| Variable | Units | Default increment | Default minimum upper limit |
+| --- | --- | --- | --- |
+| SWE (`swe`) | mm | 200 mm | 400 mm |
+| Snow depth (`snowdepthavg`) | m | 0.5 m | 2 m |
+
+The depth policy inherits SWE's `mode`, `percentile` and `window_days` unless
+overridden in `snowdepth_scale`. If your SWE window is already 28 days, depth
+uses 28 days too, even when you omit `snowdepth_scale`. Its increment is always
+separate: `step_mm` never becomes a depth increment.
+
 This follows winter accumulation and spring melt without rescaling independently
 for every date. It is a rolling maximum of daily spatial percentiles, not one
 percentile pooled over three weeks of pixels.
 
 For example, a window maximum of 450 mm gives a 0–600 mm scale; 601 mm gives
-0–800 mm. A peak on May 1 remains in the window through May 21 and stops setting
-the scale on May 22. The window includes the latest model day and the preceding
+0–800 mm. A depth bound of 2.1 m gives a 0–2.5 m scale. A peak on May 1 remains in
+the default window through May 21 and stops setting the scale on May 22.
+The window includes the latest model day and the preceding
 20 calendar days, limited to the current September–August hydrological year.
 Publication wall time and number of cron runs do not advance it. All dates in
 the current catalogue share this scale; older weekly archive peaks outside the
 window may therefore use the top colour.
 
-For each available daily SWE raster, the calculation uses the nearest-rank percentile
-of full-resolution **positive physical SWE in mm**, after scale/offset. Zero-SWE
-cells are excluded, along with nodata, masked cells, NaN/Inf and negative SWE.
+For each available daily raster, the calculation uses the nearest-rank percentile
+of full-resolution **positive physical SWE in mm or depth in m**, after scale/offset.
+Zero cells are excluded, along with nodata, masked cells, NaN/Inf and negative values.
 Every strictly positive value counts; there is no additional snow threshold.
 Cells have equal weight; this is not an area-weighted statistic or a confidence
 interval. Values above
 the colour limit keep their actual raster/point/download values and use the top
-colour. Snow-depth and temperature ranges remain configured fixed ranges.
+colour. Temperature retains its configured fixed range.
 
-The following settings are optional; omitting `swe_scale` enables these defaults:
+The following settings are optional; omitting both policies enables these defaults:
 
 ```json
 "display": {
   "ranges": {"swe": [0, 400], "snowdepthavg": [0, 2], "t": [-25, 10]},
-  "swe_scale": {"mode": "rolling", "percentile": 95, "step_mm": 200, "window_days": 21}
+  "swe_scale": {"mode": "rolling", "percentile": 95, "step_mm": 200, "window_days": 21},
+  "snowdepth_scale": {"step_m": 0.5}
 }
 ```
 
-In rolling mode, `ranges.swe[1]` is the minimum upper limit, rounded up to a
-step. Set it to 200 to start at 0–200 mm instead. The lower endpoint is preserved.
-Use `"swe_scale": {"mode": "fixed"}` to make `ranges.swe` an exact fixed range.
+In rolling mode, `ranges.swe[1]` and `ranges.snowdepthavg[1]` are **minimum upper
+limits**, rounded up to their respective steps. For example,
+`"snowdepthavg": [0, 1]` starts at 0–1 m and can grow above 1 m. The lower
+endpoints are preserved. Use `"snowdepth_scale": {"mode": "fixed"}` to keep
+depth fixed while SWE adapts. `"swe_scale": {"mode": "fixed"}` makes SWE fixed
+and depth inherits that mode unless its own `mode` overrides it.
 The optional `"mode": "seasonal"` retains the former behaviour: the scale can
 only rise until September 1. If you explicitly configured that mode with the
 earlier PR, switch it to `"rolling"` (or remove `swe_scale` to use defaults) to
 allow spring decreases. `window_days` accepts an integer from 1 to 366; for
 four weeks, set it to 28. It applies to rolling mode.
 The percentile must be greater than 0 and at most 100; `step_mm` must be a positive
-integer. Changing either statistic setting recomputes available bounds; cached
+integer, while `step_m` accepts a positive finite number such as 0.25, 0.5 or 1.
+Depth can independently override `mode`, `percentile`, `window_days` and `step_m`.
+Changing either statistic setting recomputes available bounds; cached
 bounds from other settings are not reused. Expanding the window cannot recover
 missing daily rasters whose statistics have already expired.
 
-On upgrade, available daily SWE within the window is scanned block by block.
-Only statistics using the current positive-SWE calculation are reused. Old
+On upgrade, available daily SWE/depth within the window is scanned block by block.
+Existing depth COGs seed the new policy even if their source TIFFs are gone.
+Only statistics using the current positive-cell calculation are reused. Old
 zero-inclusive statistics are invalidated automatically, including cached daily
 history; republishing recomputes them wherever a source TIFF or COG remains.
 Old summaries whose rasters no longer exist cannot be converted and are omitted.
@@ -171,21 +191,29 @@ timestamp in each UTC day counts.
 Subsequent publications reuse cached statistics, with source hashes detecting
 revisions. This does **not** re-encode or rename existing rasters.
 
-Compact daily bounds live in `range_policy.history` in
+Each variable has its own compact daily bounds in `range_policy.history` in
 `STAGING/data/PROJECT/catalog.json`. They survive the 10-day daily COG retention
 until they leave the scale window, so pruning a raster does not drop its peak
 early. Keep local staging when rebuilding the remote site. First publication
 cannot recover a daily bound if neither its source nor its COG survives.
 Missing days are omitted, not treated as zero. If the entire window has no valid
-SWE, the previous same-season range is held until data resume. A valid all-zero
-raster contributes a zero upper bound, allowing the scale to return to its
+data for a variable, its previous same-season range is held until data resume.
+A valid all-zero raster contributes a zero upper bound, allowing the scale to return to its
 minimum once earlier snowy days leave the window. This distinguishes complete
 melt from missing data without including zeros in the percentile population.
 
 After updating the installed runner, publish each project normally. Existing
 web UIs read the new range from the catalogue; no model rerun or UI build is needed.
+Publication prints both `SWE colour scale:` and `Snow depth colour scale:` lines.
+
+```bash
+snowcast publish sites/snowcast.json --project western-cordillera &&
+snowcast publish sites/snowcast.json --project tvc
+```
+
 The shared overview uses the widest project range unless the site explicitly sets
-`overview_ranges.swe`. Remove that override and run `snowcast site configure
+`overview_ranges.swe` or `overview_ranges.snowdepthavg`. Remove the corresponding
+override and run `snowcast site configure
 sites/snowcast.json --upload` if the overview should adjust automatically too.
 
 ## CHM base configuration and overrides

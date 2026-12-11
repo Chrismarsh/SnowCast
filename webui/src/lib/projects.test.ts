@@ -78,6 +78,19 @@ describe('independent projects on a shared map', () => {
     expect(ids[0]).not.toBe(ids[1]);
   });
 
+  it('reads adaptive depth ranges from catalogues and applies only explicit overview overrides', () => {
+    const projects = [west(), tvc()];
+    projects.forEach((p, i) => p.catalogue.variables = [{ ...p.catalogue.variables[0],
+      id: 'snowdepthavg', label: 'Snow depth', title: 'Snow depth', unit: 'm', range: [0, i ? 1.5 : 4.5] }]);
+    expect(combinedCatalogue(projects, 'SnowCast')!.variables[0].range).toEqual([0, 4.5]);
+    const focused = focusedProject(projects, [-135, 67, -130, 70])!;
+    expect(focused.catalogue.variables[0].range).toEqual([0, 1.5]);
+    // A newly published spring range is honoured without a different UI build.
+    projects[0].catalogue.variables[0].range = [0, 2];
+    expect(combinedCatalogue(projects, 'SnowCast')!.variables[0].range).toEqual([0, 2]);
+    expect(combinedCatalogue(projects, 'SnowCast', { snowdepthavg: [0, 1] })!.variables[0].range).toEqual([0, 1]);
+  });
+
   it('rejects identity/units mismatches without mixing another project into the map', async () => {
     const catalogues = [west(), tvc()];
     catalogues[1].catalogue.variables[0].unit = 'm';

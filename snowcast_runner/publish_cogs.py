@@ -23,7 +23,8 @@ from rasterio.shutil import copy as raster_copy
 from rasterio.warp import transform_bounds
 
 from .cog_store import atomic_json, cleanup_locked, make_assets_public, store_lock
-from .colour_scale import scale_start, swe_colour_range, swe_scale_config
+from .colour_scale import (scale_start, swe_colour_range, swe_scale_config,
+                           snowdepth_colour_range, snowdepth_scale_config)
 
 VARIABLES = {
     "swe": {"label": "SWE", "title": "Snow water equivalent", "unit": "mm", "range": [0, 400], "palette": "snow"},
@@ -193,13 +194,15 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
             base_url: str | None = None, now: datetime | None = None,
             grid: str = DEFAULT_GRID, weekly_days: int | None = None,
             domain: dict | None = None, ranges: dict | None = None,
-            swe_scale: dict | None = None) -> dict:
+            swe_scale: dict | None = None, snowdepth_scale: dict | None = None) -> dict:
     if not 1 <= days <= 366:
         raise ValueError("days must be between 1 and 366")
     if weekly_days is not None and not 0 <= weekly_days <= 366:
         raise ValueError("weekly_days must be None or between 0 and 366")
     resolution = grid_resolution(grid)
     swe_scale = swe_scale_config(swe_scale)
+    snow_scales = {'swe': (swe_scale, swe_colour_range),
+                   'snowdepthavg': (snowdepth_scale_config(snowdepth_scale, swe_scale), snowdepth_colour_range)}
     for variable, span in (ranges or {}).items():
         if variable not in VARIABLES or len(span) != 2 or not all(math.isfinite(v) for v in span) or span[0] >= span[1]:
             raise ValueError('Invalid variable colour range')
@@ -234,10 +237,10 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
             raise ValueError(f"No timestamped SnowCast TIFFs or existing catalogue assets found for grid {grid}")
         latest = datetime.fromisoformat(max(times).replace("Z", "+00:00"))
         year_start = hydrological_year_start(latest)
-        previous_swe = None
+        previous_snow = {}
         if previous and previous.get('grid') == grid and hydrological_year_start(datetime.fromisoformat(
                 previous['latest_time'].replace('Z', '+00:00'))) == year_start:
-            previous_swe = next((v for v in previous['variables'] if v['id'] == 'swe'), None)
+            previous_snow = {v['id']: v for v in previous['variables'] if v['id'] in snow_scales}
         # At the September rollover, do not fill the recent window with dates
         # from the previous hydrological year (including missing UI slots).
         window_days = min(days, (latest.astimezone(UTC).date() - year_start).days + 1)
@@ -280,22 +283,23 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
                 validate_alignment(retained, variable)
                 definition = {"id": variable, **settings,
                               "range": (ranges or {}).get(variable, settings['range']), "assets": retained}
-                if variable == 'swe' and swe_scale['mode'] != 'fixed':
+                if variable in snow_scales and snow_scales[variable][0]['mode'] != 'fixed':
+                    scale, colour_range = snow_scales[variable]
                     # Statistics retain daily information independently of the
                     # daily/weekly COG policy. Backfills can read unretained
                     # original TIFFs without generating/uploading extra COGs.
-                    cutoff = scale_start(latest, year_start, swe_scale).isoformat()
-                    swe_sources = {stamp: path for (name, stamp), path in candidates.items() if name == 'swe'}
+                    cutoff = scale_start(latest, year_start, scale).isoformat()
+                    sources = {stamp: path for (name, stamp), path in candidates.items() if name == variable}
                     daily = {}
-                    for stamp in sorted(set(assets['swe']) | set(swe_sources)):
+                    for stamp in sorted(set(assets[variable]) | set(sources)):
                         if cutoff <= stamp[:10] <= latest.date().isoformat():
                             daily[stamp[:10]] = stamp
                     observations = []
                     for stamp in daily.values():
-                        asset = assets['swe'].get(stamp)
-                        source = swe_sources.get(stamp)
+                        asset = assets[variable].get(stamp)
+                        source = sources.get(stamp)
                         if source:
-                            digest = source_hashes.get(('swe', stamp)) or dataset_sha256(source)
+                            digest = source_hashes.get((variable, stamp)) or dataset_sha256(source)
                             if asset and asset.get('source_sha256') != digest:
                                 asset = None
                         else:
@@ -303,8 +307,8 @@ def publish(inputs: list[Path], output: Path, days: int = 10, run_id: str | None
                         path = output / asset['path'] if asset else source
                         observations.append({'datetime': stamp, 'source_sha256': digest,
                                              'path': path, 'asset': asset})
-                    definition['range'], definition['range_policy'] = swe_colour_range(
-                        observations, definition['range'], previous_swe, latest, year_start, swe_scale)
+                    definition['range'], definition['range_policy'] = colour_range(
+                        observations, definition['range'], previous_snow.get(variable), latest, year_start, scale)
                 variables.append(definition)
         all_bounds = [a["bounds"] for v in variables for a in v["assets"]]
         # Conversion/backfill can take hours; grace starts when this catalogue

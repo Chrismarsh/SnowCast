@@ -14,9 +14,9 @@ from snowcast_runner.site import publish_project
 from test_project_runner import project_file, change
 
 
-def raster(folder, values, stamp='20261101T230000', *, scale=1, offset=0, mask=None, dtype='float32'):
+def raster(folder, values, stamp='20261101T230000', *, scale=1, offset=0, mask=None, dtype='float32', variable='swe'):
     folder.mkdir(parents=True, exist_ok=True)
-    filename = folder / f'swe-0.001x0.001_{stamp}.tiff'
+    filename = folder / f'{variable}-0.001x0.001_{stamp}.tiff'
     data = np.array(values, dtype=dtype).reshape(32, 32)
     with rasterio.open(filename, 'w', driver='GTiff', count=1, width=32, height=32,
                        dtype=dtype, nodata=-9999, tiled=True, blockxsize=16, blockysize=16,
