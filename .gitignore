@@ -65,6 +65,9 @@ webui/public/observations.json
 webui/data/*.zip
 CanSWE*.nc
 CanSWE*.zip
+
+site-staging/
+
 .observation-build/
 .observation-projects/
 webui/.openai/
