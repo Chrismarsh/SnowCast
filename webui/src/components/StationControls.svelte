@@ -23,11 +23,11 @@
     {:else if error}<p class="station-error" role="status">{error} <button class="text-button" onclick={onretry}>Retry</button></p>
     {:else}
       <label class="station-search" for="station-search">Find a station<input id="station-search" type="search" bind:value={search} placeholder="Name or station ID"/></label>
-      <p class="station-count">{cluster.length && !search ? `${cluster.length} sites at this location — choose a record` : `${insideCount} inside model domains${nearbyKm ? ` · ${options.length - insideCount} nearby (within ${nearbyKm} km)` : ''}`}</p>
-      <ul class="station-list" aria-label={`Matching ${dataset.label} stations`}>{#each options.slice(0,20) as station}<li><button onclick={() => onchoose(station)}><strong>{station.name}</strong><span>{station.id} · {station.first.slice(0,4)}–{station.last.slice(0,4)}{#if !domainBounds.some(b => inBounds(station, b))} · Nearby · observations only{/if}</span></button></li>{/each}</ul>
-      {#if options.length > 20}<p>Showing 20 matches. Type to narrow the list.</p>{/if}
+      <p class="station-count">{cluster.length && !search ? `${cluster.length} sites at this location — choose a record` : `${insideCount} inside model domains${dataset.kind === 'realtime' ? ` · ${options.length - insideCount} outside model coverage` : nearbyKm ? ` · ${options.length - insideCount} nearby (within ${nearbyKm} km)` : ''}`}</p>
+      <ul class="station-list" aria-label={`Matching ${dataset.label} stations`}>{#each options.slice(0,30) as station}<li><button onclick={() => onchoose(station)}><strong>{station.name}</strong><span>{station.id} · {dataset.kind === 'realtime' ? (station.last ? `Latest ${station.last}` : 'No readings yet') : `${station.first?.slice(0,4)}–${station.last?.slice(0,4)}`}{#if !domainBounds.some(b => inBounds(station, b))} · Observations only{/if}</span></button></li>{/each}</ul>
+      {#if options.length > 30}<p>Showing 30 matches. Type to narrow the list.</p>{/if}
       <div class="station-legend"><span><i></i>Manual</span><span><i class="automated"></i>Automated</span></div>
-      <p>Archive through {dataset.through}. Click a marker to compare with historical observations.</p>
+      {#if dataset.kind === 'realtime'}<p>Refreshed daily during model runs. Observation dates may be older; measurements are provisional.</p>{:else}<p>Archive through {dataset.through}. Click a marker to compare with historical observations.</p>{/if}
     {/if}
   {/if}
 </section>

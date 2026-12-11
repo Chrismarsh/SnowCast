@@ -123,6 +123,7 @@ class Project:
     display: dict
     notifications: dict
     archive: list
+    observations: dict | bool | None = None
 
 
 def load_project(filename):
@@ -133,7 +134,7 @@ def load_project(filename):
     if isinstance(raw, dict) and (raw.get('version') == 1 or 'domains' in raw or 'defaults' in raw):
         raise ValueError('Project version 1 used nested domains. Create a version 2 project folder per domain; '
                          'see projects/README.md for migration. Existing work is not moved automatically.')
-    keys(raw, 'version id name model forcing postprocess display notifications archive', 'project')
+    keys(raw, 'version id name model forcing postprocess display notifications archive observations', 'project')
     if type(raw.get('version')) is not int or raw['version'] != 2:
         raise ValueError('Unsupported project version; expected 2')
     identifier = slug(raw.get('id'), 'project.id')
@@ -239,7 +240,11 @@ def load_project(filename):
             raise ValueError('display.ranges must map supported variables to increasing finite pairs')
     from .archive import destinations
     archive = destinations(raw.get('archive', {}), base, identifier, work)
-    return Project(filename, identifier, display_name, work, model, forcing, pp, display, notifications, archive)
+    observations = raw.get('observations', {})
+    if observations is not False:
+        keys(observations, 'registry cache', 'project.observations')
+        observations = {k: path(base, v) for k, v in observations.items()}
+    return Project(filename, identifier, display_name, work, model, forcing, pp, display, notifications, archive, observations)
 
 
 def validate_forcing(project):

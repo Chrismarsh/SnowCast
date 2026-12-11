@@ -24,10 +24,11 @@ site config and UI upload destination as shown below.
 | Command | Result | When to use it |
 | --- | --- | --- |
 | `snowcast download-data canswe` | Downloads and verifies the full pinned CanSWE source in the shared local cache | Once per cache/release, or to repair an invalid cache |
+| `snowcast download-data realtime` | Refreshes the daily telemetry cache, including a same-day retry | Initial setup or manual retry; routine `run` refreshes at most once per UTC day |
 | `snowcast site validate SITE_CONFIG` | Validates the site and observation configuration without publishing | Before configuration changes |
 | `snowcast site configure SITE_CONFIG` | Applies project selection/order, display settings and observation configuration to local staging | First setup and configuration changes |
 | `snowcast site configure SITE_CONFIG --upload` | Applies that configuration to both local staging and the configured webserver | First remote setup and configuration changes |
-| `snowcast run PROJECT` | Prepares forcing/configuration, runs or resumes CHM, and postprocesses successful new output | Each model update, for each project |
+| `snowcast run PROJECT` | Prepares forcing/configuration, runs or resumes CHM, postprocesses successful new output, and refreshes real-time observations once per UTC day | Each model update, for each project |
 | `snowcast postprocess PROJECT` | Processes existing CHM output | If postprocessing was skipped or needs to be repeated |
 | `snowcast archive PROJECT [--destination ID]` | Copies original TIFF/ASCII products to the project’s configured storage backends | After postprocessing; separate from Web UI publication |
 | `snowcast archive PROJECT --dry-run` | Shows changed-file counts without contacting destinations | Before the first archive or a configuration change |
@@ -151,9 +152,12 @@ registry/cache overrides are described [below](#observation-datasets). Set
 
 ```bash
 snowcast download-data canswe
+snowcast download-data realtime
 ```
 
-This downloads and verifies the pinned release, or verifies/reuses a cached copy.
+The CanSWE command downloads and verifies the pinned release, or verifies/reuses a cached copy.
+The real-time command reads the public station feeds and retains their latest valid
+SWE and snow-depth reading separately for each UTC day.
 It does not upload observations or alter the website. With custom registry/cache
 settings, pass the matching `--registry` and `--cache` options to this command.
 
@@ -412,14 +416,121 @@ runner update: no CHM rerun, UI build or UI deployment is required.
 The installed [registry](../snowcast_runner/observations.json) defines dataset IDs,
 labels, descriptions, enabled status, pinned URLs/releases/checksums, adapters,
 renderers, variables/units, attribution and station-selection radius.
+CanSWE is a pinned historical archive. **Real time** is an accumulating daily
+telemetry cache, refreshed by `snowcast run`. Both are published by `publish`.
+
+### Real-time snow stations
+
+The default registry includes the Centre for Hydrology's public SWE/snow-depth
+telemetry as `realtime`. The authored station list is
+[`snowcast_runner/realtime_stations.json`](../snowcast_runner/realtime_stations.json).
+There are 19 located stations:
+
+| Station | SWE | Snow depth |
+|---|---|---|
+| Upper Clearing, Fisera Ridge, Powerline, Bonsai, Fortress Ridge South | Enabled | Enabled |
+| Helen Creek, Bow Hut, Burstall Pass, Centennial Ridge, Vista View, Hay Meadow, Canadian Ridge, Canadian Ridge North, Fortress Ledge, Fortress Ridge | — | Enabled |
+| Peyto Moraine, Wolf Creek Alpine, Wolf Creek Buckbrush, Wolf Creek Forest | — | Withheld: units unconfirmed |
+
+Athabasca Moraine and Cougar Creek are excluded until station coordinates can be
+verified. Glacier ice-station channels are separate locations and are not assigned
+to the moraine stations. Fortress Ridge South SWE uses its `FRS360` K-instrument
+feed; the provider currently hides that chart on its page. Enabled does not mean
+currently reporting: missing and stale feeds remain clearly labelled.
+
+Peyto and Wolf Creek label depth as centimetres, but their numerical values may
+be metres. Their `unit_confirmed: false` entries prevent fetching/publishing
+ambiguous measurements. Do not change this flag based on numerical magnitude
+alone. After provider confirmation, set `unit` to the actual source unit and
+`unit_confirmed` to `true`. If a confirmed unit differs from the chart label,
+set `label_unit` to the literal chart unit (for example `unit: "m"`,
+`label_unit: "cm"`). Update the explanatory station note too. Units or UTC offsets
+changing unexpectedly cause a channel error rather than a silent conversion.
+
+Daily operation needs no additional cron command:
+
+```bash
+snowcast run projects/western-cordillera &&
+snowcast publish sites/snowcast.json --project western-cordillera
+
+snowcast run projects/tvc &&
+snowcast publish sites/snowcast.json --project tvc
+```
+
+`run` attempts one refresh per UTC day, including runs where the model is already
+up to date or `--no-postprocess` is used. Concurrent projects sharing a cache wait
+for its lock and reuse the refresh. Feed errors are reported but do not fail the
+model. Successful variables advance independently; unavailable variables retain
+their previous readings. A failed daily attempt is also cached to avoid repeatedly
+hitting an unavailable provider. `snowcast download-data realtime` explicitly
+retries immediately, even on the same day. **`publish` only reads the cache**;
+it does not fetch telemetry or refresh CanSWE.
+
+Chart labels and their fixed UTC offsets supply observation times; HTTP file
+modification times are never used. Values become mm SWE and m snow depth. Each
+variable keeps its latest **valid** reading per UTC day, including valid zeros.
+SWE and depth can have different sample times. NaN/missing values do not replace
+a valid reading. Negative provisional readings are retained and flagged, not
+clamped. No interpolation, daily averaging or automatic sensor correction occurs.
+The current UTC day can be partial; the next refresh can complete it from the
+provider's rolling window. The source normally exposes about seven days, so the
+cache must be retained to build a longer history. A prolonged outage may leave
+permanent gaps. A corrupt cache is saved as `daily-corrupt-<time>.json` before
+rebuilding the available window; that cannot recover lost older observations.
+`source.retention_days` defaults to 730; it limits the accumulated
+daily cache, not the provider's available history.
+
+All configured real-time stations are published, even outside the model domains.
+An index carries the actual observation dates, last refresh, channel errors and
+source links. Empty stations remain listed without invented zero values. Live
+series have no historical climatology. Publication selects the newest complete
+snapshot when projects publish at different times; an older upload cannot roll
+back a newer snapshot. Measurement times are included in observation CSV exports.
+
+In **Map layers → Observations**, choose **Real time** and enable its stations.
+Choose a station to compare its daily measurements with SnowCast where model
+coverage exists. In a **CanSWE** station panel, enable **Show real-time
+observations**, then select a nearby station. Choices have readings for the current
+variable and lie within the dataset's `selection.nearby_km` (100 km by default).
+The chart adds the live station's latest available snow season to both seasonal
+context and dated-observation views. It does not merge station identities or
+change the CanSWE location used for model sampling. Distance, station name, actual
+UTC timestamps and readings older than 48 hours are shown. As with CanSWE,
+different snow seasons share a month/day axis; only the observation table's
+same-date matches compare the same calendar day.
+
+To enable this on an existing deployment, update the runner and UI, then:
+
+```bash
+python -m pip install -e .
+snowcast download-data realtime
+snowcast site configure sites/snowcast.json --upload
+snowcast publish sites/snowcast.json --project western-cordillera
+snowcast publish sites/snowcast.json --project tvc
+npm --prefix webui ci
+npm --prefix webui run build
+```
+
+Then [upload the UI build](#build-and-deploy-the-ui). Subsequent daily updates need
+only `run` and `publish`. If using a custom observation registry, add the new
+`realtime` entry from the installed registry before configuring. A registry with
+only CanSWE will continue to publish only CanSWE.
 
 ### Cache and custom registry
 
-Cache precedence is `--cache` for `download-data` / `observations.cache` for a site,
+Cache precedence is `--cache` for `download-data` / `observations.cache` for a site or project,
 then `SNOWCAST_DATA_CACHE`, then `$XDG_CACHE_HOME/snowcast/data`, falling back to
 `~/.cache/snowcast/data`. A site's cache setting does not automatically apply to
 the standalone download command: use matching options or the shared environment
 variable. Releases and checksums have separate cache locations.
+For real-time data, a site's settings do not automatically apply to `run` either.
+Set `SNOWCAST_DATA_CACHE` in the cron environment, or set matching
+`observations.cache` in **both project manifests and the site config**. For a custom
+registry, set `observations.registry` in both as well. Paths are relative to their
+own config files. `"observations": false` in a project disables automatic refresh;
+the same setting in a site disables publication of observations. A custom real-time
+`source.stations` path is relative to its registry; `"builtin"` uses the packaged
+station list. Copy the station list before making operator-owned edits.
 
 To use operator-owned settings, copy the registry to `sites/observations.json`
 and add this field to your site config:
@@ -447,12 +558,12 @@ pinned release or downloads a missing source implicitly.
 
 ### Subsetting and publication
 
-Publication selects stations using the selected project's **published WGS84
+CanSWE publication selects stations using the selected project's **published WGS84
 catalogue bounds**, plus the configured nearby radius (CanSWE defaults to 100 km).
 This is geographic bounding-rectangle selection, not exact mesh-mask clipping.
 Stations outside every loaded model domain show **observations only**.
 
-Conversion is reused while the source release, converter version, project bounds,
+CanSWE conversion is reused while the source release, converter version, project bounds,
 metadata and selection settings are unchanged; daily model timestamps do not
 trigger regeneration. Each project has its own contribution. The website merges
 and deduplicates contributions under a lock, excluding removed projects/datasets.
@@ -477,6 +588,9 @@ source metadata, station locations with immutable history URLs, dated tuples
 `[date, swe_mm, depth_m, agency_swe, agency_depth, qc_swe, qc_depth]`, and 24
 half-month seasonal bins. Normalize units, missing values and flags to this common
 contract. See [CanSWE processing](../webui/data/README.md) for its scientific rules.
+Real-time datasets use `kind: "realtime"`, a public `source_url`, empty seasonal
+bins, nullable first/last dates for stations without readings, and an optional
+`observed_at` mapping from UTC date to per-variable ISO UTC timestamps.
 
 ## Troubleshooting
 
