@@ -23,6 +23,8 @@
   import { differenceAsset, differenceVariable, differenceCSV, pointDifference, type MapAsset } from './lib/difference';
   import { historyDates, historySelection } from './lib/history';
   import { sampleSeries } from './lib/raster';
+  import { initialScale, SCALE_STORAGE_KEY, scaleRequest, ViewportScale, type ViewportScaleState } from './lib/viewportScale';
+  import { readViewport } from './lib/viewportRaster';
   import { basemaps, basemapIds, BASEMAP_STORAGE_KEY, initialBasemap, isBasemap } from './lib/basemaps';
   import { areaBounds, type Area } from './lib/areas';
   import { readMapView, mapViewParams, type MapViewState } from './lib/mapView';
@@ -41,6 +43,18 @@
   let siteManifest: SiteManifest | undefined;
   let catalogueController: AbortController | undefined;
   let viewport: number[] | undefined;
+  let viewZoom = initialMapView?.zoom ?? 0;
+  let savedScale: string | null = null;
+  try { savedScale = localStorage.getItem(SCALE_STORAGE_KEY); } catch { /* Session choice. */ }
+  let scalePreference = initialScale(params.get('scale'), savedScale);
+  let localScale: ViewportScaleState = { state: 'published' };
+  const viewportScale = new ViewportScale(readViewport, value => localScale = value);
+  function changeScale(enabled: boolean) {
+    scalePreference = enabled ? 'local' : 'published';
+    try { localStorage.setItem(SCALE_STORAGE_KEY, scalePreference); } catch { /* Session choice. */ }
+    const url = new URL(window.location.href); url.searchParams.set('scale', scalePreference);
+    window.history.replaceState(null, '', url);
+  }
   let pointProjectId = initial.get('project') || '';
   let zoomProjectId = '';
   let renderingSignature = '';
@@ -160,7 +174,7 @@
   }
 
   function refreshDiagnostics() {
-    diagnosticText = map?.diagnostics() || 'Map is not initialized yet.';
+    diagnosticText = map ? JSON.stringify({ ...JSON.parse(map.diagnostics()), colourScale: { preference: scalePreference, ...localScale } }, null, 2) : 'Map is not initialized yet.';
     diagnosticRenderer = map ? JSON.parse(diagnosticText).renderer : '';
     copiedDiagnostics = false;
   }
@@ -188,7 +202,9 @@
   $: selected = mode === 'difference' ? (fromAsset && targetAsset ? differenceAsset(fromAsset, targetAsset) : undefined) : targetAsset;
   $: legendProject = siteMode ? focusedProject(projects.filter(p => p.catalogue.variables.some(v => v.id === variable?.id)), viewport) : undefined;
   $: focusedVariable = legendProject?.catalogue.variables.find(v => v.id === variable?.id);
-  $: renderVariable = variable && focusedVariable ? { ...variable, range: focusedVariable.range } : variable;
+  $: publishedVariable = variable && focusedVariable ? { ...variable, range: focusedVariable.range } : variable;
+  $: viewportScale.update(scaleRequest(projects, publishedVariable, viewport, viewZoom, mode, scalePreference));
+  $: renderVariable = publishedVariable && localScale.range && mode === 'value' ? { ...publishedVariable, range: localScale.range } : publishedVariable;
   $: mapVariable = renderVariable && mode === 'difference' ? differenceVariable(renderVariable) : renderVariable;
   $: legendVariable = mapVariable;
   $: frameSelection = siteMode ? framesForDay(projects, renderVariable, selected?.datetime,
@@ -296,7 +312,7 @@
     if (params.get('panel') === 'diagnostics') openDiagnostics();
     const hide = () => { if (document.hidden) stop(); };
     document.addEventListener('visibilitychange', hide);
-    return () => { stop(); catalogueController?.abort(); pointController?.abort(); stationController?.abort(); registryController?.abort(); document.removeEventListener('visibilitychange', hide); };
+    return () => { stop(); viewportScale.dispose(); catalogueController?.abort(); pointController?.abort(); stationController?.abort(); registryController?.abort(); document.removeEventListener('visibilitychange', hide); };
   });
 
   async function query(location: number[], days: { time: string; asset?: Asset }[]) {
@@ -470,7 +486,7 @@
     const a = document.createElement('a'); a.href = url; a.download = `snowcast-${projectId ? projectId + '-' : ''}${variable?.id}-${displayed?.difference ? 'difference' : 'point'}.csv`; a.click(); URL.revokeObjectURL(url);
   }
   function saveMapView(view: MapViewState, extent: number[]) {
-    viewport = extent;
+    viewport = extent; viewZoom = view.zoom;
     const url = new URL(window.location.href);
     const hash = new URLSearchParams(url.hash.slice(1));
     mapViewParams(hash, view);
@@ -500,6 +516,7 @@
     if (selectedStation) { hash.set('station', selectedStation.id); hash.set('dataset', observationDatasetId); }
     const url = new URL(window.location.href);
     url.searchParams.set('basemap', basemap);
+    url.searchParams.set('scale', scalePreference);
     url.hash = hash.toString();
     window.history.replaceState(null, '', url);
     try { await navigator.clipboard.writeText(window.location.href); notice = 'Link copied'; }
@@ -566,7 +583,7 @@
           {#if satelliteStatus.first}<span>Visible observations: {satelliteStatus.first}{satelliteStatus.first !== satelliteStatus.last ? ` → ${satelliteStatus.last}` : ''} · Click for exact date.</span>{/if}
         </div>
       {/if}
-      <div class="legend surface">{#if siteMode}<div class="legend-scope">{legendProject ? `${legendProject.name} scale` : 'All projects · common scale'}</div>{/if}<div>{caldasEnabled ? 'SnowCast · ' : ''}{legendVariable?.title} <span>· {variable.unit}</span></div><div class="colour-ramp" style={`background:linear-gradient(90deg,${colors.join(',')})`}></div><div class="legend-labels">{#each [0, .25, .5, .75, 1] as fraction}<span>{formatValue(legendVariable.range[0] + (legendVariable.range[1] - legendVariable.range[0]) * fraction, variable.unit)}{fraction === 1 ? '+' : ''}</span>{/each}</div>{#if displayed?.difference}<div class="difference-key"><span>{legendVariable.palette === 'temperature-difference' ? 'Cooling' : 'Decrease'}</span><span>0</span><span>{legendVariable.palette === 'temperature-difference' ? 'Warming' : 'Increase'}</span></div>{/if}</div>
+      <div class="legend surface">{#if localScale.range}<div class="legend-scope">Visible area · local scale{localScale.state === 'loading' ? ' · updating…' : ''}</div>{:else if siteMode}<div class="legend-scope">{legendProject ? `${legendProject.name} scale` : 'All projects · common scale'}</div>{/if}<div>{caldasEnabled ? 'SnowCast · ' : ''}{legendVariable?.title} <span>· {variable.unit}</span></div><div class="colour-ramp" style={`background:linear-gradient(90deg,${colors.join(',')})`}></div><div class="legend-labels">{#each [0, .25, .5, .75, 1] as fraction}<span>{formatValue(legendVariable.range[0] + (legendVariable.range[1] - legendVariable.range[0]) * fraction, variable.unit)}{fraction === 1 ? '+' : ''}</span>{/each}</div>{#if displayed?.difference}<div class="difference-key"><span>{legendVariable.palette === 'temperature-difference' ? 'Cooling' : 'Decrease'}</span><span>0</span><span>{legendVariable.palette === 'temperature-difference' ? 'Warming' : 'Increase'}</span></div>{/if}</div>
       <div class="timeline surface">
         <div class="timeline-heading"><div class="map-mode" role="group" aria-label="Map display"><button class:active={mode === 'value'} aria-pressed={mode === 'value'} onclick={() => chooseMode('value')}>Value</button><button class:active={mode === 'difference'} aria-pressed={mode === 'difference'} onclick={() => chooseMode('difference')}>Difference</button></div><span>{displayed?.difference ? `${dateLabel(displayed.difference.from.datetime)} → ${dateLabel(displayed.datetime)} · To − From` : displayed ? (siteMode ? `${dateLabel(displayed.datetime)} · UTC day` : timeLabel(displayed.datetime)) : 'Preparing map'}</span></div>
         {#if hasArchive}<div class="history-controls"><label>History<select aria-label="History range" value={showArchive ? 'all' : 'recent'} onchange={e => chooseHistory(e.currentTarget.value === 'all')}><option value="recent">Recent {catalogue?.window_days || 10} days</option><option value="all">Daily + weekly archive</option></select></label>{#if showArchive}<span>Older dates are weekly snapshots</span>{/if}</div>{/if}
@@ -630,7 +647,9 @@
       <label class="setting-row"><span>Opacity</span><input type="range" min="0" max="1" step="0.05" bind:value={opacity}/><span class="percentage">{Math.round(opacity * 100)}%</span></label>
       <label class="setting-row zero-snow"><span>Hide zero snow</span><input type="checkbox" checked={hideZeroSnow} onchange={event => changeZeroSnow(event.currentTarget.checked)} aria-describedby="zero-snow-help"/></label>
       <p id="zero-snow-help" class="small subtle">Zero SWE and snow depth are transparent in Value mode. Point values and downloads keep their zeros.</p>
-      <div class="setting-row"><span>Colour range</span><span class="fixed-range">Fixed across dates <Icon name="info" size={14}/></span></div>
+      <label class="setting-row zero-snow"><span>Adjust snow colours when zoomed in</span><input type="checkbox" checked={scalePreference === 'local'} onchange={event => changeScale(event.currentTarget.checked)} aria-describedby="local-scale-help"/></label>
+      <p id="local-scale-help" class="small subtle">SWE and snow depth use an estimated positive-cell percentile for the visible area from the latest published model date. The range stays fixed while stepping through dates. Zoom out or switch this off to use the published range.</p>
+      <p class="small subtle" role="status" data-testid="local-scale-status">{localScale.state === 'local' ? 'Local scale · fixed across dates' : localScale.state === 'loading' ? 'Estimating local scale…' : localScale.state === 'error' ? 'Local estimate unavailable · using published scale' : localScale.state === 'empty' ? 'No positive snow samples here · using published scale' : 'Published scale · fixed across dates'}</p>
     </section>
     <div class="inspector-actions"><button class="outlined" disabled={!point || querying || !series.length || !displayed || frameLoading} onclick={download}><Icon name="download" size={17}/>{displayed?.difference ? 'Difference CSV' : selectedStation ? 'Model CSV' : 'Download CSV'}</button><button class="outlined" disabled={!displayed || frameLoading} onclick={share}><Icon name="share" size={17}/>{point ? 'Share location' : 'Share map'}</button></div>
     {#if notice}<p class="notice" role="status">{notice}</p>{/if}

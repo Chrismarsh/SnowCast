@@ -16,7 +16,7 @@ blue for increases. Air temperature uses blue for cooling and red for warming.
 The neutral midpoint is zero. Symmetric colour limits stay fixed across pairs
 within a publication: ±the SWE range width (initially ±400 mm by default),
 ±2 m snow depth and ±35 °C temperature. SWE's range can rise or fall between
-publications with the [rolling colour scale](../projects/README.md#rolling-swe-colour-scale).
+publications with the [rolling colour scale](../projects/README.md#rolling-swe-and-snow-depth-colour-scales).
 
 The browser range-reads the two existing numeric COGs and subtracts aligned
 native tiles before styling and map reprojection, with both WebGL and Canvas
@@ -614,13 +614,14 @@ cover site navigation, full-domain reset, date/point preservation, and dismissal
 - Point values come from the containing full-resolution raster cell, with
   affine/CRS transformation, nodata/mask handling, and scale/offset applied.
   They are regridded values, not original CHM triangle values.
-- Colours use one range per variable across all dates in a publication, with
+- Published colours use one range per variable across all dates in a publication, with
   nearest-neighbour display interpolation. By default, the publisher sets SWE's
   upper limit from the highest daily 95th percentile of positive SWE in the latest
   21 model days, rounded up in 200 mm steps. It can decrease during melt as older peaks leave
   the window, which never crosses September 1. Zero-SWE pixels are excluded from
   the percentile regardless of the viewer's **Hide zero snow** setting. The existing
-  UI reads this range directly from the catalogue. Overviews may aggregate pixels; the point value
+  UI reads this range directly from the catalogue; close views can use the local
+  display estimate described below. Overviews may aggregate pixels; the point value
   never depends on map zoom. Zero and nodata are distinct.
 - SWE, snow depth, and temperature use transparent missing-data pixels in both
   renderers. The WebGL colour expression explicitly checks the validity band
@@ -919,3 +920,53 @@ Deploy this option by rebuilding and uploading the **complete `webui/dist/`**
 using the protected UI deployment procedure above. `snowcast publish` and
 `site sync` do not deploy JavaScript. A terrain/network error is shown separately
 from model-data errors; choose another basemap to return to 2D.
+
+
+### Zoom-aware snow legends
+
+SWE and snow depth automatically use a **local colour scale at zoom 9 and above**.
+The legend says **Visible area · local scale**, and the same limits colour every
+model layer on the map. Zooming back out restores the published project or common
+site scale. Under **Layer settings**, turn off **Adjust snow colours when zoomed
+in** to keep the published scale at every zoom. The choice is remembered locally;
+shared links include `?scale=local` or `?scale=published`, overriding the saved
+preference. Temperature, Difference mode and CaLDAS's separate legend are unchanged.
+
+The browser estimates the positive-cell percentile inside the geographic bounds
+of the view from **each visible project's latest available raster for that
+variable**, then uses the largest of those local bounds as the common limit. This
+reference does not follow the selected date: the range stays fixed when stepping
+through dates or playing an animation, so changing colours still indicates
+changing snow. Panning or zooming can change the scale. Earlier dates can exceed
+the latest-date local bound and saturate at the `+` end; use the published scale
+for regional comparisons or older seasonal peaks.
+
+The estimate uses each project's published `range_policy.percentile` and
+`step_mm` / `step_m`. For older/fixed catalogues without those settings, it uses
+the 95th percentile, 200 mm SWE steps and 0.5 m depth steps. Zeros, negative
+values, nodata, masks and nonfinite values are excluded after conversion to
+physical units. **The published minimum upper limit is not a local floor**: a
+regional 0–2 m legend can become 0–0.5 m around a shallow-snow site. The zero end
+of the local scale stays at zero. Point samples, charts, CSVs and COG files keep
+their original numeric values.
+
+This is a bounded display estimate, not an exact census of native raster cells
+or a new rolling publication statistic. Per project, it reads the finest COG
+image/overview whose clipped window has at most 512×512 pixels, then samples at
+most 128×128 cells. Overview values may be spatial averages. Geographic bounds
+are used in both 2D and 3D; a rotated/pitched view's bounding rectangle can include
+some ground outside the visible corners. Different screen sizes can also give
+different local limits. No extra server products or terrain downloads are created.
+
+Estimation waits 300 ms after navigation and cancels obsolete work. While a nearby
+view updates, the prior local scale remains labelled as updating. Failed reads,
+missing overviews/masks, areas without valid positive samples or a timeout restore
+the published range and show a status in Layer settings. Switching the option off
+and on retries failures. Requests are serial across projects and successful view
+estimates use a bounded cache. The UI remains usable while statistics load.
+
+Deployment requires rebuilding and uploading the complete `webui/dist/`; neither
+`snowcast publish` nor `site sync` uploads UI code. Existing published COGs and
+catalogues work immediately: no model rerun, archive upload or republish is
+required for zoom-aware legends. The published rolling SWE/depth scales remain
+independent and continue to update when projects are published.

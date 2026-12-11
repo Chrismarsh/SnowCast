@@ -50,7 +50,7 @@ export class ModelLayers {
       fallbackReason: this.renderer.fallbackReason, cachedFrames: this.entries.size, lastFailure: this.lastFailure,
       projects: this.frames.map(f => {
         const entry = this.entries.get(f.asset.id);
-        return { project: f.project, variable: f.variable.id, frameTime: f.asset.datetime,
+        return { project: f.project, variable: f.variable.id, range: f.variable.range, frameTime: f.asset.datetime,
           displayed: this.active.has(f.asset.id),
           differenceFrom: f.asset.difference?.from.datetime, rasterProjection: f.asset.projection,
           sourceState: entry?.source.getState(), rasterTiles: entry?.progress.snapshot(),
