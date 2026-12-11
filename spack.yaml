@@ -34,6 +34,8 @@ spack:
     - py-mpi4py
     - py-json5
     - the-silver-searcher
+    - 'py-ijson@3.5:3'
+    - 'py-shapely@2'
   view: true
   concretizer:
     unify: true
