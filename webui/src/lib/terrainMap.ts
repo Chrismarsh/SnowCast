@@ -22,7 +22,7 @@ export class TerrainMap {
   private lastError = '';
   private attribution = new AttributionControl({ compact: false });
   private attributionKey = '';
-  private pauseFrame = 0;
+  private pauseAfterRender: (() => void) | undefined;
 
   constructor(container: HTMLElement, private flat: OLMap, view: MapViewState,
     private changed: () => void, private error: (message: string) => void,
@@ -116,7 +116,20 @@ export class TerrainMap {
     const e = this.flat.getView().calculateExtent(size);
     const coordinates = [[e[0], e[3]], [e[2], e[3]], [e[2], e[1]], [e[0], e[1]]].map(p => toLonLat(p)) as [[number, number], [number, number], [number, number], [number, number]];
     const source = this.map.getSource('snowcast') as CanvasSource | undefined;
-    if (source) { source.setCoordinates(coordinates); source.play(); cancelAnimationFrame(this.pauseFrame); this.pauseFrame = requestAnimationFrame(() => source.pause()); }
+    if (source) {
+      source.setCoordinates(coordinates);
+      // MapLibre 5 invalidates only the canvas source's containing tile on a
+      // content update, although this image can cover several terrain tiles.
+      // Reassert its position above the imagery through the public style API
+      // to invalidate all draped textures, including the newly exposed area.
+      this.map.moveLayer('snowcast');
+      if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
+      this.pauseAfterRender = () => { source.pause(); this.pauseAfterRender = undefined; };
+      this.map.once('render', this.pauseAfterRender);
+      // Keep the canvas live until MapLibre actually draws it. An independent
+      // animation-frame callback can run before the renderer uploads the image.
+      source.play();
+    }
     else {
       this.map.addSource('snowcast', { type: 'canvas', canvas: this.canvas, coordinates, animate: false });
       this.map.addLayer({ id: 'snowcast', type: 'raster', source: 'snowcast', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } });
@@ -125,6 +138,8 @@ export class TerrainMap {
 
   pixel(lonLat: number[]) { return this.flat.getPixelFromCoordinate(fromLonLat(lonLat)); }
   dispose() {
-    this.disposed = true; cancelAnimationFrame(this.frame); cancelAnimationFrame(this.pauseFrame); this.resize.disconnect(); unByKey(this.renderKey); this.map.remove();
+    this.disposed = true; cancelAnimationFrame(this.frame);
+    if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
+    this.resize.disconnect(); unByKey(this.renderKey); this.map.remove();
   }
 }
