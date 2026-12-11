@@ -35,9 +35,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.getByRole('button', { name: 'Dates and comparison' }).tap();
     const dates = page.getByRole('dialog', { name: 'Dates & comparison' });
     await expect(dates).toBeVisible(); await expect(page.getByRole('dialog')).toHaveCount(1);
+    await expect(dates.locator('.date-track .current')).toBeInViewport();
     await dates.getByRole('button', { name: 'Difference', exact: true }).tap();
     await expect(dates.getByRole('combobox', { name: 'From', exact: true })).toBeVisible();
     await dates.getByRole('button', { name: 'Value', exact: true }).tap();
+    await expect(dates.locator('.date-track .current')).toBeInViewport();
     await page.getByRole('button', { name: 'Close Dates & comparison', exact: true }).tap();
     await expect(page.getByRole('button', { name: 'Dates and comparison' })).toBeFocused();
     await ready(page);

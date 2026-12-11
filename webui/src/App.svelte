@@ -103,6 +103,14 @@
     else desktopLayersOpen = open;
   }
   function openHelp() { mobilePanel = null; tick().then(() => help.open()); }
+  async function revealDate(index: number, _dateCount: number) {
+    await tick();
+    if (!mobile || mobilePanel !== 'dates') return;
+    const track = document.querySelector<HTMLElement>('.date-track');
+    const button = track?.querySelectorAll('button')[index];
+    // Scroll only the date strip, keeping the map and sheet in place.
+    if (track && button) track.scrollLeft = button.offsetLeft - (track.clientWidth - button.offsetWidth) / 2;
+  }
   let caldasEnabled = params.get('caldas') === '1';
   const requestedCaldasOpacity = Number(params.get('caldasOpacity') ?? .7);
   let caldasOpacity = Number.isFinite(requestedCaldasOpacity) ? Math.max(0, Math.min(1, requestedCaldasOpacity)) : .7;
@@ -250,9 +258,10 @@
   $: stale = catalogue ? Date.now() - Date.parse(catalogue.latest_time) > 48 * 3600_000 : false;
   $: available = dates.filter(d => d.asset).length;
   $: enabledOverlays = Number(caldasEnabled) + Number(satellite.enabled) + Number(skiEnabled) + Number(stationsVisible);
-  $: overlayIssue = !!(caldasEnabled && caldasStatus.error || satellite.enabled && satelliteStatus.failed || skiEnabled && skiStatus.error);
+  $: overlayIssue = !!(caldasEnabled && caldasStatus.error || satellite.enabled && satelliteStatus.failed || skiEnabled && skiStatus.error || stationsVisible && (stationError || registryError));
   $: firstAvailable = dates.findIndex(d => d.asset);
   $: lastAvailable = dates.reduce((last, day, i) => day.asset ? i : last, -1);
+  $: if (mobile && mobilePanel === 'dates' && mode === 'value') revealDate(displayedIndex, dates.length);
   $: if (point && variable) query(point, pointDates);
   $: if (playing && !frameLoading) schedule(speed, requestedIndex, variableId);
 
