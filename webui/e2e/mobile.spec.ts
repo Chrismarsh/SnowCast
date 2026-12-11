@@ -48,7 +48,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     const layers = page.getByRole('dialog', { name: 'Map layers', exact: true });
     await expect(layers).toBeVisible();
     await layers.getByRole('checkbox', { name: 'Hide zero snow' }).check();
-    await layers.getByRole('checkbox', { name: 'Adjust snow colours when zoomed in' }).uncheck();
+    await layers.getByRole('checkbox', { name: 'Adjust colours when zoomed in' }).uncheck();
     await page.screenshot({ path: info.outputPath('layers.png') });
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);

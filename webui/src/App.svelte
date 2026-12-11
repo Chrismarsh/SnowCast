@@ -225,14 +225,17 @@
   $: legendProject = siteMode ? focusedProject(projects.filter(p => p.catalogue.variables.some(v => v.id === variable?.id)), viewport) : undefined;
   $: focusedVariable = legendProject?.catalogue.variables.find(v => v.id === variable?.id);
   $: publishedVariable = variable && focusedVariable ? { ...variable, range: focusedVariable.range } : variable;
-  $: viewportScale.update(scaleRequest(projects, publishedVariable, viewport, viewZoom, mode, scalePreference));
-  $: renderVariable = publishedVariable && localScale.range && mode === 'value' ? { ...publishedVariable, range: localScale.range } : publishedVariable;
-  $: mapVariable = renderVariable && mode === 'difference' ? differenceVariable(renderVariable) : renderVariable;
-  $: legendVariable = mapVariable;
-  $: frameSelection = siteMode ? framesForDay(projects, renderVariable, selected?.datetime,
+  $: publishedMapVariable = publishedVariable && mode === 'difference' ? differenceVariable(publishedVariable) : publishedVariable;
+  $: publishedSelection = siteMode ? framesForDay(projects, publishedVariable, selected?.datetime,
     mode === 'difference' ? fromAsset?.datetime : undefined) : {
-      frames: selected && mapVariable ? [{ project: projects[0]?.id || 'catalogue', name: projects[0]?.name || 'SnowCast', asset: selected, variable: mapVariable }] : [], unavailable: [],
+      frames: selected && publishedMapVariable ? [{ project: projects[0]?.id || 'catalogue', name: projects[0]?.name || 'SnowCast', asset: selected, variable: publishedMapVariable }] : [], unavailable: [],
     };
+  $: viewportScale.update(scaleRequest(projects, publishedVariable, viewport, viewZoom, mode, scalePreference, publishedSelection.frames));
+  // Apply local bounds after constructing the difference palette, so a symmetric
+  // range is not expanded a second time. Legend and every layer share this object.
+  $: mapVariable = publishedMapVariable && localScale.range ? { ...publishedMapVariable, range: localScale.range } : publishedMapVariable;
+  $: legendVariable = mapVariable;
+  $: frameSelection = { ...publishedSelection, frames: publishedSelection.frames.map(frame => ({ ...frame, variable: mapVariable! })) };
   $: pointProjects = point ? projectsAtPoint(projects, point) : [];
   $: pointProject = pointProjects.find(p => p.id === pointProjectId) || pointProjects[0];
   $: pointDates = siteMode ? dates.map(d => ({ time: d.time, asset: pointProject ? projectAsset(pointProject, variableId, d.time) : undefined })) : dates;
@@ -560,9 +563,9 @@
       <label class="setting-row"><span>Opacity</span><input type="range" min="0" max="1" step="0.05" bind:value={opacity}/><span class="percentage">{Math.round(opacity * 100)}%</span></label>
       <label class="setting-row zero-snow"><span>Hide zero snow</span><input type="checkbox" checked={hideZeroSnow} onchange={event => changeZeroSnow(event.currentTarget.checked)} aria-describedby="zero-snow-help"/></label>
       <p id="zero-snow-help" class="small subtle">{mobile ? 'Make snow-free cells transparent in Value mode.' : 'Zero SWE and snow depth are transparent in Value mode. Point values and downloads keep their zeros.'}</p>
-      <label class="setting-row zero-snow"><span>Adjust snow colours when zoomed in</span><input type="checkbox" checked={scalePreference === 'local'} onchange={event => changeScale(event.currentTarget.checked)} aria-describedby="local-scale-help"/></label>
-      <p id="local-scale-help" class="small subtle">{mobile ? 'Use local snow colours when zoomed in. The range stays fixed across dates.' : 'SWE and snow depth use an estimated positive-cell percentile for the visible area from the latest published model date. The range stays fixed while stepping through dates. Zoom out or switch this off to use the published range.'}</p>
-      <p class="small subtle" role="status" data-testid="local-scale-status">{localScale.state === 'local' ? 'Local scale · fixed across dates' : localScale.state === 'loading' ? 'Estimating local scale…' : localScale.state === 'error' ? 'Local estimate unavailable · using published scale' : localScale.state === 'empty' ? 'No positive snow samples here · using published scale' : 'Published scale · fixed across dates'}</p>
+      <label class="setting-row zero-snow"><span>Adjust colours when zoomed in</span><input type="checkbox" checked={scalePreference === 'local'} onchange={event => changeScale(event.currentTarget.checked)} aria-describedby="local-scale-help"/></label>
+      <p id="local-scale-help" class="small subtle">{mobile ? 'Use local colours when zoomed in. Value scales stay fixed across dates; Difference follows the selected pair.' : 'Local scales use the latest model date for Value maps and stay fixed during playback. Temperature includes negatives and zero. Difference scales follow the selected date pair and stay centred on zero. Zoom out or switch this off to use the published range.'}</p>
+      <p class="small subtle" role="status" data-testid="local-scale-status">{localScale.state === 'local' ? (mode === 'difference' ? 'Local scale · selected date pair' : 'Local scale · fixed across dates') : localScale.state === 'loading' ? 'Estimating local scale…' : localScale.state === 'error' ? 'Local estimate unavailable · using published scale' : localScale.state === 'empty' ? (mode === 'value' && variable?.id !== 't' ? 'No positive snow samples here · using published scale' : 'No valid samples here · using published scale') : 'Published scale · fixed across dates'}</p>
     </section>
 {/snippet}
 
