@@ -6,6 +6,9 @@ import gzip
 import io
 import json
 from pathlib import Path
+import shlex
+import shutil
+import subprocess
 
 import pytest
 from shapely.geometry import shape
@@ -238,6 +241,31 @@ def test_cli_and_upload_retry_use_existing_bundle(site_file, tmp_path, provider,
     assert len(calls) == 2 and provider['calls'].count('runs') == 1
     assert main(['site', 'sync-ski', str(site_file), '--no-upload']) == 0
     assert len(calls) == 2
+
+
+def test_sync_cli_checks_real_remote_helper_and_uploads_snapshot(site_file, tmp_path, provider, monkeypatch):
+    site = configured_site(site_file, tmp_path)
+    remote = Path(site.deploy['directory'])
+    actual_run = subprocess.run
+    def local_transport(command, **kwargs):
+        if command[0] == 'ssh':
+            return actual_run(shlex.split(command[2]), capture_output=True, **kwargs)
+        assert command[0] == 'rsync'
+        shutil.copyfile(command[-2], command[-1].split(':', 1)[1])
+        return subprocess.CompletedProcess(command, 0)
+    monkeypatch.setattr(subprocess, 'run', local_transport)
+    configure(site, remote=True)
+    assert main(['site', 'sync-ski', str(site_file)]) == 0
+    target = remote / 'ski.geojson.gz'
+    assert read_bundle(target)['snowcast']['enabled']
+    assert target.read_bytes() == (site.staging / 'ski.geojson.gz').read_bytes()
+    assert main(['site', 'sync-ski', str(site_file)]) == 0
+    assert provider['calls'].count('runs') == 1
+    before = target.read_bytes()
+    config = remote / '.site-config.json'
+    config.write_text(json.dumps({**site.spec, 'title': 'changed remotely'}))
+    assert main(['site', 'sync-ski', str(site_file)]) == 1
+    assert target.read_bytes() == before
 
 
 @pytest.mark.parametrize('bad', [{'refresh_days': 0}, {'refresh_days': True}, {'buffer_km': -1}, {'buffer_km': float('nan')}, {'buffer_km': 201}, {'extra': 1}, []])

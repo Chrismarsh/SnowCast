@@ -65,7 +65,7 @@ def load_site(filename):
 def remote_site(site, action, project_id=None):
     if site.deploy is None:
         raise ValueError('--upload requires site.deploy.host and site.deploy.directory')
-    command = _remote_store(site.deploy['host'], site.deploy['directory'], action, project_id or '')
+    command = _remote_store(site.deploy['host'], site.deploy['directory'], action, project_id)
     # Configuration conflicts need operator action, not hours of transfer retries.
     subprocess.run(command, input=json.dumps(site.spec).encode(), check=True)
 

@@ -601,6 +601,12 @@ publish its model projects first. Changing only `ski` options does not require
 another `site configure`. Use `--no-upload` for a local-only snapshot; upstream
 ski data may still be downloaded when due, but no SSH/rsync runs.
 
+If sync reports `Project  is not selected for this site` with a blank project
+name, update the runner and retry `snowcast site sync-ski sites/snowcast.json`.
+An earlier runner sent an empty project argument in the SSH site check. This is
+a runner bug, not a missing project in your site JSON; the fix does not require
+site reconfiguration or another UI build.
+
 Your normal `snowcast publish` commands now check the enabled ski source after
 successful model/observation publication. They download a new source at most once
 per seven elapsed days by default. Thus existing daily cron publication supplies
