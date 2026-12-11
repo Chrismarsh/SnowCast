@@ -299,11 +299,11 @@ source cleanup.
 
 Esri topographic is the default basemap in Light mode; Esri dark grey is the default
 in Dark mode when no explicit basemap is selected. The layers button opens a picker for
-OpenStreetMap, Esri topographic, Esri satellite, Esri dark grey, or None (model data only).
+OpenStreetMap, Esri topographic, Esri satellite, Esri dark grey, Mapterhorn 3D, or None (model data only).
 The choice is saved in this browser and in the page URL; an explicit
-`?basemap=osm`, `terrain`, `satellite`, `dark`, or `none` takes precedence over the saved
-choice. `?basemap=auto` resets to Esri topographic. Switching basemaps does not
-reload the COG layer, reset the date, or clear the selected point.
+`?basemap=osm`, `terrain`, `satellite`, `dark`, `mapterhorn`, or `none` takes precedence over the saved
+choice. `?basemap=auto` resets to Esri topographic. Switching basemaps keeps the date and selected point. Entering 3D switches
+the scientific layers to Canvas rendering and may reload their tiles.
 
 The OpenStreetMap source uses the official HTTPS tile endpoint, visible linked
 attribution, normal browser caching/referrer behavior, and no basemap prefetch.
@@ -888,3 +888,34 @@ derivative and its contributing sources.
 
 See [ski configuration, sync and deployment](../sites/README.md#ski-runs-and-lifts).
 The initial UI upgrade needs a build/deploy; later ski data updates do not.
+
+
+### Mapterhorn 3D terrain
+
+Choose **Map layers → Basemap → Mapterhorn 3D · satellite**, or use
+`?basemap=mapterhorn`. This requires a WebGL-capable browser. MapLibre is loaded
+only for this option. Mapterhorn elevation tiles shape real terrain beneath Esri
+satellite imagery at **1× vertical scale**. Linked attribution is displayed on
+the map. Terrain and imagery are fetched directly from their providers; no API
+key, model rerun, publication step or server-side terrain download is needed.
+
+Use the **Tilt** slider, right-drag to rotate/tilt, and **Top down / north** to
+reset the camera. Share location preserves pitch and bearing as well as the
+centre, zoom, selected date and layers. Existing zoom and fit controls work in 3D.
+
+SnowCast composites its existing scientific layers into a georeferenced,
+transparent texture and MapLibre drapes it over the terrain. This preserves
+model COG reprojection, differences, zero masks, CaLDAS, satellite and ski
+layers. Point queries still sample the original data at the clicked geographic
+location. CANSWE station clicks open the station or cluster list.
+The texture is capped at 2048 pixels on its longest side and refreshed after
+navigation and layer changes. During a pan, the previous texture remains at its
+original geographic location until the new view renders. This bounds GPU memory,
+but the draped labels and symbols can distort with perspective; use 2D for the
+sharpest labels and pixel-level inspection. Terrain resolution does not increase
+the resolution of the model data.
+
+Deploy this option by rebuilding and uploading the **complete `webui/dist/`**
+using the protected UI deployment procedure above. `snowcast publish` and
+`site sync` do not deploy JavaScript. A terrain/network error is shown separately
+from model-data errors; choose another basemap to return to 2D.
