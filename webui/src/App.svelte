@@ -3,6 +3,7 @@
   import { onMount, tick } from 'svelte';
   import Map from './components/Map.svelte';
   import ThemeControl from './components/ThemeControl.svelte';
+  import ResponsivePanel from './components/ResponsivePanel.svelte';
   import { resolvedTheme } from './lib/theme';
   import Icon from './components/Icon.svelte';
   import AreaPicker from './components/AreaPicker.svelte';
@@ -88,7 +89,28 @@
   let automaticBasemap = params.get('basemap') === 'auto' || (!isBasemap(params.get('basemap')) && !isBasemap(savedBasemap));
   let basemap = initialBasemap(params.get('basemap'), savedBasemap, $resolvedTheme === 'dark');
   $: if (automaticBasemap) basemap = initialBasemap('auto', null, $resolvedTheme === 'dark');
-  let basemapOpen = false;
+  const mobileQuery = window.matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)');
+  let mobile = mobileQuery.matches;
+  type MobilePanel = 'places' | 'layers' | 'dates' | 'details' | 'menu' | null;
+  let mobilePanel: MobilePanel = null;
+  let desktopLayersOpen = false;
+  $: basemapOpen = mobile ? mobilePanel === 'layers' : desktopLayersOpen;
+  let viewPitch = initialMapView?.pitch ?? 50;
+  function openPanel(panel: MobilePanel) { mobilePanel = panel; }
+  function closePanel(panel: MobilePanel) { if (mobilePanel === panel) mobilePanel = null; }
+  function openLayers(open = true) {
+    if (mobile) mobilePanel = open ? 'layers' : null;
+    else desktopLayersOpen = open;
+  }
+  function openHelp() { mobilePanel = null; tick().then(() => help.open()); }
+  async function revealDate(index: number, _dateCount: number) {
+    await tick();
+    if (!mobile || mobilePanel !== 'dates') return;
+    const track = document.querySelector<HTMLElement>('.date-track');
+    const button = track?.querySelectorAll('button')[index];
+    // Scroll only the date strip, keeping the map and sheet in place.
+    if (track && button) track.scrollLeft = button.offsetLeft - (track.clientWidth - button.offsetWidth) / 2;
+  }
   let caldasEnabled = params.get('caldas') === '1';
   const requestedCaldasOpacity = Number(params.get('caldasOpacity') ?? .7);
   let caldasOpacity = Number.isFinite(requestedCaldasOpacity) ? Math.max(0, Math.min(1, requestedCaldasOpacity)) : .7;
@@ -235,6 +257,11 @@
   $: change = currentValue != null && firstValue != null ? currentValue - firstValue : null;
   $: stale = catalogue ? Date.now() - Date.parse(catalogue.latest_time) > 48 * 3600_000 : false;
   $: available = dates.filter(d => d.asset).length;
+  $: enabledOverlays = Number(caldasEnabled) + Number(satellite.enabled) + Number(skiEnabled) + Number(stationsVisible);
+  $: overlayIssue = !!(caldasEnabled && caldasStatus.error || satellite.enabled && satelliteStatus.failed || skiEnabled && skiStatus.error || stationsVisible && (stationError || registryError));
+  $: firstAvailable = dates.findIndex(d => d.asset);
+  $: lastAvailable = dates.reduce((last, day, i) => day.asset ? i : last, -1);
+  $: if (mobile && mobilePanel === 'dates' && mode === 'value') revealDate(displayedIndex, dates.length);
   $: if (point && variable) query(point, pointDates);
   $: if (playing && !frameLoading) schedule(speed, requestedIndex, variableId);
 
@@ -310,9 +337,11 @@
     if (params.get('panel') === 'data') showDialog('data');
     if (params.get('panel') === 'help') help.open();
     if (params.get('panel') === 'diagnostics') openDiagnostics();
+    const resize = () => { mobile = mobileQuery.matches; mobilePanel = null; desktopLayersOpen = false; };
+    mobileQuery.addEventListener('change', resize);
     const hide = () => { if (document.hidden) stop(); };
     document.addEventListener('visibilitychange', hide);
-    return () => { stop(); viewportScale.dispose(); catalogueController?.abort(); pointController?.abort(); stationController?.abort(); registryController?.abort(); document.removeEventListener('visibilitychange', hide); };
+    return () => { stop(); viewportScale.dispose(); catalogueController?.abort(); pointController?.abort(); stationController?.abort(); registryController?.abort(); document.removeEventListener('visibilitychange', hide); mobileQuery.removeEventListener('change', resize); };
   });
 
   async function query(location: number[], days: { time: string; asset?: Asset }[]) {
@@ -337,7 +366,7 @@
     pointProjectId = (candidates.find(p => frameSelection.frames.some(f => f.project === p.id)) || candidates[0])?.id || '';
   }
   function zoomProject(id: string) {
-    stop(); zoomProjectId = id;
+    stop(); zoomProjectId = id; closePanel('places');
     map?.fit(400, projects.find(p => p.id === id)?.catalogue.bounds || domainBounds);
   }
 
@@ -398,7 +427,8 @@
   function stop() { playing = false; if (timer) clearTimeout(timer); }
   function chooseArea(area: Area | null) {
     stop();
-    basemapOpen = false;
+    openLayers(false);
+    closePanel('places');
     map?.fit(400, area ? areaBounds(area) : domainBounds);
   }
   function togglePlayback() {
@@ -461,17 +491,17 @@
   }
   function selectStation(station: SnowStation, focus = false) {
     stop(); selectedStation = station; choosePointProject([station.lon, station.lat]); point = [station.lon, station.lat]; notice = '';
-    basemapOpen = false; stationCluster = [];
+    openLayers(false); stationCluster = [];
+    if (mobile) openPanel('details');
     if (focus) map?.focusStation(station);
     tick().then(() => {
       if (!inspector || selectedStation?.id !== station.id) return;
       inspector.scrollTop = 0;
       inspector.querySelector('h1')?.focus({ preventScroll: true });
-      if (window.matchMedia('(max-width:760px)').matches) inspector.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     });
   }
-  function pick(p: number[]) { selectedStation = null; choosePointProject(p); point = p; notice = ''; }
-  function showCluster(stations: SnowStation[]) { stationCluster = stations; basemapOpen = true; tick().then(() => document.getElementById('station-search')?.focus()); }
+  function pick(p: number[]) { selectedStation = null; choosePointProject(p); point = p; notice = ''; if (mobile) openPanel('details'); }
+  function showCluster(stations: SnowStation[]) { stationCluster = stations; openLayers(); tick().then(() => document.getElementById('station-search')?.focus()); }
   function selectTime(time: string) { select(dates.findIndex(d => d.time === time)); }
   function closePoint() { selectedStation = null; pointController?.abort(); point = null; series = []; querying = false; }
   function showDialog(mode: typeof dialogMode) { dialogMode = mode; stop(); dialog.showModal(); }
@@ -486,7 +516,7 @@
     const a = document.createElement('a'); a.href = url; a.download = `snowcast-${projectId ? projectId + '-' : ''}${variable?.id}-${displayed?.difference ? 'difference' : 'point'}.csv`; a.click(); URL.revokeObjectURL(url);
   }
   function saveMapView(view: MapViewState, extent: number[]) {
-    viewport = extent; viewZoom = view.zoom;
+    viewport = extent; viewZoom = view.zoom; viewPitch = view.pitch ?? 50;
     const url = new URL(window.location.href);
     const hash = new URLSearchParams(url.hash.slice(1));
     mapViewParams(hash, view);
@@ -524,46 +554,29 @@
   }
 </script>
 
-<svelte:head><title>{siteTitle}</title></svelte:head>
-<header class="app-header">
-  <a class="brand" href={window.location.pathname + window.location.search} aria-label="SnowCast home"><img class="brand-icon" src={snowflake} width="40" height="40" alt=""/><span>SnowCast</span></a>
-  <nav aria-label="Main navigation"><button class="active nav-explore" aria-current="page" onclick={() => dialog?.close()}>Explore</button><a href="./downloads.html">Data</a><a href="./about.html">About</a><button onclick={() => help.open()}>Help</button></nav>
-  <ThemeControl/>
-  <span class:sample={catalogue?.sample_data} class="status-pill"><span class="status-dot"></span>{catalogue?.sample_data ? 'Demo · Synthetic data' : 'Daily simulations'}</span>
-</header>
+{#snippet modelSettings()}
+    <section class="settings-section">
+      <h2>{mobile ? 'SnowCast layer' : 'Layer settings'}</h2>
+      <label class="setting-row"><span>Opacity</span><input type="range" min="0" max="1" step="0.05" bind:value={opacity}/><span class="percentage">{Math.round(opacity * 100)}%</span></label>
+      <label class="setting-row zero-snow"><span>Hide zero snow</span><input type="checkbox" checked={hideZeroSnow} onchange={event => changeZeroSnow(event.currentTarget.checked)} aria-describedby="zero-snow-help"/></label>
+      <p id="zero-snow-help" class="small subtle">{mobile ? 'Make snow-free cells transparent in Value mode.' : 'Zero SWE and snow depth are transparent in Value mode. Point values and downloads keep their zeros.'}</p>
+      <label class="setting-row zero-snow"><span>Adjust snow colours when zoomed in</span><input type="checkbox" checked={scalePreference === 'local'} onchange={event => changeScale(event.currentTarget.checked)} aria-describedby="local-scale-help"/></label>
+      <p id="local-scale-help" class="small subtle">{mobile ? 'Use local snow colours when zoomed in. The range stays fixed across dates.' : 'SWE and snow depth use an estimated positive-cell percentile for the visible area from the latest published model date. The range stays fixed while stepping through dates. Zoom out or switch this off to use the published range.'}</p>
+      <p class="small subtle" role="status" data-testid="local-scale-status">{localScale.state === 'local' ? 'Local scale · fixed across dates' : localScale.state === 'loading' ? 'Estimating local scale…' : localScale.state === 'error' ? 'Local estimate unavailable · using published scale' : localScale.state === 'empty' ? 'No positive snow samples here · using published scale' : 'Published scale · fixed across dates'}</p>
+    </section>
+{/snippet}
 
-<main class="workspace">
-  <section class="map-workspace" class:comparison={mode === 'difference'} aria-label="Map and playback">
-    <Map bind:this={map} frames={frameSelection.frames} selectionId={selected?.id || ''} initialView={initialMapView} onviewchange={saveMapView} {skiEnabled} {skiOpacity} {skiRevision} {skiURL} onskistatus={value => skiStatus = value} {caldasEnabled} {caldasOpacity} {caldasRevision} oncaldasstatus={value => caldasStatus = value} {satellite} {satelliteRevision} onsatellitestatus={satelliteProgress} onsatellitepick={value => satellitePick = value} {opacity} {hideZeroSnow} {point} {basemap} bounds={domainBounds || [-132, 46.4, -109.8, 56]} stations={domainStations} {stationsVisible} onstation={station => selectStation(station)} onstationcluster={showCluster} onpick={pick} onready={ready} onerror={failed} onslow={id => slowFrameId = id}/>
-    <div class="map-toolbar">
-      {#if siteMode}<label class="project-picker surface"><span>Zoom to</span><select aria-label="Zoom to project" value={zoomProjectId} onchange={e => zoomProject(e.currentTarget.value)}><option value="">All projects</option>{#each projects as project}<option value={project.id}>{project.name}</option>{/each}</select></label>{/if}
-      <AreaPicker bounds={domainBounds} onchoose={chooseArea}/>
-      <div class="variable-tabs surface" role="group" aria-label="Map variable">{#each variables as v}<button class:active={variableId === v.id} onclick={() => chooseVariable(v.id)}>{v.label}</button>{/each}</div>
-    </div>
-    <div class="map-tools"><div class="surface tool-pair"><button aria-label="Zoom in" onclick={() => map?.zoom(1)}><Icon name="plus"/></button><button aria-label="Zoom out" onclick={() => map?.zoom(-1)}><Icon name="minus"/></button></div><button class="surface icon-button" aria-label="Fit model domain" onclick={() => map?.fit()}><Icon name="target"/></button><button class="surface icon-button" aria-label="Choose map layers" aria-expanded={basemapOpen} aria-controls="basemap-picker" onclick={() => { basemapOpen = !basemapOpen; stationCluster = []; }}><Icon name="layers"/></button>
-      {#if basemapOpen}<div class="basemap-picker surface" id="basemap-picker"><div class="basemap-heading"><strong>Map layers</strong><button class="icon-button" aria-label="Close map layers" onclick={() => basemapOpen = false}><Icon name="close" size={14}/></button></div><label class="basemap-label" for="basemap-select">Basemap</label><select id="basemap-select" value={basemap} onchange={e => chooseBasemap(e.currentTarget.value)}>{#each basemapIds as id}<option value={id}>{basemaps[id].label}</option>{/each}</select><p>None hides the basemap; model data and stations remain available.</p><CaldasControls enabled={caldasEnabled} opacity={caldasOpacity} status={caldasStatus} onchange={changeCaldas} onrefresh={refreshCaldas}/><SkiControls enabled={skiEnabled} opacity={skiOpacity} status={skiStatus} download={skiURL} onchange={changeSki} onrefresh={() => skiRevision++}/><SatelliteControls settings={satellite} onchange={changeSatellite} onrefresh={refreshSatellite}/><section class="observation-datasets" aria-label="Observation datasets"><label class="basemap-label" for="observation-dataset">Observations</label>
-      {#if registryLoading}<p role="status">Loading observation datasets…</p>
-      {:else if registryError}<p role="status">{registryError} <button class="text-button" onclick={loadObservationRegistry}>Retry</button></p>
-      {:else if !observationDatasets.length}<p>No observation datasets have been published for this site.</p>
-      {:else}<select id="observation-dataset" value={observationDatasetId} onchange={e => changeObservationDataset(e.currentTarget.value)}>{#each observationDatasets as dataset}<option value={dataset.id}>{dataset.label}</option>{/each}</select>{/if}
-      </section>{#if observationDataset}<StationControls dataset={observationDataset} enabled={stationsVisible} loading={stationLoading} error={stationError} stations={domainStations} domainBounds={stationBounds} {nearbyKm} cluster={stationCluster} ontoggle={toggleStations} onchoose={station => selectStation(station,true)} onretry={() => loadStations()}/>{/if}</div>{/if}</div>
-    {#if loading}<div class="map-message surface"><span class="spinner"></span>Loading simulation catalogue…</div>
-    {:else if !variables.length}<div class="map-message empty surface"><Icon name="layers" size={32}/><h2>Simulation data unavailable</h2><p>The model catalogue could not be loaded. Please try again shortly.</p><button class="text-button" onclick={load}>Retry catalogue</button><small>{error}</small></div>
-    {:else if error}<div class="map-banner error" role="alert">{error}<button class="text-button" onclick={() => { error = ''; slowFrameId = ''; frameLoading = true; map?.retry(); }}>Retry</button><button class="text-button" onclick={openDiagnostics}>Loading diagnostics</button></div>
-    {:else if frameLoading}<div class="map-banner" role="status"><span class="spinner"></span>{#if slowFrameId === selected?.id}Still loading {variable?.label} for {dateLabel(selected!.datetime)}. Waiting for map data…<button class="text-button" onclick={openDiagnostics}>Loading diagnostics</button>{:else}Loading {selected ? dateLabel(selected.datetime) : 'frame'}…{/if}</div>
-    {:else if stale && !catalogue?.sample_data}<div class="map-banner">Latest model output is over 48 hours old. <button class="text-button" onclick={load}>Refresh</button></div>{/if}
-    {#if variable}
-      <div class="map-bottom">
+{#snippet overlayStatus()}
       {#if skiEnabled && (skiStatus.loading || skiStatus.error)}
         <div class="satellite-caption surface" role="status" aria-label="Ski overlay status">
-          <button class="text-button" onclick={() => basemapOpen = true}>Ski runs &amp; lifts · Map layers</button>
+          <button class="text-button" onclick={() => openLayers()}>Ski runs &amp; lifts · Map layers</button>
           {#if skiStatus.error}<span class="satellite-error">{skiStatus.error} {skiStatus.retained ? 'Showing the previous data.' : ''} <button class="text-button" onclick={() => skiRevision++}>Retry ski overlay</button></span>
           {:else}<span>Loading ski overlay…</span>{/if}
         </div>
       {/if}
       {#if caldasEnabled}
         <div class="caldas-caption satellite-caption surface" role="status" aria-label="CaLDAS overlay status">
-          <button class="text-button" onclick={() => basemapOpen = true}>CaLDAS SWE · 2.5 km · Legend / settings</button>
+          <button class="text-button" onclick={() => openLayers()}>CaLDAS SWE · 2.5 km · Legend / settings</button>
           {#if caldasStatus.error}<span class="satellite-error">{caldasStatus.error} <button class="text-button" onclick={refreshCaldas}>Retry CaLDAS</button></span>
           {:else if caldasOpacity === 0}<span>CaLDAS layer hidden at 0% opacity.</span>
           {:else if caldasStatus.loading}<span><span class="spinner"></span> Loading CaLDAS…</span>{/if}
@@ -572,7 +585,7 @@
       {/if}
       {#if satellite.enabled}
         <div class="satellite-caption surface" role="status">
-          <button class="text-button" onclick={() => basemapOpen = true}>Sentinel-2 / Landsat · {satellite.view === 'snow' ? 'Snow false colour' : 'True colour'}</button>
+          <button class="text-button" onclick={() => openLayers()}>Sentinel-2 / Landsat · {satellite.view === 'snow' ? 'Snow false colour' : 'True colour'}</button>
           {#if satellite.opacity === 0}<span>Satellite layer hidden at 0% opacity.</span>
           {:else if satelliteZoomedOut}<span>Zoom in to load 30 m imagery.</span>
           {:else if satelliteStatus.failed}<span class="satellite-error">{satelliteStatus.error || 'Some satellite tiles failed.'} <button class="text-button" onclick={refreshSatellite}>Retry</button></span>
@@ -583,30 +596,9 @@
           {#if satelliteStatus.first}<span>Visible observations: {satelliteStatus.first}{satelliteStatus.first !== satelliteStatus.last ? ` → ${satelliteStatus.last}` : ''} · Click for exact date.</span>{/if}
         </div>
       {/if}
-      <div class="legend surface">{#if localScale.range}<div class="legend-scope">Visible area · local scale{localScale.state === 'loading' ? ' · updating…' : ''}</div>{:else if siteMode}<div class="legend-scope">{legendProject ? `${legendProject.name} scale` : 'All projects · common scale'}</div>{/if}<div>{caldasEnabled ? 'SnowCast · ' : ''}{legendVariable?.title} <span>· {variable.unit}</span></div><div class="colour-ramp" style={`background:linear-gradient(90deg,${colors.join(',')})`}></div><div class="legend-labels">{#each [0, .25, .5, .75, 1] as fraction}<span>{formatValue(legendVariable.range[0] + (legendVariable.range[1] - legendVariable.range[0]) * fraction, variable.unit)}{fraction === 1 ? '+' : ''}</span>{/each}</div>{#if displayed?.difference}<div class="difference-key"><span>{legendVariable.palette === 'temperature-difference' ? 'Cooling' : 'Decrease'}</span><span>0</span><span>{legendVariable.palette === 'temperature-difference' ? 'Warming' : 'Increase'}</span></div>{/if}</div>
-      <div class="timeline surface">
-        <div class="timeline-heading"><div class="map-mode" role="group" aria-label="Map display"><button class:active={mode === 'value'} aria-pressed={mode === 'value'} onclick={() => chooseMode('value')}>Value</button><button class:active={mode === 'difference'} aria-pressed={mode === 'difference'} onclick={() => chooseMode('difference')}>Difference</button></div><span>{displayed?.difference ? `${dateLabel(displayed.difference.from.datetime)} → ${dateLabel(displayed.datetime)} · To − From` : displayed ? (siteMode ? `${dateLabel(displayed.datetime)} · UTC day` : timeLabel(displayed.datetime)) : 'Preparing map'}</span></div>
-        {#if hasArchive}<div class="history-controls"><label>History<select aria-label="History range" value={showArchive ? 'all' : 'recent'} onchange={e => chooseHistory(e.currentTarget.value === 'all')}><option value="recent">Recent {catalogue?.window_days || 10} days</option><option value="all">Daily + weekly archive</option></select></label>{#if showArchive}<span>Older dates are weekly snapshots</span>{/if}</div>{/if}
-        {#if mode === 'difference'}
-          <div class="comparison-row"><label>From<select value={fromIndex} onchange={e => selectFrom(Number(e.currentTarget.value))}>{#each dates as day, index}{#if day.asset}<option value={index}>{timeLabel(day.time)}</option>{/if}{/each}</select></label><button class="outlined swap-dates" onclick={swapDates} aria-label="Swap from and to dates" title="Swap dates">⇄</button><label>To<select value={requestedIndex} onchange={e => select(Number(e.currentTarget.value))}>{#each dates as day, index}{#if day.asset}<option value={index}>{timeLabel(day.time)}</option>{/if}{/each}</select></label></div>
-          <p class="comparison-note">To − From · Choose any two available dates in the selected history.</p>
-        {:else}
-        <div class="playback-row"><button class="play-button" aria-label={playing ? 'Pause animation' : 'Play animation'} onclick={togglePlayback} disabled={available < 2 || !!error}><Icon name={playing ? 'pause' : 'play'} size={22}/></button><div class="step-controls"><button class="icon-button outlined" aria-label="Previous date" onclick={() => step(-1)} disabled={requestedIndex <= dates.findIndex(d => d.asset)}><Icon name="previous" size={15}/></button><button class="icon-button outlined" aria-label="Next date" onclick={() => step(1)} disabled={requestedIndex >= dates.length - 1}><Icon name="next" size={15}/></button></div><span class="days-count">{showArchive && hasArchive ? `${available} dates` : `${dates.length} days`}</span>
-          <div class="date-track" class:archived={showArchive && hasArchive} role="group" aria-label="Simulation date">{#each dates as day, index}<button class:current={index === displayedIndex && !!displayId} class:pending={frameLoading && index === requestedIndex} class:missing={!day.asset} disabled={!day.asset} aria-pressed={index === displayedIndex} title={day.asset ? timeLabel(day.time) : `${dateLabel(day.time)}: no data`} onclick={() => select(index)}><span class="date-dot"></span><span class="date-text">{(showArchive && hasArchive) || index === 0 || new Date(day.time).getUTCDate() === 1 ? dateLabel(day.time) : new Date(day.time).getUTCDate().toString().padStart(2, '0')}</span></button>{/each}</div>
-          <select class="speed" aria-label="Playback speed" bind:value={speed}><option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option></select><button class:enabled={loop} class="icon-button loop" aria-label="Loop playback" aria-pressed={loop} onclick={() => loop = !loop}><Icon name="loop"/></button>
-        </div>
-        {/if}
-        {#if available < dates.length}<div class="missing-note">{dates.length - available} dates unavailable · gaps are not interpolated</div>{/if}
-      </div>
-      </div>
-    {/if}
-  </section>
+{/snippet}
 
-  <aside bind:this={inspector} class="inspector" class:station-selected={!!selectedStation} aria-label="Location details">
-    <div class="inspector-heading"><Icon name="pin" size={23}/><h1 tabindex="-1">{selectedStation ? selectedStation.name : point ? 'Selected location' : 'Explore the snowpack'}</h1>{#if point}<button class="icon-button close" aria-label="Clear selected location" onclick={closePoint}><Icon name="close" size={17}/></button>{/if}</div>
-    {#if point}<p class="coordinates">{Math.abs(point[1]).toFixed(4)}° {point[1] >= 0 ? 'N' : 'S'}, {Math.abs(point[0]).toFixed(4)}° {point[0] >= 0 ? 'E' : 'W'}</p>{#if !selectedStation || pointProject}<p class="subtle small">Regridded model estimate</p>{/if}
-    {:else}<p class="intro">Click the map for model values, or an observation station for historical snow measurements. Find stations in Map layers.</p>{/if}
-    {#if siteMode}
+{#snippet projectStatus()}
       <section class="project-status" aria-label="Project availability">
         <h2>Model projects</h2>
         <ul>{#each projects as project}
@@ -617,6 +609,88 @@
         {#each siteWarnings as warning}<p class="query-error">{warning}</p>{/each}
         {#if siteWarnings.length}<button class="text-button" onclick={load}>Retry project catalogues</button>{/if}
       </section>
+{/snippet}
+
+<svelte:head><title>{siteTitle}</title></svelte:head>
+<header class="app-header explorer-header">
+  <a class="brand" href={window.location.pathname + window.location.search} aria-label="SnowCast home"><img class="brand-icon" src={snowflake} width="40" height="40" alt=""/><span>SnowCast</span></a>
+  <ResponsivePanel {mobile} open={mobilePanel === 'menu'} title="Menu" onclose={() => closePanel('menu')}>
+  <nav aria-label="Main navigation"><button class="active nav-explore" aria-current="page" onclick={() => dialog?.close()}>Explore</button><a href="./downloads.html">Data</a><a href="./about.html">About</a><button onclick={openHelp}>Help</button></nav>
+  </ResponsivePanel>
+  {#if catalogue?.sample_data}<span class="mobile-only demo-badge">Demo</span>{/if}
+  <ThemeControl/>
+  <button class="mobile-only icon-button mobile-menu" aria-label="Open menu" aria-haspopup="dialog" onclick={() => openPanel('menu')}><Icon name="menu"/></button>
+  <span class:sample={catalogue?.sample_data} class="status-pill"><span class="status-dot"></span>{catalogue?.sample_data ? 'Demo · Synthetic data' : 'Daily simulations'}</span>
+</header>
+
+<main class="workspace">
+  <section class="map-workspace" class:comparison={mode === 'difference'} aria-label="Map and playback">
+    <Map compact={mobile} bind:this={map} frames={frameSelection.frames} selectionId={selected?.id || ''} initialView={initialMapView} onviewchange={saveMapView} {skiEnabled} {skiOpacity} {skiRevision} {skiURL} onskistatus={value => skiStatus = value} {caldasEnabled} {caldasOpacity} {caldasRevision} oncaldasstatus={value => caldasStatus = value} {satellite} {satelliteRevision} onsatellitestatus={satelliteProgress} onsatellitepick={value => satellitePick = value} {opacity} {hideZeroSnow} {point} {basemap} bounds={domainBounds || [-132, 46.4, -109.8, 56]} stations={domainStations} {stationsVisible} onstation={station => selectStation(station)} onstationcluster={showCluster} onpick={pick} onready={ready} onerror={failed} onslow={id => slowFrameId = id}/>
+    <div class="map-toolbar">
+      <ResponsivePanel {mobile} open={mobilePanel === 'places'} title="Places" onclose={() => closePanel('places')}>
+      <div class="places-controls">
+      {#if mobile}<div class="places-zoom" role="group" aria-label="Map zoom"><button class="outlined" aria-label="Zoom out" onclick={() => { map?.zoom(-1); closePanel('places'); }}><Icon name="minus"/>Zoom out</button><button class="outlined" aria-label="Zoom in" onclick={() => { map?.zoom(1); closePanel('places'); }}><Icon name="plus"/>Zoom in</button></div>{/if}
+      {#if siteMode}<label class="project-picker surface"><span>Zoom to</span><select aria-label="Zoom to project" value={zoomProjectId} onchange={e => zoomProject(e.currentTarget.value)}><option value="">All projects</option>{#each projects as project}<option value={project.id}>{project.name}</option>{/each}</select></label>{/if}
+      <AreaPicker inline={mobile} bounds={domainBounds} onchoose={chooseArea}/>
+      {#if mobile && siteMode}{@render projectStatus()}{/if}
+      </div>
+      </ResponsivePanel>
+      <div class="variable-tabs surface" role="group" aria-label="Map variable">{#each variables as v}<button class:active={variableId === v.id} aria-pressed={variableId === v.id} onclick={() => chooseVariable(v.id)}>{v.label}</button>{/each}</div>
+    </div>
+    <div class="map-tools"><div class="surface tool-pair"><button aria-label="Zoom in" onclick={() => map?.zoom(1)}><Icon name="plus"/></button><button aria-label="Zoom out" onclick={() => map?.zoom(-1)}><Icon name="minus"/></button></div><button class="surface icon-button" aria-label="Fit model domain" onclick={() => map?.fit()}><Icon name="target"/></button><button class="surface icon-button" aria-label="Choose map layers" aria-expanded={basemapOpen} aria-controls="basemap-picker" onclick={() => { openLayers(!basemapOpen); stationCluster = []; }}><Icon name="layers"/></button>
+      {#if basemapOpen}<ResponsivePanel {mobile} open={mobilePanel === 'layers'} title="Map layers" onclose={() => openLayers(false)}><div class="basemap-picker surface" id="basemap-picker"><div class="basemap-heading"><strong>Map layers</strong><button class="icon-button" aria-label="Close map layers" onclick={() => openLayers(false)}><Icon name="close" size={14}/></button></div>{#if mobile}{@render modelSettings()}{/if}<label class="basemap-label" for="basemap-select">Basemap</label><select id="basemap-select" value={basemap} onchange={e => chooseBasemap(e.currentTarget.value)}>{#each basemapIds as id}<option value={id}>{basemaps[id].label}</option>{/each}</select><p>None hides the basemap; model data and stations remain available.</p>
+      {#if mobile && basemap === 'mapterhorn'}<section class="mobile-terrain" aria-label="3D terrain controls"><label>Tilt <input aria-label="Terrain tilt" type="range" min="0" max="60" value={viewPitch} oninput={e => map?.setTerrainPitch(Number(e.currentTarget.value))}/></label><button class="outlined" onclick={() => map?.resetTerrain()}>Top down / north</button></section>{/if}<CaldasControls enabled={caldasEnabled} opacity={caldasOpacity} status={caldasStatus} onchange={changeCaldas} onrefresh={refreshCaldas}/><SkiControls enabled={skiEnabled} opacity={skiOpacity} status={skiStatus} download={skiURL} onchange={changeSki} onrefresh={() => skiRevision++}/><SatelliteControls settings={satellite} onchange={changeSatellite} onrefresh={refreshSatellite}/><section class="observation-datasets" aria-label="Observation datasets"><label class="basemap-label" for="observation-dataset">Observations</label>
+      {#if registryLoading}<p role="status">Loading observation datasets…</p>
+      {:else if registryError}<p role="status">{registryError} <button class="text-button" onclick={loadObservationRegistry}>Retry</button></p>
+      {:else if !observationDatasets.length}<p>No observation datasets have been published for this site.</p>
+      {:else}<select id="observation-dataset" value={observationDatasetId} onchange={e => changeObservationDataset(e.currentTarget.value)}>{#each observationDatasets as dataset}<option value={dataset.id}>{dataset.label}</option>{/each}</select>{/if}
+      </section>{#if observationDataset}<StationControls dataset={observationDataset} enabled={stationsVisible} loading={stationLoading} error={stationError} stations={domainStations} domainBounds={stationBounds} {nearbyKm} cluster={stationCluster} ontoggle={toggleStations} onchoose={station => selectStation(station,true)} onretry={() => loadStations()}/>{/if}{#if mobile}{@render overlayStatus()}{/if}</div></ResponsivePanel>{/if}</div>
+    {#if loading}<div class="map-message surface"><span class="spinner"></span>Loading simulation catalogue…</div>
+    {:else if !variables.length}<div class="map-message empty surface"><Icon name="layers" size={32}/><h2>Simulation data unavailable</h2><p>The model catalogue could not be loaded. Please try again shortly.</p><button class="text-button" onclick={load}>Retry catalogue</button><small>{error}</small></div>
+    {:else if error}<div class="map-banner error" role="alert">{error}<button class="text-button" onclick={() => { error = ''; slowFrameId = ''; frameLoading = true; map?.retry(); }}>Retry</button><button class="text-button" onclick={openDiagnostics}>Loading diagnostics</button></div>
+    {:else if frameLoading}<div class="map-banner" role="status"><span class="spinner"></span>{#if slowFrameId === selected?.id}Still loading {variable?.label} for {dateLabel(selected!.datetime)}. Waiting for map data…<button class="text-button" onclick={openDiagnostics}>Loading diagnostics</button>{:else}Loading {selected ? dateLabel(selected.datetime) : 'frame'}…{/if}</div>
+    {:else if stale && !catalogue?.sample_data}<div class="map-banner">Latest model output is over 48 hours old. <button class="text-button" onclick={load}>Refresh</button></div>{/if}
+    {#if variable}
+      <div class="map-bottom">
+      {#if !mobile}{@render overlayStatus()}{/if}
+      <div class="legend surface">{#if localScale.range}<div class="legend-scope">Visible area · local scale{localScale.state === 'loading' ? ' · updating…' : ''}</div>{:else if siteMode}<div class="legend-scope">{legendProject ? `${legendProject.name} scale` : 'All projects · common scale'}</div>{/if}<div>{caldasEnabled ? 'SnowCast · ' : ''}{legendVariable?.title} <span>· {variable.unit}</span></div><div class="colour-ramp" style={`background:linear-gradient(90deg,${colors.join(',')})`}></div><div class="legend-labels">{#each [0, .25, .5, .75, 1] as fraction}<span>{formatValue(legendVariable.range[0] + (legendVariable.range[1] - legendVariable.range[0]) * fraction, variable.unit)}{fraction === 1 ? '+' : ''}</span>{/each}</div>{#if displayed?.difference}<div class="difference-key"><span>{legendVariable.palette === 'temperature-difference' ? 'Cooling' : 'Decrease'}</span><span>0</span><span>{legendVariable.palette === 'temperature-difference' ? 'Warming' : 'Increase'}</span></div>{/if}</div>
+      <ResponsivePanel {mobile} open={mobilePanel === 'dates'} title="Dates & comparison" onclose={() => closePanel('dates')}>
+      <div class="timeline surface">
+        <div class="timeline-heading"><div class="map-mode" role="group" aria-label="Map display"><button class:active={mode === 'value'} aria-pressed={mode === 'value'} onclick={() => chooseMode('value')}>Value</button><button class:active={mode === 'difference'} aria-pressed={mode === 'difference'} onclick={() => chooseMode('difference')}>Difference</button></div><span>{displayed?.difference ? `${dateLabel(displayed.difference.from.datetime)} → ${dateLabel(displayed.datetime)} · To − From` : displayed ? (siteMode ? `${dateLabel(displayed.datetime)} · UTC day` : timeLabel(displayed.datetime)) : 'Preparing map'}</span></div>
+        {#if hasArchive}<div class="history-controls"><label>History<select aria-label="History range" value={showArchive ? 'all' : 'recent'} onchange={e => chooseHistory(e.currentTarget.value === 'all')}><option value="recent">Recent {catalogue?.window_days || 10} days</option><option value="all">Daily + weekly archive</option></select></label>{#if showArchive}<span>Older dates are weekly snapshots</span>{/if}</div>{/if}
+        {#if mode === 'difference'}
+          <div class="comparison-row"><label>From<select value={fromIndex} onchange={e => selectFrom(Number(e.currentTarget.value))}>{#each dates as day, index}{#if day.asset}<option value={index}>{timeLabel(day.time)}</option>{/if}{/each}</select></label><button class="outlined swap-dates" onclick={swapDates} aria-label="Swap from and to dates" title="Swap dates">⇄</button><label>To<select value={requestedIndex} onchange={e => select(Number(e.currentTarget.value))}>{#each dates as day, index}{#if day.asset}<option value={index}>{timeLabel(day.time)}</option>{/if}{/each}</select></label></div>
+          <p class="comparison-note">To − From · Choose any two available dates in the selected history.</p>
+        {:else}
+        <div class="playback-row"><button class="play-button" aria-label={playing ? 'Pause animation' : 'Play animation'} onclick={togglePlayback} disabled={available < 2 || !!error}><Icon name={playing ? 'pause' : 'play'} size={22}/></button><div class="step-controls"><button class="icon-button outlined" aria-label="Previous date" onclick={() => step(-1)} disabled={requestedIndex <= firstAvailable}><Icon name="previous" size={15}/></button><button class="icon-button outlined" aria-label="Next date" onclick={() => step(1)} disabled={requestedIndex >= lastAvailable}><Icon name="next" size={15}/></button></div><span class="days-count">{showArchive && hasArchive ? `${available} dates` : `${dates.length} days`}</span>
+          <div class="date-track" class:archived={showArchive && hasArchive} role="group" aria-label="Simulation date">{#each dates as day, index}<button class:current={index === displayedIndex && !!displayId} class:pending={frameLoading && index === requestedIndex} class:missing={!day.asset} disabled={!day.asset} aria-pressed={index === displayedIndex} title={day.asset ? timeLabel(day.time) : `${dateLabel(day.time)}: no data`} onclick={() => select(index)}><span class="date-dot"></span><span class="date-text">{(showArchive && hasArchive) || index === 0 || new Date(day.time).getUTCDate() === 1 ? dateLabel(day.time) : new Date(day.time).getUTCDate().toString().padStart(2, '0')}</span></button>{/each}</div>
+          <select class="speed" aria-label="Playback speed" bind:value={speed}><option value={0.5}>0.5×</option><option value={1}>1×</option><option value={2}>2×</option></select><button class:enabled={loop} class="icon-button loop" aria-label="Loop playback" aria-pressed={loop} onclick={() => loop = !loop}><Icon name="loop"/></button>
+        </div>
+        {/if}
+        {#if available < dates.length}<div class="missing-note">{dates.length - available} dates unavailable · gaps are not interpolated</div>{/if}
+      </div>
+      </ResponsivePanel>
+      {#if mobile}<div class="mobile-playback surface" aria-label="Playback controls">
+        {#if mode === 'value'}<button class="play-button" aria-label={playing ? 'Pause animation' : 'Play animation'} onclick={togglePlayback} disabled={available < 2 || !!error}><Icon name={playing ? 'pause' : 'play'}/></button><button class="icon-button" aria-label="Previous date" onclick={() => step(-1)} disabled={requestedIndex <= firstAvailable}><Icon name="previous" size={18}/></button>{/if}
+        <button class="mobile-date" aria-label="Dates and comparison" aria-haspopup="dialog" onclick={() => openPanel('dates')}><strong>{#if frameLoading}<span class="spinner"></span>{/if}{displayed?.difference ? `${dateLabel(displayed.difference.from.datetime)} → ${dateLabel(displayed.datetime)}` : displayed ? `${dateLabel(displayed.datetime)} · UTC` : 'Loading…'}</strong><span>{mode === 'difference' ? 'Difference · change dates' : 'Dates & comparison'} <Icon name="chevron" size={12}/></span></button>
+        {#if mode === 'value'}<button class="icon-button" aria-label="Next date" onclick={() => step(1)} disabled={requestedIndex >= lastAvailable}><Icon name="next" size={18}/></button>{/if}
+      </div>{/if}
+      </div>
+    {/if}
+    {#if mobile}<nav class="mobile-dock surface" aria-label="Map controls">
+      <button aria-haspopup="dialog" onclick={() => openPanel('places')}><Icon name="pin" size={18}/>Places</button>
+      <button aria-label="Choose map layers" aria-haspopup="dialog" aria-describedby={overlayIssue ? 'overlay-warning' : undefined} onclick={() => { openLayers(); stationCluster = []; }}><Icon name="layers" size={18}/>Layers{#if enabledOverlays}<span class:attention={overlayIssue} class="layer-count" aria-hidden="true">{overlayIssue ? '!' : enabledOverlays}</span>{/if}</button>
+      <button aria-haspopup="dialog" onclick={() => openPanel('details')}><Icon name="info" size={18}/>{point ? 'Point details' : 'Details'}</button>
+    </nav>{#if overlayIssue}<span id="overlay-warning" class="sr-only" role="status">An overlay could not load. Open Layers for details and retry.</span>{/if}{/if}
+  </section>
+
+  <ResponsivePanel {mobile} open={mobilePanel === 'details'} title="Location details" onclose={() => closePanel('details')}>
+  <aside bind:this={inspector} class="inspector" class:station-selected={!!selectedStation} aria-label="Location details">
+    <div class="inspector-heading"><Icon name="pin" size={23}/><h1 tabindex="-1">{selectedStation ? selectedStation.name : point ? 'Selected location' : 'Explore the snowpack'}</h1>{#if point}<button class="icon-button close" aria-label="Clear selected location" onclick={closePoint}><Icon name="close" size={17}/></button>{/if}</div>
+    {#if point}<p class="coordinates">{Math.abs(point[1]).toFixed(4)}° {point[1] >= 0 ? 'N' : 'S'}, {Math.abs(point[0]).toFixed(4)}° {point[0] >= 0 ? 'E' : 'W'}</p>{#if !selectedStation || pointProject}<p class="subtle small">Regridded model estimate</p>{/if}
+    {:else}<p class="intro">Click the map for model values, or an observation station for historical snow measurements. Find stations in Map layers.</p>{/if}
+    {#if siteMode}
+      {#if !mobile}{@render projectStatus()}{/if}
       {#if point}
         {#if pointProject}<p class="point-project"><strong>{pointProject.name}</strong> · model values and history</p>
           {#if pointProjects.length > 1}<label class="point-project-choice">Overlapping projects<select aria-label="Project for point history" bind:value={pointProjectId}>{#each pointProjects as project}<option value={project.id}>{project.name}</option>{/each}</select></label>{/if}
@@ -642,19 +716,12 @@
         {:else}<p>Loading imagery at this location…</p>{/if}
       </section>
     {/if}
-    <section class="settings-section">
-      <h2>Layer settings</h2>
-      <label class="setting-row"><span>Opacity</span><input type="range" min="0" max="1" step="0.05" bind:value={opacity}/><span class="percentage">{Math.round(opacity * 100)}%</span></label>
-      <label class="setting-row zero-snow"><span>Hide zero snow</span><input type="checkbox" checked={hideZeroSnow} onchange={event => changeZeroSnow(event.currentTarget.checked)} aria-describedby="zero-snow-help"/></label>
-      <p id="zero-snow-help" class="small subtle">Zero SWE and snow depth are transparent in Value mode. Point values and downloads keep their zeros.</p>
-      <label class="setting-row zero-snow"><span>Adjust snow colours when zoomed in</span><input type="checkbox" checked={scalePreference === 'local'} onchange={event => changeScale(event.currentTarget.checked)} aria-describedby="local-scale-help"/></label>
-      <p id="local-scale-help" class="small subtle">SWE and snow depth use an estimated positive-cell percentile for the visible area from the latest published model date. The range stays fixed while stepping through dates. Zoom out or switch this off to use the published range.</p>
-      <p class="small subtle" role="status" data-testid="local-scale-status">{localScale.state === 'local' ? 'Local scale · fixed across dates' : localScale.state === 'loading' ? 'Estimating local scale…' : localScale.state === 'error' ? 'Local estimate unavailable · using published scale' : localScale.state === 'empty' ? 'No positive snow samples here · using published scale' : 'Published scale · fixed across dates'}</p>
-    </section>
+    {#if !mobile}{@render modelSettings()}{/if}
     <div class="inspector-actions"><button class="outlined" disabled={!point || querying || !series.length || !displayed || frameLoading} onclick={download}><Icon name="download" size={17}/>{displayed?.difference ? 'Difference CSV' : selectedStation ? 'Model CSV' : 'Download CSV'}</button><button class="outlined" disabled={!displayed || frameLoading} onclick={share}><Icon name="share" size={17}/>{point ? 'Share location' : 'Share map'}</button></div>
     {#if notice}<p class="notice" role="status">{notice}</p>{/if}
     <div class="inspector-footer"><Icon name="info" size={16}/><div>CHM simulation · Daily output<br/><span>Experimental model output</span>{#if catalogue}<small>Published {timeLabel((pointProject?.catalogue || catalogue).generated_at)}</small>{/if}</div></div>
   </aside>
+  </ResponsivePanel>
 </main>
 
 <dialog bind:this={dialog} class="dialog"><div class="dialog-heading"><h2>{dialogMode === 'data' ? 'Simulation data' : 'Map diagnostics'}</h2><button class="icon-button" aria-label="Close dialog" onclick={() => dialog.close()}><Icon name="close"/></button></div>

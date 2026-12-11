@@ -315,6 +315,36 @@ Font loading uses Google Fonts with system-font fallbacks; it is independent
 of data access. A different basemap provider may improve a particular network
 path, but is not a measured guarantee of faster loading on every device.
 
+## Phone layout
+
+On narrow screens (up to 760 px) and short touch-screen landscape views, the
+explorer fills the available screen beneath the header. SWE / snow depth /
+temperature, a compact colour legend, and play / previous / next remain visible.
+Tap the date for the full timeline, playback speed, older history and Difference.
+
+The bottom controls open one scrollable panel at a time:
+
+- **Places**: projects, research areas, full-domain reset and zoom buttons.
+- **Layers**: model opacity, zero-snow transparency, local colour scaling,
+  basemaps, 3D tilt, CaLDAS, ski runs, satellite imagery and observations.
+- **Details**: point values and history, station comparisons, CSV and sharing.
+  Tapping the map or a station opens this panel automatically.
+
+Use the header menu for Data, About and Help. Pinch to zoom the map; the Places
+zoom buttons provide an alternative. Close a panel with its close button, a tap
+outside it, or Escape. Panels contain keyboard focus and return focus to their
+opener. Closing them preserves the map, date, selected point and layer settings.
+Overlay status messages and retry actions are in Layers, with a warning marker
+on the Layers button if an enabled overlay fails. Provider attribution stays
+visible along the map edge. Desktop controls retain their existing layout.
+
+This is a UI change: rebuild and deploy the complete `webui/dist/` as described
+above. Model reruns, `snowcast publish` and `site sync` are not required for it.
+Browser checks cover 320 px / 390 px portrait, touch landscape, panel dismissal,
+point/date preservation and resizing back to desktop. These are emulated device
+checks; physical iOS / Android testing remains useful for browser chrome and
+safe-area insets.
+
 ## Help and About
 
 [Help preview](docs/help-preview.png) · [About preview](docs/about-preview.png)
@@ -341,7 +371,8 @@ Map layers includes a remembered **CanSWE stations** toggle (off initially), a
 name/ID search, and manual/automated marker keys. Nearby sites cluster; clicking
 a cluster zooms in, then offers a record list for co-located stations. Clicking
 a station pauses playback and samples the existing full-resolution model raster
-at its coordinates. On phones the comparison panel scrolls into view.
+at its coordinates. On phones its comparison opens in the Location details panel;
+closing it returns to the same map view.
 
 The panel offers historical seasonal context (median and 25–75% range), dated
 observations by snow season, original observation CSV downloads with quality

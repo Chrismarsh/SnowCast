@@ -133,3 +133,33 @@ test('terrain provider errors are visible and switching to 2D recovers', async (
   await expect(page.locator('.maplibregl-canvas')).toHaveCount(0);
   await expect(page.locator('.map-banner')).toHaveCount(0);
 });
+
+test.describe('phone terrain', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  test('tilt controls open in Layers and preserve the map when dismissed', async ({ page }) => {
+    page.on('pageerror', error => { throw error; });
+    await page.route('https://tiles.mapterhorn.com/tilejson.json', route => route.fulfill({ json: {
+      tilejson: '3.0.0', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.png'], minzoom: 0, maxzoom: 12,
+      encoding: 'terrarium', tileSize: 512,
+    } }));
+    await page.route('https://tiles.mapterhorn.com/**/*.png', route => route.fulfill({ contentType: 'image/png', body: demPNG }));
+    await page.route('https://server.arcgisonline.com/**', route => route.fulfill({ contentType: 'image/png', body: basePNG }));
+    await page.goto('/?site=./demo-site/site.json&basemap=mapterhorn&renderer=canvas#viewLon=-116&viewLat=51&zoom=12&pitch=45&bearing=15');
+    await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+    await expect(page.locator('.map-banner')).toHaveCount(0);
+    await expect(page.locator('.terrain-tools')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Choose map layers', exact: true }).tap();
+    await page.getByLabel('Terrain tilt').fill('35');
+    await expect.poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).get('pitch')).toBe('35.00');
+    await page.getByRole('button', { name: 'Close Map layers', exact: true }).tap();
+    await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+    await page.getByRole('button', { name: 'Choose map layers', exact: true }).tap();
+    await expect(page.getByLabel('Terrain tilt')).toHaveValue('35');
+    await page.getByRole('button', { name: 'Top down / north', exact: true }).tap();
+    await expect.poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).get('pitch')).toBe('0.00');
+    await page.getByLabel('Basemap', { exact: true }).selectOption('none');
+    await expect(page.locator('.maplibregl-canvas')).toHaveCount(0);
+    await expect(page.getByLabel('Terrain tilt')).toHaveCount(0);
+    await expect(page.locator('.terrain-error')).toHaveCount(0);
+  });
+});
