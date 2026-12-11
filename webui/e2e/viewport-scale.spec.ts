@@ -11,13 +11,16 @@ async function diagnostics(page: Page) {
   const report = JSON.parse(await page.getByLabel('Map diagnostic report').inputValue());
   await page.getByRole('button', { name: 'Close dialog' }).click(); return report;
 }
-async function colourSignature(page: Page) {
-  return page.locator('.ol-layer canvas').evaluateAll(elements => elements.map(el => {
-    const c = el as HTMLCanvasElement, ctx = c.getContext('2d');
-    if (!ctx) return '';
-    const data = ctx.getImageData(Math.floor(c.width * .35), Math.floor(c.height * .35), 1, 1).data;
-    return Array.from(data).join(',');
-  }).join('|'));
+async function expectSnowColour(page: Page, expected: number[]) {
+  await expect.poll(() => page.locator('.ol-layer canvas').evaluateAll((elements, rgba) => {
+    const errors = elements.map(el => {
+      const c = el as HTMLCanvasElement, ctx = c.getContext('2d');
+      if (!ctx) return Infinity;
+      const pixel = ctx.getImageData(Math.floor(c.width * .35), Math.floor(c.height * .35), 1, 1).data;
+      return Math.max(...Array.from(pixel, (value, i) => Math.abs(value - rgba[i])));
+    });
+    return Math.min(...errors);
+  }, expected), { message: `Rendered snow colour should match ${expected.join(',')}` }).toBeLessThanOrEqual(3);
 }
 test.beforeEach(({ page }) => page.on('pageerror', error => { throw error; }));
 
@@ -30,14 +33,19 @@ test('local depth legend and colours agree, point values stay unchanged, dates s
   expect(report.colourScale.range).toEqual([0, .5]);
   expect(report.projects.every((p: { range: number[] }) => p.range[1] === .5)).toBe(true);
   const value = await page.locator('.large-value').innerText();
-  const localColour = await colourSignature(page);
+  // This probe samples ~0.34 m in the synthetic western-cordillera raster.
+  // Check the actual palette colour (including 70% opacity), not an arbitrary
+  // snapshot: the legend and diagnostics can update before the canvas paints.
+  // Allow small rounding differences between browser Canvas implementations.
+  await expectSnowColour(page, [111, 110, 226, 179]);
   await page.getByRole('checkbox', { name: 'Adjust snow colours when zoomed in' }).uncheck(); await ready(page);
   await expect(page.locator('.legend-scope')).toHaveText('Western Cordillera scale');
   await expect(page.locator('.legend-labels')).toContainText('2+');
   await expect(page.locator('.large-value')).toHaveText(value);
-  await expect.poll(() => colourSignature(page)).not.toBe(localColour);
+  await expectSnowColour(page, [165, 229, 239, 179]);
   await page.getByRole('checkbox', { name: 'Adjust snow colours when zoomed in' }).check(); await ready(page);
   await expect(page.locator('.legend-labels')).toContainText('0.5+');
+  await expectSnowColour(page, [111, 110, 226, 179]);
   await page.getByRole('button', { name: 'Previous date', exact: true }).click(); await ready(page);
   await expect(page.locator('.large-value')).not.toHaveText(value);
   await expect(page.locator('.legend-labels')).toContainText('0.5+');
