@@ -14,7 +14,7 @@
   import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
   import { defaults } from 'ol/control';
   import type { SnowStation } from '../lib/stations';
-  import { basemaps, DEFAULT_BASEMAP, type BasemapId } from '../lib/basemaps';
+  import { basemaps, DEFAULT_BASEMAP, isTerrainBasemap, type BasemapId, type TerrainBasemapId } from '../lib/basemaps';
   import { displayPixelRatio, TileProgress } from '../lib/mapPerformance';
   import { MAP_MAX_ZOOM, type MapViewState } from '../lib/mapView';
   import { initialRenderer, isRendererPreference, RendererSelection, RENDERER_STORAGE_KEY, type RendererPreference } from '../lib/renderer';
@@ -134,7 +134,7 @@
   function setBasemap(mode: BasemapId) {
     if (baseMode === mode) return;
     baseMode = mode;
-    void setTerrain(mode === 'mapterhorn');
+    void setTerrain(isTerrainBasemap(mode) ? mode : null);
     baseProgress = new TileProgress();
     const counter = baseProgress;
     const definition = basemaps[mode];
@@ -149,10 +149,11 @@
     }
   }
 
-  async function setTerrain(enabled: boolean) {
+  async function setTerrain(mode: TerrainBasemapId | null) {
     const generation = ++terrainGeneration;
+    if (mode && terrain) { terrain.setBasemap(mode); return; }
     terrainError = '';
-    if (!enabled) {
+    if (!mode) {
       const view = terrain?.viewState();
       terrain?.dispose(); terrain = undefined; terrainActive = false; skiHover = '';
       target.style.width = ''; target.style.height = ''; map.updateSize();
@@ -176,7 +177,7 @@
         const flatPixel = lonLat && terrain?.pixel(lonLat);
         const feature = flatPixel && skiEnabled && skiOpacity > 0 ? map.forEachFeatureAtPixel(flatPixel, f => f, { layerFilter: l => l === skiLayer, hitTolerance: 4 }) : null;
         skiHover = feature ? skiDescription(feature) : ''; hoverPixel = pixel;
-      });
+      }, mode);
     } catch (error) {
       terrain?.dispose(); terrain = undefined; terrainActive = false;
       target.style.width = ''; target.style.height = ''; map.updateSize();

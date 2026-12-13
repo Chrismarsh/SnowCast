@@ -303,10 +303,13 @@ source cleanup.
 
 Esri topographic is the default basemap in Light mode; Esri dark grey is the default
 in Dark mode when no explicit basemap is selected. The layers button opens a picker for
-OpenStreetMap, Esri topographic, Esri satellite, Esri dark grey, Mapterhorn 3D, or None (model data only).
+OpenStreetMap, Esri topographic, Esri satellite, Esri dark grey, Mapterhorn 3D
+(satellite, light grey or dark grey), or None (model data only).
 The choice is saved in this browser and in the page URL; an explicit
-`?basemap=osm`, `terrain`, `satellite`, `dark`, `mapterhorn`, or `none` takes precedence over the saved
-choice. `?basemap=auto` resets to Esri topographic. Switching basemaps keeps the date and selected point. Entering 3D switches
+`?basemap=osm`, `terrain`, `satellite`, `dark`, `mapterhorn`, `mapterhorn-light`,
+`mapterhorn-dark`, or `none` takes precedence over the saved
+choice. `?basemap=auto` restores the default for the page's Light/Dark appearance.
+Switching basemaps keeps the date and selected point. Entering 3D switches
 the scientific layers to Canvas rendering and may reload their tiles.
 
 The OpenStreetMap source uses the official HTTPS tile endpoint, visible linked
@@ -928,16 +931,33 @@ The initial UI upgrade needs a build/deploy; later ski data updates do not.
 
 ### Mapterhorn 3D terrain
 
-Choose **Map layers → Basemap → Mapterhorn 3D · satellite**, or use
-`?basemap=mapterhorn`. This requires a WebGL-capable browser. MapLibre is loaded
-only for this option. Mapterhorn elevation tiles shape real terrain beneath Esri
-satellite imagery at **1× vertical scale**. Linked attribution is displayed on
-the map. Terrain and imagery are fetched directly from their providers; no API
-key, model rerun, publication step or server-side terrain download is needed.
+Choose a Mapterhorn option under **Map layers → Basemap**:
+
+| Option | URL setting | Appearance |
+| --- | --- | --- |
+| Mapterhorn 3D · light grey | `?basemap=mapterhorn-light` | Light monochrome terrain with shaded ridges and valleys |
+| Mapterhorn 3D · dark grey | `?basemap=mapterhorn-dark` | Dark monochrome terrain with shaded ridges and valleys |
+| Mapterhorn 3D · satellite | `?basemap=mapterhorn` | Esri satellite imagery over the terrain |
+
+All three use Mapterhorn elevation at **1× vertical scale** and require a
+WebGL-capable browser. MapLibre loads only when a 3D basemap is selected. The grey
+options use elevation shading without requesting satellite or street-map tiles;
+they do not include roads or place labels. SnowCast's coloured scientific layers
+and optional overlays remain on top. The basemap choice is independent of the
+page's Light/Dark appearance setting.
+
+Linked attribution is displayed on the map. Terrain and, for the satellite
+option, imagery are fetched directly from their providers; no API key, model
+rerun, publication step or server-side terrain download is needed.
 
 Use the **Tilt** slider, right-drag to rotate/tilt, and **Top down / north** to
-reset the camera. Share location preserves pitch and bearing as well as the
+reset the camera. On phones, the tilt controls are inside **Map layers**.
+Share location preserves pitch and bearing as well as the
 centre, zoom, selected date and layers. Existing zoom and fit controls work in 3D.
+Switching between the three 3D styles preserves the camera, date, selected point
+and overlays. The chosen style is remembered in this browser and included in
+shared links. Choose a 2D basemap to leave 3D; **None — data only** keeps just the
+scientific layers and stations.
 
 SnowCast composites its existing scientific layers into a georeferenced,
 transparent texture and MapLibre drapes it over the terrain. This preserves

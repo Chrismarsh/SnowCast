@@ -25,10 +25,16 @@ export const basemaps = {
     maxZoom: 17,
   },
   mapterhorn: { label: 'Mapterhorn 3D · satellite', url: undefined, attributions: '', maxZoom: 17 },
+  'mapterhorn-light': { label: 'Mapterhorn 3D · light grey', url: undefined, attributions: '', maxZoom: 17 },
+  'mapterhorn-dark': { label: 'Mapterhorn 3D · dark grey', url: undefined, attributions: '', maxZoom: 17 },
   none: { label: 'None — data only', url: undefined, attributions: '', maxZoom: 19 },
 } as const;
 
 export type BasemapId = keyof typeof basemaps;
+export type TerrainBasemapId = 'mapterhorn' | 'mapterhorn-light' | 'mapterhorn-dark';
+export function isTerrainBasemap(value: BasemapId): value is TerrainBasemapId {
+  return value === 'mapterhorn' || value === 'mapterhorn-light' || value === 'mapterhorn-dark';
+}
 export const DEFAULT_BASEMAP: BasemapId = 'terrain';
 export const basemapIds = Object.keys(basemaps) as BasemapId[];
 export const BASEMAP_STORAGE_KEY = 'snowcast-basemap';
