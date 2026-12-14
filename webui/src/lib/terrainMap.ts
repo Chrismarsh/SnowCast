@@ -135,7 +135,11 @@ export class TerrainMap {
     const target = this.flat.getTargetElement();
     if (!target) return;
     target.style.width = `${size[0]}px`; target.style.height = `${size[1]}px`;
-    this.flat.setPixelRatio(1); this.flat.setSize(size);
+    this.flat.setPixelRatio(1);
+    // updateSize also updates the View's viewport constraints. setSize alone
+    // leaves the transient offscreen width in those constraints, so fit() can
+    // crop the scientific texture to a narrow strip after a cold page load.
+    this.flat.updateSize();
     this.flat.getView().setRotation(0);
     this.flat.getView().fit(extent, { size, nearest: false });
     this.flat.render();

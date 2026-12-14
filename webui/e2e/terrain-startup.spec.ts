@@ -20,8 +20,18 @@ function gate() {
   return { promise, release };
 }
 
-async function geographicSnowCoverage(page: Page, region: Region) {
-  return page.evaluate(async bounds => {
+async function expectConsistentFlatViewport(page: Page) {
+  await expect.poll(() => page.evaluate(() => {
+    const flat = (window as any).__startupTerrain?.flat;
+    if (!flat) return Infinity;
+    const view = flat.getView(), actual = view.calculateExtent(), rendered = view.calculateExtent(flat.getSize());
+    (window as any).__startupViewport = { actual, rendered, size: flat.getSize(), resolution: view.getResolution() };
+    return Math.max(...actual.map((value: number, i: number) => Math.abs(value - rendered[i]))) / view.getResolution();
+  }), { message: 'The OpenLayers view and rendered texture use the same viewport size' }).toBeLessThan(1);
+}
+
+async function geographicSnowCoverage(page: Page, region: Region, visibleOnly = false) {
+  return page.evaluate(async ({ bounds, visibleOnly }) => {
     const terrain = (window as any).__startupTerrain, map = terrain?.map;
     if (!map) return 0;
     return new Promise<number>(resolve => {
@@ -38,6 +48,7 @@ async function geographicSnowCoverage(page: Page, region: Region) {
           const p = map.project(coordinate), pixel = new Uint8Array(4);
           const px = Math.floor(p.x * canvas.width / canvas.clientWidth);
           const py = canvas.height - 1 - Math.floor(p.y * canvas.height / canvas.clientHeight);
+          if (visibleOnly && (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height)) continue;
           if (px >= 0 && py >= 0 && px < canvas.width && py < canvas.height)
             gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
           const flat = terrain.pixel(coordinate), composite = terrain.canvas.getContext('2d');
@@ -47,20 +58,20 @@ async function geographicSnowCoverage(page: Page, region: Region) {
         (window as any).__startupSamples = {
           samples, view: terrain.viewState(),
           coordinates: map.getSource('snowcast')?.coordinates,
+          mapBounds: map.getBounds().toArray(),
           flatSize: terrain.flat.getSize(), flatExtent: terrain.flat.getView().calculateExtent(terrain.flat.getSize()),
+          flatCenter: terrain.flat.getView().getCenter(), flatResolution: terrain.flat.getView().getResolution(),
+          viewport: { client: [canvas.clientWidth, canvas.clientHeight], intrinsic: [canvas.width, canvas.height] },
           compositeSize: [terrain.canvas.width, terrain.canvas.height],
         };
-        resolve(samples.filter(({ pixel: [r, , b] }) => b > r + 3).length / samples.length);
+        resolve(samples.length >= 6 ? samples.filter(({ pixel: [r, , b] }) => b > r + 3).length / samples.length : 0);
       });
       map.triggerRepaint();
     });
-  }, regions[region]);
+  }, { bounds: regions[region], visibleOnly });
 }
 
-test('cold regional terrain load and uncached reload draw every project as COGs arrive', async ({ page }, info) => {
-  test.setTimeout(180_000);
-  const errors: string[] = [];
-  page.on('pageerror', error => errors.push(error.message));
+async function mockTerrain(page: Page) {
   // Capture the map only inside this test. Production does not expose a global
   // renderer or need a special testing mode.
   await page.route('**/src/lib/terrainMap.ts*', async route => {
@@ -73,6 +84,13 @@ test('cold regional terrain load and uncached reload draw every project as COGs 
     encoding: 'terrarium', tileSize: 512,
   } }));
   await page.route('https://tiles.mapterhorn.com/**/*.png', route => route.fulfill({ contentType: 'image/png', body: demPNG }));
+}
+
+test('cold regional terrain load and uncached reload draw every project as COGs arrive', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await mockTerrain(page);
   const requests = { 'western-cordillera': 0, tvc: 0 };
   let gates = { 'western-cordillera': gate(), tvc: gate() };
   for (const region of Object.keys(regions) as Region[]) {
@@ -90,6 +108,7 @@ test('cold regional terrain load and uncached reload draw every project as COGs 
     await (await firstResponse).finished();
     gates[second].release();
     await expect(page.locator('.map-banner')).toHaveCount(0);
+    await expectConsistentFlatViewport(page);
     await expect.poll(() => page.evaluate(() => {
       const terrain = (window as any).__startupTerrain;
       const coordinates = terrain?.map.getSource('snowcast')?.coordinates;
@@ -139,6 +158,7 @@ test('cold regional terrain load and uncached reload draw every project as COGs 
   } catch (error) {
     const samples = JSON.stringify(await page.evaluate(() => ({
       samples: (window as any).__startupSamples, coordinates: (window as any).__startupCoordinates,
+      viewport: (window as any).__startupViewport,
     })));
     const path = info.outputPath('geographic-samples.json');
     await writeFile(path, samples);
@@ -147,4 +167,38 @@ test('cold regional terrain load and uncached reload draw every project as COGs 
   } finally {
     gates['western-cordillera'].release(); gates.tvc.release();
   }
+});
+
+test.describe('wide desktop terrain', () => {
+  test.use({ viewport: { width: 2048, height: 1317 } });
+  test('the reported 60 degree SWE view remains complete after an uncached reload', async ({ page }, info) => {
+    test.setTimeout(180_000);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await mockTerrain(page);
+    // User's reported camera, with the fixture site/date replacing production.
+    await page.goto('/?site=./demo-site/site.json&basemap=mapterhorn-dark&ski=0#viewLon=-118.525296&viewLat=53.589888&zoom=6.0678&variable=swe&pitch=60.00&bearing=0.00');
+    try {
+      for (let load = 0; load < 2; load++) {
+        await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+        await expect(page.locator('.map-banner')).toHaveCount(0);
+        const camera = await page.evaluate(() => (window as any).__startupTerrain.viewState());
+        for (const [key, value] of Object.entries({ lon: -118.525296, lat: 53.589888, zoom: 6.0678, pitch: 60, bearing: 0 })) {
+          expect(camera[key], `Reported camera ${key} on load ${load + 1}`).toBeCloseTo(value, 4);
+        }
+        await expectConsistentFlatViewport(page);
+        await expect.poll(() => geographicSnowCoverage(page, 'western-cordillera', true), {
+          message: `Visible Western Cordillera SWE is complete on ${load ? 'reload' : 'cold startup'}`,
+        }).toBeGreaterThan(.9);
+        await expect(page.locator('.terrain-error')).toHaveCount(0);
+        if (load === 0) await page.reload();
+      }
+      expect(errors).toEqual([]);
+    } catch (error) {
+      const path = info.outputPath('reported-view-samples.json');
+      await writeFile(path, JSON.stringify(await page.evaluate(() => (window as any).__startupSamples)) || '{}');
+      await info.attach('reported-view-samples', { path, contentType: 'application/json' });
+      throw error;
+    }
+  });
 });
