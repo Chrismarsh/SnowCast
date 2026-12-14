@@ -133,7 +133,8 @@ test('cold regional terrain load and uncached reload draw every project as COGs 
       return west < -180 && west < east && Math.abs((east - west) - expectedSpan) < 1e-7;
     }), { message: 'The wide terrain image keeps its unwrapped Mercator footprint' }).toBe(true);
     for (const region of Object.keys(regions) as Region[]) {
-      await expect.poll(() => geographicSnowCoverage(page, region), { message: `${region} remains complete after the other project arrives` }).toBeGreaterThan(.9);
+      await expect.poll(() => geographicSnowCoverage(page, region), { timeout: 60_000,
+        message: `${region} remains complete after the other project arrives` }).toBeGreaterThan(.9);
     }
     await expect(page.locator('.terrain-error')).toHaveCount(0);
   };
@@ -199,6 +200,9 @@ test.describe('wide desktop terrain', () => {
           expect(camera[key], `Reported camera ${key} on load ${load + 1}`).toBeCloseTo(value, 4);
         }
         await expect.poll(() => geographicSnowCoverage(page, 'western-cordillera', true), {
+          // Software WebGL in CI can take over 20 s to finish a large frame
+          // and read it back, even when all geographic samples are correct.
+          timeout: 60_000,
           message: `Visible Western Cordillera SWE is complete on ${load ? 'reload' : 'cold startup'}`,
         }).toBeGreaterThan(.9);
         await expect(page.locator('.terrain-error')).toHaveCount(0);
