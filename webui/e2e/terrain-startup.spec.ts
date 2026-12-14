@@ -42,19 +42,30 @@ async function geographicSnowCoverage(page: Page, region: Region, visibleOnly = 
         const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
         if (!gl) { resolve(0); return; }
         const [west, south, east, north] = bounds;
-        const samples = [];
+        const points = [];
         for (const x of [.35, .55, .75]) for (const y of [.2, .4, .6, .8]) {
           const coordinate = [west + (east - west) * x, south + (north - south) * y];
-          const p = map.project(coordinate), pixel = new Uint8Array(4);
+          const p = map.project(coordinate);
           const px = Math.floor(p.x * canvas.width / canvas.clientWidth);
           const py = canvas.height - 1 - Math.floor(p.y * canvas.height / canvas.clientHeight);
           if (visibleOnly && (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height)) continue;
-          if (px >= 0 && py >= 0 && px < canvas.width && py < canvas.height)
-            gl.readPixels(px, py, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+          points.push({ coordinate, px, py, screen: [p.x, p.y] });
+        }
+        const visible = points.filter(({ px, py }) => px >= 0 && py >= 0 && px < canvas.width && py < canvas.height);
+        const left = Math.min(...visible.map(p => p.px)), bottom = Math.min(...visible.map(p => p.py));
+        const width = visible.length ? Math.max(...visible.map(p => p.px)) - left + 1 : 0;
+        const height = visible.length ? Math.max(...visible.map(p => p.py)) - bottom + 1 : 0;
+        const pixels = new Uint8Array(width * height * 4);
+        // A single bounded read avoids one GPU/CPU synchronization per sample.
+        if (visible.length) gl.readPixels(left, bottom, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        const samples = points.map(({ coordinate, px, py, screen }) => {
+          const pixel = px >= 0 && py >= 0 && px < canvas.width && py < canvas.height
+            ? [...pixels.slice(((py - bottom) * width + px - left) * 4, ((py - bottom) * width + px - left) * 4 + 4)]
+            : [0, 0, 0, 0];
           const flat = terrain.pixel(coordinate), composite = terrain.canvas.getContext('2d');
           const rgba = composite?.getImageData(Math.floor(flat[0]), Math.floor(flat[1]), 1, 1).data;
-          samples.push({ coordinate, pixel: [...pixel], composite: rgba ? [...rgba] : [], screen: [p.x, p.y] });
-        }
+          return { coordinate, pixel, composite: rgba ? [...rgba] : [], screen };
+        });
         (window as any).__startupSamples = {
           samples, view: terrain.viewState(),
           coordinates: map.getSource('snowcast')?.coordinates,
@@ -182,11 +193,11 @@ test.describe('wide desktop terrain', () => {
       for (let load = 0; load < 2; load++) {
         await expect(page.locator('.maplibregl-canvas')).toBeVisible();
         await expect(page.locator('.map-banner')).toHaveCount(0);
+        await expectConsistentFlatViewport(page);
         const camera = await page.evaluate(() => (window as any).__startupTerrain.viewState());
         for (const [key, value] of Object.entries({ lon: -118.525296, lat: 53.589888, zoom: 6.0678, pitch: 60, bearing: 0 })) {
           expect(camera[key], `Reported camera ${key} on load ${load + 1}`).toBeCloseTo(value, 4);
         }
-        await expectConsistentFlatViewport(page);
         await expect.poll(() => geographicSnowCoverage(page, 'western-cordillera', true), {
           message: `Visible Western Cordillera SWE is complete on ${load ? 'reload' : 'cold startup'}`,
         }).toBeGreaterThan(.9);
