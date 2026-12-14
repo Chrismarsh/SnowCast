@@ -1,0 +1,104 @@
+{
+  "version": 2,
+  "id": "tvc",
+  "name": "Trail Valley Creek",
+  "model": 
+  {
+    "config": "chm/base.json",
+    "start_date": "2026-09-01",
+    "output_file": "output.nc",
+    "max_runs": 10,
+    "checkpoint_keep_days": 3,
+    "job": 
+    {
+      "mode": "pbs",
+      "setup": "environment.sh",
+      "launcher": [
+        "mpirun",
+        "-n",
+        "{ranks}"
+      ],
+      "ranks": 50,
+      "nodes": 1,
+      "cpus_per_node": 50,
+      "ranks_per_node": 50,
+      "memory": "185gb",
+      "queue": "development",
+      "walltime": "06:00:00",
+      "qsub": "/opt/pbs/bin/qsub",
+      "qstat": "/opt/pbs/bin/qstat"
+    },
+    "overrides": "chm/tvc.json"
+  },
+  "forcing": {
+     "archive": "/home/chm003/project/hrdps/all"
+  },
+  "archive": {
+  "destinations": [
+    {
+      "id": "hpfx",
+      "name": "HPFX",
+      "backend": "rsync",
+      "host": "collab-lp",
+      "directory": "/gpfs/fs3c/eccc/crd/ccrp/chm003/snowcast/tvc",
+      "public_url": "https://hpfx.collab.science.gc.ca/~chm003/tvc"
+    }
+  ]
+},
+  "postprocess": {
+    "variables": [
+      "swe",
+      "snowdepthavg",
+      "t"
+    ],
+    "source_resolution": 0.001,
+    "method": "conservative",
+    "recent_steps": 10,
+    "grid": {
+      "crs": "EPSG:4326",
+      "resolution": [
+        0.001,
+        0.001
+      ]
+    },
+    "ascii": {
+      "enabled": true,
+      "variables": [
+        "swe",
+        "t"
+      ],
+      "resolution": 0.036
+    },
+    "job": {
+      "mode": "pbs",
+      "setup": "environment.sh",
+      "launcher": [
+        "mpirun",
+        "-n",
+        "{ranks}"
+      ],
+      "ranks": 5,
+      "nodes": 1,
+      "cpus_per_node": 5,
+      "ranks_per_node": 5,
+      "memory": "185gb",
+      "queue": "development",
+      "walltime": "00:30:00",
+      "qsub": "/opt/pbs/bin/qsub",
+      "qstat": "/opt/pbs/bin/qstat"
+    }
+  },
+  "display": {
+    "ranges": {
+      "swe": [0, 50],
+      "snowdepthavg": [0,1],
+      "t": [-25,10]
+    },
+    "swe_scale": {
+      "mode": "rolling",
+      "percentile": 95,
+      "step_mm": 50,
+      "window_days": 28
+  }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "meshes": {
+    "mesh": "~/project/snowcast_domain/tvcv1/mesher_config/tvc_dem_max69N_mpi_mesh.np50.partition"
+  }
+}
