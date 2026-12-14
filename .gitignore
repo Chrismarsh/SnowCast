@@ -81,3 +81,7 @@ webui/playwright-report/
 /runs/
 /projects/*/work/
 /site-staging
+
+/webui/public/download-index.json
+
+/webui/public/download-index.json
