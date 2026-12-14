@@ -1,9 +1,10 @@
 import { Map, AttributionControl, type CanvasSource, type RasterDEMSourceSpecification, type StyleSpecification } from 'maplibre-gl';
 import type OLMap from 'ol/Map';
-import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
+import { fromLonLat, transformExtent } from 'ol/proj';
 import { unByKey } from 'ol/Observable';
 import type { MapViewState } from './mapView';
 import { basemaps, type TerrainBasemapId } from './basemaps';
+import { terrainImageCoordinates } from './terrainCoordinates';
 import 'maplibre-gl/dist/maplibre-gl.css';
 
 const elevation: RasterDEMSourceSpecification = {
@@ -168,7 +169,7 @@ export class TerrainMap {
       this.map.addControl(this.attribution);
     }
     const e = this.flat.getView().calculateExtent(size);
-    const coordinates = [[e[0], e[3]], [e[2], e[3]], [e[2], e[1]], [e[0], e[1]]].map(p => toLonLat(p)) as [[number, number], [number, number], [number, number], [number, number]];
+    const coordinates = terrainImageCoordinates(e);
     let source = this.map.getSource('snowcast') as CanvasSource | undefined;
     if (source) {
       source.setCoordinates(coordinates);

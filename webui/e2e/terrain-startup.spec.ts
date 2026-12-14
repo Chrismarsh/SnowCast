@@ -12,6 +12,7 @@ const regions = {
   tvc: [-135, 67, -130, 70],
 } as const;
 type Region = keyof typeof regions;
+test.use({ viewport: { width: 1440, height: 1000 } });
 
 function gate() {
   let release!: () => void;
@@ -43,7 +44,12 @@ async function geographicSnowCoverage(page: Page, region: Region) {
           const rgba = composite?.getImageData(Math.floor(flat[0]), Math.floor(flat[1]), 1, 1).data;
           samples.push({ coordinate, pixel: [...pixel], composite: rgba ? [...rgba] : [], screen: [p.x, p.y] });
         }
-        (window as any).__startupSamples = { samples, view: terrain.viewState() };
+        (window as any).__startupSamples = {
+          samples, view: terrain.viewState(),
+          coordinates: map.getSource('snowcast')?.coordinates,
+          flatSize: terrain.flat.getSize(), flatExtent: terrain.flat.getView().calculateExtent(terrain.flat.getSize()),
+          compositeSize: [terrain.canvas.width, terrain.canvas.height],
+        };
         resolve(samples.filter(({ pixel: [r, , b] }) => b > r + 3).length / samples.length);
       });
       map.triggerRepaint();
@@ -84,6 +90,18 @@ test('cold regional terrain load and uncached reload draw every project as COGs 
     await (await firstResponse).finished();
     gates[second].release();
     await expect(page.locator('.map-banner')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => {
+      const terrain = (window as any).__startupTerrain;
+      const coordinates = terrain?.map.getSource('snowcast')?.coordinates;
+      if (!coordinates) return false;
+      const extent = terrain.flat.getView().calculateExtent(terrain.flat.getSize());
+      const expectedSpan = (extent[2] - extent[0]) / (2 * Math.PI * 6378137) * 360;
+      const west = coordinates[0][0], east = coordinates[1][0];
+      (window as any).__startupCoordinates = { coordinates, extent, expectedSpan };
+      // The pitched regional view extends west of the antimeridian. Folding
+      // that corner into +180 reverses/compresses the scientific image quad.
+      return west < -180 && west < east && Math.abs((east - west) - expectedSpan) < 1e-7;
+    }), { message: 'The wide terrain image keeps its unwrapped Mercator footprint' }).toBe(true);
     for (const region of Object.keys(regions) as Region[]) {
       await expect.poll(() => geographicSnowCoverage(page, region), { message: `${region} remains complete after the other project arrives` }).toBeGreaterThan(.9);
     }
@@ -92,6 +110,18 @@ test('cold regional terrain load and uncached reload draw every project as COGs 
   try {
     // No shared camera: exercise the asynchronous initial all-projects fit.
     await page.goto('/?site=./demo-site/site.json&basemap=mapterhorn-dark');
+    await expect.poll(() => page.evaluate(() => {
+      const map = (window as any).__startupTerrain?.map;
+      if (!map) return false;
+      const canvas = map.getCanvas();
+      return [[-117.5, 54], [-132.5, 68.5]].every(coordinate => {
+        const p = map.project(coordinate);
+        return p.x > 0 && p.y > 0 && p.x < canvas.clientWidth && p.y < canvas.clientHeight;
+      });
+    }), { message: 'Automatic initial fit includes both project centres' }).toBe(true);
+    // Deliberately cross -180 rather than depending on the particular camera
+    // chosen by automatic fitting. The shared reload must retain this view.
+    await page.evaluate(() => (window as any).__startupTerrain.map.jumpTo({ center: [-140, 59], zoom: 3, pitch: 50, bearing: 0 }));
     await drawBoth('western-cordillera', 'tvc');
     await page.getByRole('button', { name: 'Share map', exact: true }).click();
     const sharedView = new URL(page.url()).hash;
@@ -107,7 +137,9 @@ test('cold regional terrain load and uncached reload draw every project as COGs 
     expect(new URL(page.url()).hash).toBe(sharedView);
     expect(errors).toEqual([]);
   } catch (error) {
-    const samples = JSON.stringify(await page.evaluate(() => (window as any).__startupSamples)) || '{}';
+    const samples = JSON.stringify(await page.evaluate(() => ({
+      samples: (window as any).__startupSamples, coordinates: (window as any).__startupCoordinates,
+    })));
     const path = info.outputPath('geographic-samples.json');
     await writeFile(path, samples);
     await info.attach('geographic-samples', { path, contentType: 'application/json' });
