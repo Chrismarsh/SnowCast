@@ -160,10 +160,12 @@
       if (view) { map.getView().setCenter(fromLonLat([view.lon, view.lat])); map.getView().setZoom(view.zoom); }
       return;
     }
-    const view = viewState() || initialView || { lon: (bounds[0] + bounds[2]) / 2, lat: (bounds[1] + bounds[3]) / 2, zoom: 7 };
     try {
       const { TerrainMap } = await import('../lib/terrainMap');
       if (!mounted || generation !== terrainGeneration) return;
+      // Project catalogues can finish loading and fit the flat map while the
+      // 3D module downloads. Use that latest view, not the pre-import fallback.
+      const view = viewState() || initialView || { lon: (bounds[0] + bounds[2]) / 2, lat: (bounds[1] + bounds[3]) / 2, zoom: 7 };
       // Canvas layers can be composited reliably, including after GPU buffer swaps.
       if (rendering.mode !== 'canvas') { rendering.mode = 'canvas'; models.retry(); }
       terrainActive = true;

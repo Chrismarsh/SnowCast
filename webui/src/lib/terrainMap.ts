@@ -169,25 +169,28 @@ export class TerrainMap {
     }
     const e = this.flat.getView().calculateExtent(size);
     const coordinates = [[e[0], e[3]], [e[2], e[3]], [e[2], e[1]], [e[0], e[1]]].map(p => toLonLat(p)) as [[number, number], [number, number], [number, number], [number, number]];
-    const source = this.map.getSource('snowcast') as CanvasSource | undefined;
+    let source = this.map.getSource('snowcast') as CanvasSource | undefined;
     if (source) {
       source.setCoordinates(coordinates);
-      // MapLibre 5 invalidates only the canvas source's containing tile on a
-      // content update, although this image can cover several terrain tiles.
-      // Reassert its position above the basemap through the public style API
-      // to invalidate all draped textures, including the newly exposed area.
-      this.map.moveLayer('snowcast');
-      if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
-      this.pauseAfterRender = () => { source.pause(); this.pauseAfterRender = undefined; };
-      this.map.once('render', this.pauseAfterRender);
-      // Keep the canvas live until MapLibre actually draws it. An independent
-      // animation-frame callback can run before the renderer uploads the image.
-      source.play();
     }
     else {
       this.map.addSource('snowcast', { type: 'canvas', canvas: this.canvas, coordinates, animate: false });
       this.map.addLayer({ id: 'snowcast', type: 'raster', source: 'snowcast', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } });
+      source = this.map.getSource('snowcast') as CanvasSource;
     }
+    if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
+    this.pauseAfterRender = () => {
+      // pause() performs a final canvas upload. Invalidate AFTER that upload:
+      // MapLibre only invalidates a canvas source's containing terrain tile,
+      // although our image covers many. Clearing before upload can leave other
+      // terrain tiles displaying the incomplete first image after a cold load.
+      source.pause(); this.pauseAfterRender = undefined;
+      this.map.moveLayer('snowcast');
+    };
+    this.map.once('render', this.pauseAfterRender);
+    // Initial creation needs the same upload/refresh sequence as later frames.
+    // A final repaint refreshes the draped tiles without continuous animation.
+    source.play();
   }
 
   pixel(lonLat: number[]) { return this.flat.getPixelFromCoordinate(fromLonLat(lonLat)); }
