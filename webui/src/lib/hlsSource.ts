@@ -97,8 +97,10 @@ export class HlsClient {
       const response = await this.request(sceneTileURL(scenes[i], this.view, z, x, y), signal, true);
       if (!response.ok) {
         // A projected footprint can miss a tile even when its geographic bbox intersects.
-        // Other failures must not silently substitute older snow observations.
-        if (response.status === 404 && /outside bounds/i.test(await response.text())) continue;
+        // Planetary Computer returns this as either 404 or a wrapped 424 error.
+        // Require the footprint message: other 424s are genuine service failures
+        // and must not silently substitute older snow observations.
+        if ((response.status === 404 || response.status === 424) && /outside bounds/i.test(await response.text())) continue;
         throw new Error(`Satellite image request returned HTTP ${response.status}.`);
       }
       if (!response.headers.get('content-type')?.startsWith('image/png')) throw new Error('Satellite service did not return an image.');

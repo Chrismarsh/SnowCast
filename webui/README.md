@@ -886,7 +886,10 @@ Equivalent SWIR1/NIR/red bands are B11/B8A/B04 for S30 and B06/B05/B04 for L30.
 The browser composites opaque valid pixels newest-first across **both**
 collections and retains a per-pixel scene index for provenance. Failed scene
 requests fail that tile instead of silently falling back to older observations.
-Only documented outside-footprint 404 responses are treated as missing coverage.
+Only HTTP 404 or 424 responses explicitly reporting that a tile is outside
+bounds are treated as missing coverage. A catalogue bounding box can overlap a
+map tile even when the scene's actual projected footprint misses it; the next
+overlapping scene is then considered. Other 424 responses remain service errors.
 
 Imagery starts at map zoom 7 and uses source tiles up to zoom 12 (then
 overscales). Requests are limited to four at a time, with cancellation and
