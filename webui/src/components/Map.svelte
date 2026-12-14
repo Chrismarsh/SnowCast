@@ -14,7 +14,7 @@
   import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
   import { defaults } from 'ol/control';
   import type { SnowStation } from '../lib/stations';
-  import { basemaps, DEFAULT_BASEMAP, type BasemapId } from '../lib/basemaps';
+  import { basemaps, DEFAULT_BASEMAP, isTerrainBasemap, type BasemapId, type TerrainBasemapId } from '../lib/basemaps';
   import { displayPixelRatio, TileProgress } from '../lib/mapPerformance';
   import { MAP_MAX_ZOOM, type MapViewState } from '../lib/mapView';
   import { initialRenderer, isRendererPreference, RendererSelection, RENDERER_STORAGE_KEY, type RendererPreference } from '../lib/renderer';
@@ -28,6 +28,7 @@
   export let frames: ModelFrame[] = [];
   export let selectionId = '';
   export let opacity = 0.7;
+  export let compact = false;
   export let hideZeroSnow = false;
   export let point: number[] | null = null;
   export let initialView: MapViewState | undefined = undefined;
@@ -85,6 +86,9 @@
   const options = new URLSearchParams(window.location.search);
   const lowDetail = options.get('detail') === 'low';
 
+  export function setTerrainPitch(pitch: number) { terrain?.map.setPitch(pitch); }
+  export function resetTerrain() { terrain?.map.easeTo({ bearing: 0, pitch: 0 }); }
+
   export function viewState(): MapViewState | undefined {
     if (terrain) return terrain.viewState();
     const view = map?.getView(), center = view?.getCenter(), zoom = view?.getZoom();
@@ -130,7 +134,7 @@
   function setBasemap(mode: BasemapId) {
     if (baseMode === mode) return;
     baseMode = mode;
-    void setTerrain(mode === 'mapterhorn');
+    void setTerrain(isTerrainBasemap(mode) ? mode : null);
     baseProgress = new TileProgress();
     const counter = baseProgress;
     const definition = basemaps[mode];
@@ -145,20 +149,23 @@
     }
   }
 
-  async function setTerrain(enabled: boolean) {
+  async function setTerrain(mode: TerrainBasemapId | null) {
     const generation = ++terrainGeneration;
+    if (mode && terrain) { terrain.setBasemap(mode); return; }
     terrainError = '';
-    if (!enabled) {
+    if (!mode) {
       const view = terrain?.viewState();
       terrain?.dispose(); terrain = undefined; terrainActive = false; skiHover = '';
       target.style.width = ''; target.style.height = ''; map.updateSize();
       if (view) { map.getView().setCenter(fromLonLat([view.lon, view.lat])); map.getView().setZoom(view.zoom); }
       return;
     }
-    const view = viewState() || initialView || { lon: (bounds[0] + bounds[2]) / 2, lat: (bounds[1] + bounds[3]) / 2, zoom: 7 };
     try {
       const { TerrainMap } = await import('../lib/terrainMap');
       if (!mounted || generation !== terrainGeneration) return;
+      // Project catalogues can finish loading and fit the flat map while the
+      // 3D module downloads. Use that latest view, not the pre-import fallback.
+      const view = viewState() || initialView || { lon: (bounds[0] + bounds[2]) / 2, lat: (bounds[1] + bounds[3]) / 2, zoom: 7 };
       // Canvas layers can be composited reliably, including after GPU buffer swaps.
       if (rendering.mode !== 'canvas') { rendering.mode = 'canvas'; models.retry(); }
       terrainActive = true;
@@ -172,7 +179,7 @@
         const flatPixel = lonLat && terrain?.pixel(lonLat);
         const feature = flatPixel && skiEnabled && skiOpacity > 0 ? map.forEachFeatureAtPixel(flatPixel, f => f, { layerFilter: l => l === skiLayer, hitTolerance: 4 }) : null;
         skiHover = feature ? skiDescription(feature) : ''; hoverPixel = pixel;
-      });
+      }, mode);
     } catch (error) {
       terrain?.dispose(); terrain = undefined; terrainActive = false;
       target.style.width = ''; target.style.height = ''; map.updateSize();
@@ -327,7 +334,7 @@
 </script>
 <div bind:this={terrainTarget} class="map-canvas" class:terrain-hidden={!terrainActive} aria-label="Interactive 3D snowpack map"></div>
 <div bind:this={target} class="map-canvas" class:terrain-offscreen={terrainActive} aria-label="Interactive snowpack map"></div>
-{#if terrainActive}<div class="terrain-tools surface"><label>Tilt <input aria-label="Terrain tilt" type="range" min="0" max="60" value={terrainPitch} on:input={e => terrain?.map.setPitch(Number(e.currentTarget.value))}/></label><button on:click={() => terrain?.map.easeTo({ bearing: 0, pitch: 0 })}>Top down / north</button><span>Right-drag to rotate and tilt</span></div>{/if}
+{#if terrainActive && !compact}<div class="terrain-tools surface"><label>Tilt <input aria-label="Terrain tilt" type="range" min="0" max="60" value={terrainPitch} on:input={e => setTerrainPitch(Number(e.currentTarget.value))}/></label><button on:click={resetTerrain}>Top down / north</button><span>Right-drag to rotate and tilt</span></div>{/if}
 {#if terrainError}<div class="terrain-error surface" role="alert">{terrainError}</div>{/if}
 {#if skiHover}<div class="ski-tooltip surface" role="tooltip" style:left={`${Math.min(hoverPixel[0] + 12, (map?.getSize()?.[0] || 400) - 220)}px`} style:top={`${Math.max(0, hoverPixel[1] - 36)}px`}>{skiHover}</div>{/if}
 <style>

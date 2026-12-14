@@ -136,6 +136,7 @@ test('mobile project controls and legend fit without horizontal overflow', async
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(site);
   await ready(page);
+  await page.getByRole('button', { name: 'Places', exact: true }).click();
   await page.getByLabel('Zoom to project').selectOption('tvc');
   await expect(page.locator('.legend-scope')).toHaveText('Trail Valley Creek scale');
   await ready(page);

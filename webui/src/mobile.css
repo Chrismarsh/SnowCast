@@ -1,0 +1,97 @@
+/* Explorer only: the map stays mounted while its controls move into sheets. */
+.mobile-only { display: none; }
+.places-controls { display: contents; }
+.map-bottom .timeline { pointer-events: auto; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Keep this breakpoint in sync with App.svelte's matchMedia query. */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .mobile-only { display: inline-flex; }
+  .explorer-header { height: calc(56px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); gap: 8px; }
+  .explorer-header .brand { font-size: 22px; gap: 7px; margin-right: auto; }
+  .explorer-header .brand-icon { width: 28px; }
+  .explorer-header .status-pill { display: none; }
+  .explorer-header .demo-badge { font-size: 10px; color: var(--ui-warning-text); background: var(--ui-warning-bg); border-radius: 4px; padding: 4px 6px; }
+  .mobile-menu { width: 44px; height: 44px; border: 1px solid var(--border); }
+  .explorer-header nav { flex-direction: column; margin: 0; gap: 4px; }
+  .explorer-header nav a, .explorer-header nav button { min-height: 48px; padding: 12px; font-size: 16px; text-align: left; }
+  .explorer-header nav .nav-explore { display: none; }
+  .workspace { display: block; height: calc(100dvh - 56px - env(safe-area-inset-top)); min-height: 0; }
+  .map-workspace { height: 100%; min-height: 0; max-height: none; }
+  .map-toolbar { top: 10px; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); max-width: none; display: block; pointer-events: none; }
+  .variable-tabs { display: flex; width: fit-content; max-width: 100%; margin: 0; pointer-events: auto; padding: 3px; }
+  .variable-tabs button { min-height: 44px; padding: 8px 12px; font-size: 12px; }
+  .map-tools { display: contents; }
+  .map-tools > button, .map-tools > .tool-pair { display: none; }
+  dialog.responsive-panel { pointer-events: auto; }
+  .places-controls { display: block; }
+  .places-zoom { display: flex; gap: 10px; margin-bottom: 12px; }
+  .places-zoom button { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .project-picker { width: 100%; padding: 4px 8px; font-size: 13px; }
+  .project-picker select { flex: 1; max-width: none; min-height: 44px; font-size: 16px; }
+  .basemap-picker { position: static; width: 100%; max-height: none; padding: 0; border: 0; box-shadow: none; background: transparent; overflow: visible; }
+  .basemap-heading { display: none; }
+  .basemap-picker .settings-section { margin-top: 0; padding-top: 0; border: 0; margin-bottom: 20px; }
+  .basemap-picker select, .basemap-picker input:not([type=range],[type=checkbox]), .comparison-row select, .history-controls select { font-size: 16px; min-height: 44px; }
+  .basemap-label { font-size: 12px; }
+  .basemap-picker .setting-row, .basemap-picker .zero-snow { min-height: 44px; }
+  .basemap-picker .toggle { min-height: 44px; }
+  .basemap-picker input[type=range], .mobile-terrain input { min-height: 32px; }
+  .mobile-terrain { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 0; }
+  .mobile-terrain label { display: flex; align-items: center; gap: 12px; flex: 1; }
+  .mobile-terrain button { min-height: 44px; padding: 8px 12px; }
+  .basemap-picker .satellite-caption { width: 100%; max-width: none; margin-top: 12px; font-size: 12px; }
+  .map-bottom { left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: calc(76px + env(safe-area-inset-bottom)); gap: 7px; }
+  .legend { width: 100%; padding: 7px 10px 6px; font-size: 11px; }
+  .legend-scope { font-size: 10px; margin-bottom: 2px; }
+  .colour-ramp { height: 7px; margin: 5px 0 3px; }
+  .legend-labels { font-size: 10px; }
+  .mobile-playback { display: flex; align-items: center; width: 100%; gap: 3px; padding: 4px; }
+  .mobile-playback .icon-button, .mobile-playback .play-button { width: 44px; height: 44px; flex-shrink: 0; }
+  .mobile-date { display: flex; flex: 1; min-width: 0; min-height: 44px; align-items: center; justify-content: center; flex-direction: column; gap: 3px; padding: 2px; }
+  .mobile-date strong { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+  .mobile-date > span { color: var(--muted); font-size: 10px; }
+  .mobile-date .spinner { width: 12px; height: 12px; }
+  .mobile-dock { position: absolute; bottom: calc(20px + env(safe-area-inset-bottom)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); display: flex; padding: 3px; gap: 3px; }
+  .mobile-dock button { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 12px; border-radius: 4px; }
+  .mobile-dock button + button { border-left: 1px solid var(--border); }
+  .layer-count { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; min-width: 17px; height: 17px; background: var(--ui-selected); color: var(--teal); font-size: 10px; }
+  .layer-count.attention { background: var(--ui-warning-bg); color: var(--ui-warning-text); font-weight: bold; }
+  .timeline { width: 100%; border: 0; box-shadow: none; background: transparent; }
+  .timeline-heading, .comparison .timeline-heading { padding: 0 0 12px; flex-direction: column; align-items: flex-start; gap: 12px; }
+  .timeline-heading > span, .comparison .timeline-heading > span { font-size: 12px; text-align: left; max-width: none; }
+  .map-mode { width: 100%; }
+  .map-mode button { flex: 1; min-height: 44px; font-size: 14px; }
+  .history-controls { padding: 12px 0; }
+  .history-controls label { width: 100%; }
+  .history-controls select { flex: 1; max-width: none; }
+  .comparison-row { padding: 12px 0; gap: 8px; align-items: center; }
+  .comparison-row label { font-size: 12px; }
+  .comparison-row select { padding: 8px; }
+  .swap-dates { width: 44px; height: 44px; }
+  .comparison-note, .missing-note { padding: 4px 0; font-size: 11px; }
+  .playback-row { padding: 12px 0 0; flex-wrap: wrap; gap: 10px; }
+  .playback-row .play-button { width: 44px; height: 44px; }
+  .step-controls { display: flex; }
+  .step-controls .icon-button { width: 44px; height: 44px; }
+  .date-track { flex: 1 0 100%; order: 5; overflow-x: auto; padding: 2px 0 10px; margin: 0; }
+  .date-track button, .date-track.archived button { min-width: 52px; min-height: 52px; flex: 0 0 52px; }
+  .date-text { font-size: 12px; }
+  .speed { margin-left: auto; min-height: 44px; font-size: 16px; max-width: 70px; }
+  .loop { display: inline-flex; width: 44px; height: 44px; }
+  .inspector { border: 0; padding: 0; overflow: visible; }
+  .inspector .value-section { padding-top: 14px; margin-top: 14px; }
+  .inspector-heading h1 { font-size: 19px; }
+  .inspector-heading button { width: 44px; height: 44px; }
+  .inspector-actions button { min-height: 44px; }
+  .map-banner, .map-workspace:has(.project-picker) .map-banner { top: 70px; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); max-width: none; transform: none; font-size: 11px; flex-wrap: wrap; }
+  .ol-attribution { bottom: env(safe-area-inset-bottom)!important; font-size: 8px!important; }
+}
+
+/* A short landscape phone needs the legend beside playback, not above it. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .map-bottom { flex-direction: row; align-items: flex-end; }
+  .legend { width: 40%; flex-shrink: 0; }
+  .mobile-playback { width: auto; flex: 1; }
+  .mobile-dock { left: auto; width: 340px; }
+}

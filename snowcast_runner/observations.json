@@ -25,9 +25,33 @@
         "doi": "https://doi.org/10.5281/zenodo.19075529",
         "through": "2025-07-31",
         "citation": "Vionnet, Mortimer, Brady, Arnal & Brown (2026), CanSWE v8.",
-        "licence": "Open Government Licence – Canada",
+        "licence": "Open Government Licence \u2013 Canada",
         "licence_url": "https://open.canada.ca/en/open-government-licence-canada",
         "methods_url": "https://doi.org/10.5194/essd-13-4603-2021"
+      }
+    },
+    {
+      "id": "realtime",
+      "enabled": true,
+      "label": "Real time",
+      "description": "Daily SWE and snow depth \u00b7 provisional telemetry",
+      "adapter": "cfh-telemetry",
+      "renderer": "snow-stations-v1",
+      "release": "v1",
+      "source": {
+        "stations": "builtin",
+        "retention_days": 730
+      },
+      "variables": {
+        "swe": "mm",
+        "depth": "m"
+      },
+      "selection": {
+        "nearby_km": 100
+      },
+      "metadata": {
+        "source_url": "https://waternet.ca/Datacentre/telemetry/",
+        "citation": "Centre for Hydrology, University of Saskatchewan. Provisional station telemetry; latest valid observation per UTC day."
       }
     }
   ]

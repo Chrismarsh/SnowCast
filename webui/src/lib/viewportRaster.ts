@@ -1,6 +1,7 @@
 import { transform, transformExtent } from 'ol/proj';
 import type { GeoTIFF, GeoTIFFImage } from 'geotiff';
 import type { Asset } from './types';
+import { assertAligned, type MapAsset } from './difference';
 import { physicalValue } from './data';
 import { ensureProjection, openRaster } from './raster';
 
@@ -28,51 +29,79 @@ export function viewportWindow(asset: Asset, bounds: number[], width: number, he
   return window[0] < window[2] && window[1] < window[3] ? window : undefined;
 }
 
-/** Estimate from a bounded COG window, never downloading a whole high-resolution
- * domain for its statistics. Select the finest overview requiring <= 512²
- * decoded cells, then regularly sample <= 128² cells. Overview values can be
- * averages: this is deliberately a display estimate, not the exact published
- * native-cell percentile. Point queries continue to read full resolution.
- */
-export async function readViewport(asset: Asset, bounds: number[], signal: AbortSignal,
-  open: (url: string) => Promise<GeoTIFF> = openRaster): Promise<number[]> {
+interface RasterImage { image: GeoTIFFImage; mask: boolean; width: number; height: number }
+async function imagesFor(asset: Asset, signal: AbortSignal, open: (url: string) => Promise<GeoTIFF>): Promise<RasterImage[]> {
   signal.throwIfAborted();
   const tiff = await open(asset.href);
   const count = await tiff.getImageCount();
-  const images: { image: GeoTIFFImage; mask: boolean; width: number; height: number }[] = [];
+  const images: RasterImage[] = [];
   for (let i = 0; i < count; i++) {
     signal.throwIfAborted();
     const image = await tiff.getImage(i);
     const type = Number(await image.getFileDirectory().loadValue('NewSubfileType') || 0);
     images.push({ image, mask: !!(type & 4), width: image.getWidth(), height: image.getHeight() });
   }
-  const candidates = images.filter(i => !i.mask).sort((a, b) => b.width * b.height - a.width * a.height);
-  let selected: typeof candidates[number] | undefined, window: number[] | undefined;
-  for (const candidate of candidates) {
-    const area = viewportWindow(asset, bounds, candidate.width, candidate.height);
-    if (!area) return [];
-    if (Math.max(area[2] - area[0], area[3] - area[1]) <= 1024 && (area[2] - area[0]) * (area[3] - area[1]) <= MAX_READ_PIXELS) { selected = candidate; window = area; break; }
-  }
-  // A non-COG or missing overviews must not cause an unbounded decode.
-  if (!selected || !window) throw new Error('No bounded COG overview available');
+  return images;
+}
+
+async function readWindow(selected: RasterImage, images: RasterImage[], window: number[], signal: AbortSignal) {
   const maskImage = images.find(i => i.mask && i.width === selected.width && i.height === selected.height);
   if (!maskImage && images.some(i => i.mask)) throw new Error('No matching validity mask for overview');
   const raw = await selected.image.readRasters({ window, samples: [0], interleave: true, signal });
   const mask = maskImage ? await maskImage.image.readRasters({ window, samples: [0], interleave: true, signal }) : undefined;
+  return { raw, mask };
+}
+
+/** Bounded display statistics: choose the finest (shared, for differences)
+ * overview whose window contains <= 512² decoded cells, and sample <= 128².
+ * The two dates must use aligned grids and matching overview dimensions. Never
+ * subtract independently filtered/resampled arrays: their cells may differ.
+ * Overview averages make this an estimate, not a native-cell percentile census.
+ */
+export async function readViewport(asset: MapAsset, bounds: number[], signal: AbortSignal,
+  open: (url: string) => Promise<GeoTIFF> = openRaster): Promise<number[]> {
   signal.throwIfAborted();
-  const [a, b, c, d, e, f] = asset.transform;
+  const to = asset.difference?.to ?? asset, from = asset.difference?.from;
+  if (from) assertAligned(from, to);
+  const images = await imagesFor(to, signal, open);
+  const previousImages = from ? await imagesFor(from, signal, open) : undefined;
+  const candidates = images.filter(i => !i.mask).sort((a, b) => b.width * b.height - a.width * a.height);
+  let selected: RasterImage | undefined, previous: RasterImage | undefined, window: number[] | undefined;
+  for (const candidate of candidates) {
+    const match = previousImages?.find(i => !i.mask && i.width === candidate.width && i.height === candidate.height);
+    if (previousImages && !match) continue;
+    const area = viewportWindow(to, bounds, candidate.width, candidate.height);
+    if (!area) return [];
+    if (Math.max(area[2] - area[0], area[3] - area[1]) <= 1024 && (area[2] - area[0]) * (area[3] - area[1]) <= MAX_READ_PIXELS) {
+      selected = candidate; previous = match; window = area; break;
+    }
+  }
+  if (!selected || !window) throw new Error('No bounded COG overview available');
+  const { raw, mask } = await readWindow(selected, images, window, signal);
+  const before = previous && previousImages ? await readWindow(previous, previousImages, window, signal) : undefined;
+  signal.throwIfAborted();
+  const [a, b, c, d, e, f] = to.transform;
   const width = window[2] - window[0], height = window[3] - window[1];
   const sx = Math.ceil(width / SAMPLE_SIDE), sy = Math.ceil(height / SAMPLE_SIDE);
   const values: number[] = [];
   for (let y = Math.floor(sy / 2); y < height; y += sy) for (let x = Math.floor(sx / 2); x < width; x += sx) {
     const index = y * width + x;
-    if (mask && !mask[index]) continue;
-    const value = physicalValue(Number(raw[index]), asset.nodata, asset.scale, asset.offset);
-    if (value === null || value <= 0) continue;
-    const col = (window[0] + x + .5) * asset.shape[1] / selected.width;
-    const row = (window[1] + y + .5) * asset.shape[0] / selected.height;
-    const lonlat = transform([a * col + b * row + c, d * col + e * row + f], asset.projection, 'EPSG:4326');
-    if (lonlat[0] >= bounds[0] && lonlat[0] <= bounds[2] && lonlat[1] >= bounds[1] && lonlat[1] <= bounds[3]) values.push(value);
+    if ((mask && !mask[index]) || (before?.mask && !before.mask[index])) continue;
+    const value = physicalValue(Number(raw[index]), to.nodata, to.scale, to.offset);
+    if (value === null) continue;
+    let sample = value;
+    if (from && before) {
+      const start = physicalValue(Number(before.raw[index]), from.nodata, from.scale, from.offset);
+      if (start === null) continue;
+      sample -= start;
+      if (!Number.isFinite(sample)) continue;
+    }
+    const col = (window[0] + x + .5) * to.shape[1] / selected.width;
+    const row = (window[1] + y + .5) * to.shape[0] / selected.height;
+    const lonlat = transform([a * col + b * row + c, d * col + e * row + f], to.projection, 'EPSG:4326');
+    // Temperature and changes retain valid zeros and negatives. Only the snow
+    // upper-bound estimator excludes non-positive values, after physical units.
+    if (lonlat[0] >= bounds[0] && lonlat[0] <= bounds[2] && lonlat[1] >= bounds[1] && lonlat[1] <= bounds[3]) values.push(sample);
   }
   return values;
 }

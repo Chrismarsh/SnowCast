@@ -22,11 +22,16 @@ def prepare_project(site, project):
     # One per-dataset lock also protects netCDF4 (which is not thread-safe).
     for entry in site.observations:
         public = public_dataset(entry)
-        signature = hashlib.sha256(json.dumps([public['revision'], domain], sort_keys=True).encode()).hexdigest()
         output = site.staging / 'observations' / entry['id']
         with store_lock(site.staging / '.observation-build'):
             try:
                 source = require_source(entry, registry=site.observation_registry, cache=site.observation_cache)
+                live = entry['adapter'] == 'cfh-telemetry'
+                # Daily telemetry changes independently of model/domain revisions.
+                # Read once so a concurrent refresh cannot mix snapshot and receipt.
+                snapshot = source.read_bytes() if live else None
+                signature = hashlib.sha256(json.dumps([public['revision'], domain,
+                    hashlib.sha256(snapshot).hexdigest() if live else None], sort_keys=True).encode()).hexdigest()
                 receipt = site.staging / '.observation-build' / f'{entry["id"]}-{project.id}.json'
                 cached = json.loads(receipt.read_text()) if receipt.is_file() else {}
                 if cached.get('signature') == signature and all(
@@ -36,7 +41,13 @@ def prepare_project(site, project):
                     with tempfile.TemporaryDirectory(prefix='snowcast-observations-') as tmp:
                         temporary = Path(tmp)
                         # Adapters produce the documented common snow-stations-v1 format.
-                        index = prepare(source, temporary, domains=[domain], entry=entry)
+                        if live:
+                            from .realtime import prepare as prepare_live
+                            cached_source = temporary / 'daily.json'
+                            cached_source.write_bytes(snapshot)
+                            index = prepare_live(cached_source, temporary, domains=[domain], entry=entry)
+                        else:
+                            index = prepare(source, temporary, domains=[domain], entry=entry)
                         for station in index['stations']:
                             target = output / station['href']
                             target.parent.mkdir(parents=True, exist_ok=True)

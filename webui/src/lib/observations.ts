@@ -1,7 +1,8 @@
 export interface ObservationDataset {
   id: string; label: string; description: string; renderer: string; release: string;
   variables: Partial<Record<'swe' | 'depth', string>>;
-  through: string; citation: string; doi: string; licence: string; licence_url: string;
+  through: string; citation: string; doi?: string; licence?: string; licence_url?: string;
+  kind?: 'realtime'; source_url?: string; checked_at?: string;
   methods_url?: string; index: string;
 }
 export interface ObservationRegistry { version: number; datasets: ObservationDataset[] }

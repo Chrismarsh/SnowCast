@@ -34,7 +34,7 @@ def project_file(tmp_path):
     (tmp_path / 'model.json').write_text(json.dumps({'meshes': {'mesh': 'mesh'}, 'option': {},
                                                   'output': {'ugrid': {'specific_time': '23:00'}}, 'checkpoint': {'auto_resume': True}}))
     path = tmp_path / 'snowcast.json'
-    path.write_text(json.dumps({'version': 2, 'id': 'west', 'name': 'Western test',
+    path.write_text(json.dumps({'version': 2, 'id': 'west', 'name': 'Western test', 'observations': False,
                                'model': {'config': 'model.json'}, 'forcing': {'index': 'forcing.json'}}))
     return path
 

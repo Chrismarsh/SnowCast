@@ -13,10 +13,14 @@ Switch the timeline from **Value** to **Difference**, then choose **From** and
 temperature. Swap reverses the subtraction; comparing a date with itself gives
 zero wherever data is valid. SWE and snow depth use brown for decreases and
 blue for increases. Air temperature uses blue for cooling and red for warming.
-The neutral midpoint is zero. Symmetric colour limits stay fixed across pairs
-within a publication: ±the SWE range width (initially ±400 mm by default),
-±2 m snow depth and ±35 °C temperature. SWE's range can rise or fall between
-publications with the [rolling colour scale](../projects/README.md#rolling-swe-and-snow-depth-colour-scales).
+The neutral midpoint is zero. At zoom 9 and above, local scaling uses the
+95th percentile of the magnitude of nonzero changes in the selected date pair,
+with symmetric limits. Changing either date updates the local estimate; swapping
+the same two dates preserves its magnitude and reverses the signs. At wider
+zooms, or with local scaling disabled, limits stay fixed across pairs at ±the
+published variable's range width (for example, a −25 to 10 °C temperature scale
+becomes ±35 °C). Published SWE and depth ranges can change with the
+[rolling colour scale](../projects/README.md#rolling-swe-and-snow-depth-colour-scales).
 
 The browser range-reads the two existing numeric COGs and subtracts aligned
 native tiles before styling and map reprojection, with both WebGL and Canvas
@@ -299,10 +303,13 @@ source cleanup.
 
 Esri topographic is the default basemap in Light mode; Esri dark grey is the default
 in Dark mode when no explicit basemap is selected. The layers button opens a picker for
-OpenStreetMap, Esri topographic, Esri satellite, Esri dark grey, Mapterhorn 3D, or None (model data only).
+OpenStreetMap, Esri topographic, Esri satellite, Esri dark grey, Mapterhorn 3D
+(satellite, light grey or dark grey), or None (model data only).
 The choice is saved in this browser and in the page URL; an explicit
-`?basemap=osm`, `terrain`, `satellite`, `dark`, `mapterhorn`, or `none` takes precedence over the saved
-choice. `?basemap=auto` resets to Esri topographic. Switching basemaps keeps the date and selected point. Entering 3D switches
+`?basemap=osm`, `terrain`, `satellite`, `dark`, `mapterhorn`, `mapterhorn-light`,
+`mapterhorn-dark`, or `none` takes precedence over the saved
+choice. `?basemap=auto` restores the default for the page's Light/Dark appearance.
+Switching basemaps keeps the date and selected point. Entering 3D switches
 the scientific layers to Canvas rendering and may reload their tiles.
 
 The OpenStreetMap source uses the official HTTPS tile endpoint, visible linked
@@ -314,6 +321,36 @@ None removes the basemap source so it schedules no new basemap requests.
 Font loading uses Google Fonts with system-font fallbacks; it is independent
 of data access. A different basemap provider may improve a particular network
 path, but is not a measured guarantee of faster loading on every device.
+
+## Phone layout
+
+On narrow screens (up to 760 px) and short touch-screen landscape views, the
+explorer fills the available screen beneath the header. SWE / snow depth /
+temperature, a compact colour legend, and play / previous / next remain visible.
+Tap the date for the full timeline, playback speed, older history and Difference.
+
+The bottom controls open one scrollable panel at a time:
+
+- **Places**: projects, research areas, full-domain reset and zoom buttons.
+- **Layers**: model opacity, zero-snow transparency, local colour scaling,
+  basemaps, 3D tilt, CaLDAS, ski runs, satellite imagery and observations.
+- **Details**: point values and history, station comparisons, CSV and sharing.
+  Tapping the map or a station opens this panel automatically.
+
+Use the header menu for Data, About and Help. Pinch to zoom the map; the Places
+zoom buttons provide an alternative. Close a panel with its close button, a tap
+outside it, or Escape. Panels contain keyboard focus and return focus to their
+opener. Closing them preserves the map, date, selected point and layer settings.
+Overlay status messages and retry actions are in Layers, with a warning marker
+on the Layers button if an enabled overlay fails. Provider attribution stays
+visible along the map edge. Desktop controls retain their existing layout.
+
+This is a UI change: rebuild and deploy the complete `webui/dist/` as described
+above. Model reruns, `snowcast publish` and `site sync` are not required for it.
+Browser checks cover 320 px / 390 px portrait, touch landscape, panel dismissal,
+point/date preservation and resizing back to desktop. These are emulated device
+checks; physical iOS / Android testing remains useful for browser chrome and
+safe-area insets.
 
 ## Help and About
 
@@ -341,7 +378,8 @@ Map layers includes a remembered **CanSWE stations** toggle (off initially), a
 name/ID search, and manual/automated marker keys. Nearby sites cluster; clicking
 a cluster zooms in, then offers a record list for co-located stations. Clicking
 a station pauses playback and samples the existing full-resolution model raster
-at its coordinates. On phones the comparison panel scrolls into view.
+at its coordinates. On phones its comparison opens in the Location details panel;
+closing it returns to the same map view.
 
 The panel offers historical seasonal context (median and 25–75% range), dated
 observations by snow season, original observation CSV downloads with quality
@@ -893,16 +931,33 @@ The initial UI upgrade needs a build/deploy; later ski data updates do not.
 
 ### Mapterhorn 3D terrain
 
-Choose **Map layers → Basemap → Mapterhorn 3D · satellite**, or use
-`?basemap=mapterhorn`. This requires a WebGL-capable browser. MapLibre is loaded
-only for this option. Mapterhorn elevation tiles shape real terrain beneath Esri
-satellite imagery at **1× vertical scale**. Linked attribution is displayed on
-the map. Terrain and imagery are fetched directly from their providers; no API
-key, model rerun, publication step or server-side terrain download is needed.
+Choose a Mapterhorn option under **Map layers → Basemap**:
+
+| Option | URL setting | Appearance |
+| --- | --- | --- |
+| Mapterhorn 3D · light grey | `?basemap=mapterhorn-light` | Light monochrome terrain with shaded ridges and valleys |
+| Mapterhorn 3D · dark grey | `?basemap=mapterhorn-dark` | Dark monochrome terrain with shaded ridges and valleys |
+| Mapterhorn 3D · satellite | `?basemap=mapterhorn` | Esri satellite imagery over the terrain |
+
+All three use Mapterhorn elevation at **1× vertical scale** and require a
+WebGL-capable browser. MapLibre loads only when a 3D basemap is selected. The grey
+options use elevation shading without requesting satellite or street-map tiles;
+they do not include roads or place labels. SnowCast's coloured scientific layers
+and optional overlays remain on top. The basemap choice is independent of the
+page's Light/Dark appearance setting.
+
+Linked attribution is displayed on the map. Terrain and, for the satellite
+option, imagery are fetched directly from their providers; no API key, model
+rerun, publication step or server-side terrain download is needed.
 
 Use the **Tilt** slider, right-drag to rotate/tilt, and **Top down / north** to
-reset the camera. Share location preserves pitch and bearing as well as the
+reset the camera. On phones, the tilt controls are inside **Map layers**.
+Share location preserves pitch and bearing as well as the
 centre, zoom, selected date and layers. Existing zoom and fit controls work in 3D.
+Switching between the three 3D styles preserves the camera, date, selected point
+and overlays. The chosen style is remembered in this browser and included in
+shared links. Choose a 2D basemap to leave 3D; **None — data only** keeps just the
+scientific layers and stations.
 
 SnowCast composites its existing scientific layers into a georeferenced,
 transparent texture and MapLibre drapes it over the terrain. This preserves
@@ -922,48 +977,76 @@ using the protected UI deployment procedure above. `snowcast publish` and
 from model-data errors; choose another basemap to return to 2D.
 
 
-### Zoom-aware snow legends
+### Zoom-aware colour legends
 
-SWE and snow depth automatically use a **local colour scale at zoom 9 and above**.
-The legend says **Visible area · local scale**, and the same limits colour every
-model layer on the map. Zooming back out restores the published project or common
-site scale. Under **Layer settings**, turn off **Adjust snow colours when zoomed
-in** to keep the published scale at every zoom. The choice is remembered locally;
+SWE, snow depth, air temperature and all three **Difference** maps automatically
+use a **local colour scale at zoom 9 and above**. The legend says **Visible area ·
+local scale**, and the same limits colour every model layer on the map. Zooming
+back out restores the published project or common site scale. Under **Layer
+settings** (in **Layers** on phones), turn off **Adjust colours when zoomed in**
+to keep the published scale at every zoom. The choice is remembered locally;
 shared links include `?scale=local` or `?scale=published`, overriding the saved
-preference. Temperature, Difference mode and CaLDAS's separate legend are unchanged.
+preference. CaLDAS retains its separate ECCC legend.
 
-The browser estimates the positive-cell percentile inside the geographic bounds
-of the view from **each visible project's latest available raster for that
-variable**, then uses the largest of those local bounds as the common limit. This
-reference does not follow the selected date: the range stays fixed when stepping
-through dates or playing an animation, so changing colours still indicates
-changing snow. Panning or zooming can change the scale. Earlier dates can exceed
-the latest-date local bound and saturate at the `+` end; use the published scale
-for regional comparisons or older seasonal peaks.
+The defaults are:
 
-The estimate uses each project's published `range_policy.percentile` and
-`step_mm` / `step_m`. For older/fixed catalogues without those settings, it uses
-the 95th percentile, 200 mm SWE steps and 0.5 m depth steps. Zeros, negative
-values, nodata, masks and nonfinite values are excluded after conversion to
-physical units. **The published minimum upper limit is not a local floor**: a
-regional 0–2 m legend can become 0–0.5 m around a shallow-snow site. The zero end
-of the local scale stays at zero. Point samples, charts, CSVs and COG files keep
+| Map | Local statistic | Rounding step |
+| --- | --- | --- |
+| SWE Value | 95th percentile of positive cells; lower limit zero | 200 mm |
+| Snow depth Value | 95th percentile of positive cells; lower limit zero | 0.5 m |
+| Temperature Value | Central 95% of valid cells (2.5th–97.5th percentiles) | 1 °C, outward at both ends |
+| SWE Difference | 95th percentile of nonzero absolute changes; symmetric about zero | 10 mm |
+| Snow depth Difference | Same signed-change rule | 0.1 m |
+| Temperature Difference | Same signed-change rule | 1 °C |
+
+Value maps use **each visible project's latest available raster for that
+variable**, independent of the date being displayed. Their limits stay fixed
+when stepping through dates or playing an animation. Panning or zooming can
+change the scale. Earlier values can exceed the latest-date bounds and saturate
+at the ends of the ramp; use the published scale for regional comparisons or
+older seasonal extremes. Temperature keeps valid negatives and zeros; its range
+need not include zero when the entire local interval is below or above freezing.
+A constant temperature at a rounding boundary gets one step on each side, so its
+legend always has a nonzero span.
+
+Difference maps instead sample **the actual From and To assets selected for each
+visible project**, subtract corresponding valid cells after physical-unit
+conversion, and estimate the magnitude of the changes. Zero changes do not
+swamp the percentile, but remain valid neutral-coloured pixels. If every valid
+cell is unchanged, limits are ±one rounding step. Negative differences are
+included; cooling, melting and snow loss must not be mistaken for missing data.
+Unavailable date pairs are omitted just as they are from the map. Grid or
+sampling failures restore the published range rather than misaligning cells or
+using a partial estimate.
+
+For all modes, the browser takes the union of the visible projects' local
+intervals. Each project's published `range_policy.percentile` is used when
+present (otherwise 95); temperature interprets it as the central coverage.
+Absolute SWE/depth also use published `step_mm` / `step_m` when present. Change
+steps are deliberately finer than the absolute snowpack steps. **The published
+minimum upper limit is not a local floor**: a regional 0–2 m legend can become
+0–0.5 m around a shallow-snow site. Point samples, charts, CSVs and COG files keep
 their original numeric values.
 
 This is a bounded display estimate, not an exact census of native raster cells
-or a new rolling publication statistic. Per project, it reads the finest COG
-image/overview whose clipped window has at most 512×512 pixels, then samples at
-most 128×128 cells. Overview values may be spatial averages. Geographic bounds
+or a new rolling publication statistic. Per project and endpoint, it reads the
+finest COG image/overview whose clipped window has at most 512×512 pixels, then
+samples at most 128×128 cells. Differences require a shared overview resolution,
+aligned grids and valid masks on both dates; independently filtered sample arrays
+are never subtracted. Overview values may be spatial averages. Geographic bounds
 are used in both 2D and 3D; a rotated/pitched view's bounding rectangle can include
 some ground outside the visible corners. Different screen sizes can also give
 different local limits. No extra server products or terrain downloads are created.
 
 Estimation waits 300 ms after navigation and cancels obsolete work. While a nearby
-view updates, the prior local scale remains labelled as updating. Failed reads,
-missing overviews/masks, areas without valid positive samples or a timeout restore
-the published range and show a status in Layer settings. Switching the option off
-and on retries failures. Requests are serial across projects and successful view
-estimates use a bounded cache. The UI remains usable while statistics load.
+view updates, the prior local scale remains labelled as updating. Switching
+variable/mode or changing a Difference pair clears the old estimate immediately.
+Failed reads, missing overviews/masks, areas without valid samples (or without
+positive samples for absolute snow), or a timeout restore the published range
+and show a status in Layer settings. Switching the option off and on retries
+failures. Requests are serial across projects and successful view estimates use
+a bounded cache. Both Difference dates and their physical metadata enter the
+cache key. The UI remains usable while statistics load.
 
 Deployment requires rebuilding and uploading the complete `webui/dist/`; neither
 `snowcast publish` nor `site sync` uploads UI code. Existing published COGs and

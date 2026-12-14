@@ -4,6 +4,7 @@
 
   export let bounds: number[] | undefined;
   export let onchoose: (area: Area | null) => void;
+  export let inline = false;
   let open = false;
   let root: HTMLDivElement;
   let trigger: HTMLButtonElement;
@@ -11,7 +12,7 @@
 
   function choose(area: Area | null) {
     open = false;
-    trigger.focus();
+    if (!inline) trigger.focus();
     onchoose(area);
   }
   function outside(event: PointerEvent) {
@@ -31,11 +32,13 @@
 
 <svelte:window onpointerdown={outside} onkeydown={keydown}/>
 
-<div class="area-picker" bind:this={root} onfocusout={focusout}>
+<div class="area-picker" class:inline bind:this={root} onfocusout={focusout}>
+  {#if !inline}
   <button class="surface area-trigger" bind:this={trigger} aria-expanded={open} aria-controls="area-options" onclick={() => open = !open}>
     <Icon name="pin" size={17}/><span>Explore areas</span><span class:rotated={open} class="chevron"><Icon name="chevron" size={15}/></span>
   </button>
-  {#if open}
+  {/if}
+  {#if open || inline}
     <div class="area-panel surface" id="area-options" role="region" aria-label="Areas of interest">
       <button class="whole-domain" disabled={!bounds} onclick={() => choose(null)}>
         <Icon name="target" size={18}/><span>Full model domain<small>Zoom out to the complete coverage</small></span>
@@ -55,6 +58,8 @@
 
 <style>
   .area-picker{position:relative;z-index:70}
+  .inline{z-index:auto}.inline .area-panel{position:static;width:100%;max-width:none;max-height:none;margin-top:12px;overflow:visible;box-shadow:none}
+  .inline ul{overflow:visible}
   .area-trigger{padding:11px 12px;display:flex;gap:8px;align-items:center;font-size:13px;font-weight:550;white-space:nowrap}
   .area-trigger :global(svg:first-child){color:var(--teal)}
   .chevron{display:flex;transition:transform .15s}.chevron.rotated{transform:rotate(180deg)}

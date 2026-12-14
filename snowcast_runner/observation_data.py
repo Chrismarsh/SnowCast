@@ -31,15 +31,23 @@ def load_registry(filename=None):
                 raise ValueError(f'{identity}: missing {key}')
         if type(entry.get('enabled')) is not bool:
             raise ValueError(f'{identity}: enabled must be true or false')
-        if entry['adapter'] != 'canswe' or entry['renderer'] != 'snow-stations-v1':
+        if entry['adapter'] not in ('canswe', 'cfh-telemetry') or entry['renderer'] != 'snow-stations-v1':
             raise ValueError(f'{identity}: unsupported adapter/renderer; add its implementation first')
         source = entry.get('source', {})
-        if not isinstance(source.get('url'), str) or not source['url'].startswith('https://'):
-            raise ValueError(f'{identity}: source.url must use HTTPS')
-        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', source.get('filename', '')):
-            raise ValueError(f'{identity}: unsafe source filename')
-        if not re.fullmatch(r'(md5:[0-9a-f]{32}|sha256:[0-9a-f]{64})', source.get('checksum', '')):
-            raise ValueError(f'{identity}: source.checksum must pin md5 or sha256')
+        live = entry['adapter'] == 'cfh-telemetry'
+        if live:
+            from .realtime import station_definitions
+            retention = source.get('retention_days', 730)
+            if type(retention) is not int or not 1 <= retention <= 36525:
+                raise ValueError(f'{identity}: retention_days must be an integer from 1 to 36525')
+            entry['_stations'] = station_definitions(source, Path(filename or DEFAULT_REGISTRY).parent)
+        else:
+            if not isinstance(source.get('url'), str) or not source['url'].startswith('https://'):
+                raise ValueError(f'{identity}: source.url must use HTTPS')
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', source.get('filename', '')):
+                raise ValueError(f'{identity}: unsafe source filename')
+            if not re.fullmatch(r'(md5:[0-9a-f]{32}|sha256:[0-9a-f]{64})', source.get('checksum', '')):
+                raise ValueError(f'{identity}: source.checksum must pin md5 or sha256')
         if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', entry['release']):
             raise ValueError(f'{identity}: unsafe release')
         radius = entry.get('selection', {}).get('nearby_km')
@@ -50,11 +58,11 @@ def load_registry(filename=None):
                 {'swe': 'mm', 'depth': 'm'}.get(k) != v for k, v in variables.items()):
             raise ValueError(f'{identity}: snow-stations-v1 supports swe (mm) and depth (m)')
         metadata = entry.get('metadata', {})
-        for key in ('doi', 'through', 'citation', 'licence', 'licence_url'):
+        for key in (('source_url', 'citation') if live else ('doi', 'through', 'citation', 'licence', 'licence_url')):
             if not isinstance(metadata.get(key), str) or not metadata[key].strip():
                 raise ValueError(f'{identity}: missing metadata.{key}')
         if any(not isinstance(metadata[key], str) or not metadata[key].startswith('https://')
-               for key in ('doi', 'licence_url', *(['methods_url'] if 'methods_url' in metadata else []))):
+               for key in ('doi', 'source_url', 'licence_url', 'methods_url') if key in metadata):
             raise ValueError(f'{identity}: metadata links must use HTTPS')
     return registry
 
@@ -64,7 +72,8 @@ def public_dataset(entry):
     revision = hashlib.sha256(json.dumps([CONVERTER_VERSION, entry], sort_keys=True).encode()).hexdigest()
     return {**{key: entry[key] for key in ('id', 'label', 'description', 'renderer', 'variables', 'release')},
             **{k: v for k, v in entry['metadata'].items()
-               if k in ('doi', 'through', 'citation', 'licence', 'licence_url', 'methods_url')},
+               if k in ('doi', 'through', 'citation', 'licence', 'licence_url', 'methods_url', 'source_url')},
+            **({'kind': 'realtime', 'through': ''} if entry['adapter'] == 'cfh-telemetry' else {}),
             'revision': revision}
 
 
@@ -93,6 +102,11 @@ def download_data(identity, *, registry=None, cache=None, source=None):
     entry = next((d for d in entries if d['id'] == identity), None)
     if entry is None:
         raise ValueError(f'Unknown observation dataset {identity}; available: {", ".join(d["id"] for d in entries)}')
+    if entry['adapter'] == 'cfh-telemetry':
+        if source is not None:
+            raise ValueError('--source is only supported for pinned observation archives')
+        from .realtime import refresh
+        return refresh(entry, cache=cache, force=True)
     destination = source_path(entry, cache)
     with store_lock(destination.parent):
         if destination.is_file():
@@ -125,14 +139,24 @@ def download_data(identity, *, registry=None, cache=None, source=None):
 
 
 def require_source(entry, *, registry=None, cache=None):
-    location = source_path(entry, cache)
+    live = entry['adapter'] == 'cfh-telemetry'
+    if live:
+        from .realtime import cache_path
+        location = cache_path(entry, cache)
+    else:
+        location = source_path(entry, cache)
     command = f'snowcast download-data {entry["id"]}'
     if registry:
         command += f' --registry {shlex.quote(str(registry))}'
     if cache:
         command += f' --cache {shlex.quote(str(cache))}'
     try:
-        verify_source(location, entry)
+        if live:
+            snapshot = json.loads(location.read_text())
+            if snapshot.get('version') != 1 or snapshot.get('revision') != public_dataset(entry)['revision']:
+                raise ValueError('Real-time cache needs a refresh for this registry')
+        else:
+            verify_source(location, entry)
     except (OSError, ValueError) as error:
         raise ValueError(f'{entry["id"]}: no valid cached source. Run: {command}') from error
     return location

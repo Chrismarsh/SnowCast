@@ -318,22 +318,37 @@ def observation_manifest(root, spec, pending=None):
                 continue
             path = root / '.observation-projects' / identity / f'{project["id"]}.json'
             entry = (pending or {}).get((identity, project['id']))
+            if configured.get('kind') == 'realtime' and entry is not None and path.is_file():
+                existing = json.loads(path.read_text())
+                if (existing['revision'] == configured['revision'] and
+                        existing['index']['dataset']['checked_at'] > entry['index']['dataset']['checked_at']):
+                    # An older publisher may finish uploading after a newer one.
+                    entry = existing
+                    pending[(identity, project['id'])] = existing
             if entry is None and path.is_file():
                 entry = json.loads(path.read_text())
             if entry is not None and entry['revision'] == configured['revision']:
                 indexes.append(entry['index'])
         if not indexes:
             continue
+        live = configured.get('kind') == 'realtime'
+        if live:
+            # Each live snapshot contains the complete station selection. Select
+            # the newest whole snapshot, including channel failures and removals;
+            # an older TVC publish must not undo a newer Cordillera refresh.
+            indexes.sort(key=lambda i: i['dataset']['checked_at'])
         stations = {}
         domains = []
         for index in indexes:
             domains.extend(index['domains'])
             for station in index['stations']:
-                if station['id'] in stations and stations[station['id']] != station:
+                if not live and station['id'] in stations and stations[station['id']] != station:
                     raise ValueError('Conflicting observation records across projects; republish affected projects')
                 stations[station['id']] = station
+        if live:
+            stations = {s['id']: s for s in indexes[-1]['stations']}
         boxes = [d['bounds'] for d in domains]
-        combined = {**indexes[0], 'domains': domains,
+        combined = {**(indexes[-1] if live else indexes[0]), 'domains': domains,
                     'bounds': [min(b[0] for b in boxes), min(b[1] for b in boxes),
                                max(b[2] for b in boxes), max(b[3] for b in boxes)],
                     'stations': sorted(stations.values(), key=lambda s: (s['name'].casefold(), s['id']))}
@@ -342,7 +357,8 @@ def observation_manifest(root, spec, pending=None):
         atomic_json(root / relative, combined)
         (root / 'observations').chmod(0o755)
         (root / 'observations' / identity).chmod(0o755)
-        datasets.append({**{k: v for k, v in configured.items() if k != 'revision'}, 'index': relative})
+        datasets.append({**{k: v for k, v in configured.items() if k != 'revision'}, 'index': relative,
+                         **({k: combined['dataset'][k] for k in ('through', 'checked_at')} if live else {})})
     # Only commit private contributions after the entire prospective merge succeeds.
     for (identity, project), entry in (pending or {}).items():
         atomic_json(root / '.observation-projects' / identity / f'{project}.json', entry)

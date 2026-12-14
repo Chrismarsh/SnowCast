@@ -37,8 +37,8 @@ def parser():
     command = commands.add_parser('deploy-ui', help='Deploy an already-built UI separately from model data')
     command.add_argument('--dist', type=Path, required=True)
     command.add_argument('--site-dir', type=Path, required=True)
-    command = commands.add_parser('download-data', help='Download and verify a pinned observation source into the local cache')
-    command.add_argument('dataset', help='Dataset ID in observations.json, e.g. canswe')
+    command = commands.add_parser('download-data', help='Download a pinned archive or refresh daily real-time observations')
+    command.add_argument('dataset', help='Dataset ID in observations.json, e.g. canswe or realtime')
     command.add_argument('--registry', type=Path, help='Custom observation registry; defaults to the installed observations.json')
     command.add_argument('--cache', type=Path, help='Override SNOWCAST_DATA_CACHE or ~/.cache/snowcast/data')
     command.add_argument('--source', type=Path, help='Import an existing source download without network access')
@@ -133,6 +133,8 @@ def main(argv=None):
                     print(config)
                     return 0
                 if args.action == 'run':
+                    from .realtime import refresh_project
+                    refresh_project(project)
                     outcome = recovered[-1] if recovered else run_model(project)
                     if outcome == 'up_to_date' or args.no_postprocess:
                         status(project, outcome)

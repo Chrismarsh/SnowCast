@@ -685,6 +685,7 @@ publish each project independently:
 
 ```bash
 snowcast download-data canswe
+snowcast download-data realtime
 snowcast site configure sites/snowcast.json --upload
 snowcast publish sites/snowcast.json --project western-cordillera
 ```
@@ -699,6 +700,31 @@ once when adopting the observation registry. `publish` does not configure the
 site, download sources, or build/deploy the UI. See the
 [command table](../sites/README.md#what-each-command-does) and
 [migration sequence](../sites/README.md#first-setup-or-migration).
+
+`run` refreshes the shared **Real time** station cache at most once per UTC day,
+even when the model is already current. It keeps the most recent valid SWE and
+depth reading separately for each UTC day. Provider outages retain cached data
+and do not fail CHM. `publish` uploads the cached observations. See
+[real-time snow stations](../sites/README.md#real-time-snow-stations) for the station
+list, withheld units, failure handling and CanSWE comparison controls.
+
+For custom observation settings, merge this into each project manifest and use
+the same registry/cache in the site's configuration (paths are relative to each
+file):
+
+```json
+"observations": {
+  "registry": "../../sites/observations.json",
+  "cache": "/shared/snowcast-data"
+}
+```
+
+Omit this field for the installed registry/default shared cache. Set it to `false`
+to disable automatic telemetry refresh for that project. A site's observation
+settings do not implicitly configure a project's `run`. `SNOWCAST_DATA_CACHE`
+can set the shared cache once in the cron environment. To retry immediately,
+use `snowcast download-data realtime` with matching `--registry` and `--cache`
+options when needed.
 
 UI installation remains separate. For a local/mounted site:
 

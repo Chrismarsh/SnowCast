@@ -102,6 +102,7 @@ test('dark mobile controls, Help and download tables remain readable without ove
   await expect(page.getByRole('button', { name: 'System', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.locator('.theme-control')).not.toHaveAttribute('open', '');
+  await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('button', { name: 'Help', exact: true }).click();
   await expect(page.locator('.help-dialog')).toHaveCSS('background-color', 'rgb(17, 28, 36)');
   await page.screenshot({ path: info.outputPath('dark-help-mobile.png'), fullPage: true });
@@ -111,6 +112,7 @@ test('dark mobile controls, Help and download tables remain readable without ove
   await page.route('**/site.json', route => route.fulfill({ json: { version: 1, domains: [{ id: 'tvc', name: 'Trail Valley Creek', catalogue: './data/tvc/catalog.json' }] } }));
   await page.route('**/downloads.json', route => route.fulfill({ json: { version: 2, project: { id: 'tvc', name: 'Trail Valley Creek' }, indexed_at: '2026-11-26T12:00:00Z',
     sources: [{ id: 'hpfx', name: 'HPFX', url: 'https://archive.example/tvc/', files: [{ name: 'swe-100x100_20261126T230000.tiff', path: 'tiff/swe-100x100_20261126T230000.tiff', variable: 'swe', format: 'GeoTIFF', time: '2026-11-26T23:00:00Z', crs: 'EPSG:32608', resolution: [100, 100], bytes: 2048 }] }] } }));
+  await page.getByRole('button', { name: 'Open menu' }).click();
   await page.getByRole('link', { name: 'Data', exact: true }).click();
   await expect(page.locator('tbody tr')).toHaveCount(1);
   await expect(page.locator('.archive-panel')).toHaveCSS('background-color', 'rgb(17, 28, 36)');

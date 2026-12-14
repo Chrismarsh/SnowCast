@@ -25,6 +25,7 @@ from test_site_config import site_file
 @pytest.fixture
 def registry(regional_source, tmp_path):
     content = load_registry()
+    content['datasets'] = content['datasets'][:1]
     content['datasets'][0]['source']['checksum'] = 'md5:' + hashlib.md5(regional_source.read_bytes()).hexdigest()
     target = tmp_path / 'observations.json'
     target.write_text(json.dumps(content))

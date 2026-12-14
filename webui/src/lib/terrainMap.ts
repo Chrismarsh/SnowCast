@@ -1,10 +1,40 @@
-import { Map, AttributionControl, type CanvasSource, type StyleSpecification } from 'maplibre-gl';
+import { Map, AttributionControl, type CanvasSource, type RasterDEMSourceSpecification, type StyleSpecification } from 'maplibre-gl';
 import type OLMap from 'ol/Map';
-import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
+import { fromLonLat, transformExtent } from 'ol/proj';
 import { unByKey } from 'ol/Observable';
 import type { MapViewState } from './mapView';
-import { basemaps } from './basemaps';
+import { basemaps, type TerrainBasemapId } from './basemaps';
+import { terrainImageCoordinates } from './terrainCoordinates';
 import 'maplibre-gl/dist/maplibre-gl.css';
+
+const elevation: RasterDEMSourceSpecification = {
+  type: 'raster-dem', url: 'https://tiles.mapterhorn.com/tilejson.json', encoding: 'terrarium', tileSize: 512,
+  attribution: '© <a href="https://mapterhorn.com/attribution" target="_blank" rel="noreferrer">Mapterhorn</a>',
+};
+
+function basemapStyle(mode: TerrainBasemapId): Pick<StyleSpecification, 'sources' | 'layers'> {
+  if (mode === 'mapterhorn') return {
+    sources: { imagery: { type: 'raster', tiles: [basemaps.satellite.url], tileSize: 256, maxzoom: 17, attribution: basemaps.satellite.attributions } },
+    layers: [{ id: 'imagery', type: 'raster', source: 'imagery' }],
+  };
+  const dark = mode === 'mapterhorn-dark';
+  return {
+    // Separate source instances let MapLibre prepare hillshade and terrain
+    // independently, while the browser can reuse the same downloaded DEM tiles.
+    sources: { hillshade: { ...elevation } },
+    layers: [
+      { id: 'terrain-background', type: 'background', paint: { 'background-color': dark ? '#303030' : '#e5e5e5' } },
+      { id: 'terrain-hillshade', type: 'hillshade', source: 'hillshade', paint: {
+        'hillshade-shadow-color': dark ? '#101010' : '#686868',
+        'hillshade-highlight-color': dark ? '#808080' : '#ffffff',
+        'hillshade-accent-color': dark ? '#1c1c1c' : '#a0a0a0',
+        'hillshade-exaggeration': 0.5,
+        'hillshade-illumination-direction': 315,
+        'hillshade-illumination-anchor': 'map',
+      } },
+    ],
+  };
+}
 
 /** A bounded, georeferenced texture of the existing scientific layers. MapLibre
  * drapes this texture on terrain; it is never a flat screen overlay. Keeping the
@@ -17,6 +47,7 @@ export class TerrainMap {
   private frame = 0;
   private resize: ResizeObserver;
   private renderKey;
+  private styleReady = false;
   private loaded = false;
   private disposed = false;
   private lastError = '';
@@ -26,15 +57,13 @@ export class TerrainMap {
 
   constructor(container: HTMLElement, private flat: OLMap, view: MapViewState,
     private changed: () => void, private error: (message: string) => void,
-    pick: (lonLat: number[]) => void, hover: (lonLat: number[] | null, pixel: number[]) => void) {
+    pick: (lonLat: number[]) => void, hover: (lonLat: number[] | null, pixel: number[]) => void,
+    private basemap: TerrainBasemapId = 'mapterhorn') {
+    const base = basemapStyle(basemap);
     const style: StyleSpecification = {
       version: 8,
-      sources: {
-        imagery: { type: 'raster', tiles: [basemaps.satellite.url], tileSize: 256, maxzoom: 17, attribution: basemaps.satellite.attributions },
-        elevation: { type: 'raster-dem', url: 'https://tiles.mapterhorn.com/tilejson.json', encoding: 'terrarium', tileSize: 512,
-          attribution: '© <a href="https://mapterhorn.com/attribution" target="_blank" rel="noreferrer">Mapterhorn</a>' },
-      },
-      layers: [{ id: 'imagery', type: 'raster', source: 'imagery' }],
+      sources: { elevation: { ...elevation }, ...base.sources },
+      layers: base.layers,
       terrain: { source: 'elevation', exaggeration: 1 },
     };
     this.map = new Map({ container, style, center: [view.lon, view.lat], zoom: Math.max(0, view.zoom - 1),
@@ -45,6 +74,7 @@ export class TerrainMap {
       const message = `3D terrain: ${event.error.message}`;
       if (message !== this.lastError) { this.lastError = message; this.error(message); }
     });
+    this.map.on('style.load', () => { if (!this.disposed) { this.styleReady = true; this.setBasemap(this.basemap); } });
     this.map.on('load', () => { if (!this.disposed) { this.loaded = true; this.sync(); } });
     this.map.on('moveend', () => { this.sync(); this.changed(); });
     this.map.on('mousemove', event => hover([event.lngLat.lng, event.lngLat.lat], [event.point.x, event.point.y]));
@@ -54,6 +84,31 @@ export class TerrainMap {
     this.renderKey = flat.on('postrender', () => this.queueTexture());
     this.resize = new ResizeObserver(() => { this.map.resize(); this.sync(); });
     this.resize.observe(container);
+  }
+
+  setBasemap(mode: TerrainBasemapId) {
+    // Also remember a choice made while the initial style is still loading.
+    this.basemap = mode;
+    // Do not wait for the first fully rendered frame: switching away from a
+    // slow imagery provider must be able to remove that source immediately.
+    if (!this.styleReady || this.disposed) return;
+    const base = basemapStyle(mode);
+    // Update only the base layers. Replacing the map/style would discard the
+    // camera, terrain cache and live scientific texture during a style switch.
+    for (const id of ['imagery', 'terrain-background', 'terrain-hillshade']) {
+      if (this.map.getLayer(id) && !base.layers.some(layer => layer.id === id)) this.map.removeLayer(id);
+    }
+    for (const id of ['imagery', 'hillshade']) {
+      if (this.map.getSource(id) && !base.sources[id]) this.map.removeSource(id);
+    }
+    for (const [id, source] of Object.entries(base.sources)) {
+      if (!this.map.getSource(id)) this.map.addSource(id, source);
+    }
+    const before = this.map.getLayer('snowcast') ? 'snowcast' : undefined;
+    for (const layer of base.layers) {
+      if (!this.map.getLayer(layer.id)) this.map.addLayer(layer, before);
+      else for (const [property, value] of Object.entries(layer.paint || {})) this.map.setPaintProperty(layer.id, property, value);
+    }
   }
 
   viewState(): MapViewState {
@@ -80,7 +135,11 @@ export class TerrainMap {
     const target = this.flat.getTargetElement();
     if (!target) return;
     target.style.width = `${size[0]}px`; target.style.height = `${size[1]}px`;
-    this.flat.setPixelRatio(1); this.flat.setSize(size);
+    this.flat.setPixelRatio(1);
+    // updateSize also updates the View's viewport constraints. setSize alone
+    // leaves the transient offscreen width in those constraints, so fit() can
+    // crop the scientific texture to a narrow strip after a cold page load.
+    this.flat.updateSize();
     this.flat.getView().setRotation(0);
     this.flat.getView().fit(extent, { size, nearest: false });
     this.flat.render();
@@ -114,26 +173,29 @@ export class TerrainMap {
       this.map.addControl(this.attribution);
     }
     const e = this.flat.getView().calculateExtent(size);
-    const coordinates = [[e[0], e[3]], [e[2], e[3]], [e[2], e[1]], [e[0], e[1]]].map(p => toLonLat(p)) as [[number, number], [number, number], [number, number], [number, number]];
-    const source = this.map.getSource('snowcast') as CanvasSource | undefined;
+    const coordinates = terrainImageCoordinates(e);
+    let source = this.map.getSource('snowcast') as CanvasSource | undefined;
     if (source) {
       source.setCoordinates(coordinates);
-      // MapLibre 5 invalidates only the canvas source's containing tile on a
-      // content update, although this image can cover several terrain tiles.
-      // Reassert its position above the imagery through the public style API
-      // to invalidate all draped textures, including the newly exposed area.
-      this.map.moveLayer('snowcast');
-      if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
-      this.pauseAfterRender = () => { source.pause(); this.pauseAfterRender = undefined; };
-      this.map.once('render', this.pauseAfterRender);
-      // Keep the canvas live until MapLibre actually draws it. An independent
-      // animation-frame callback can run before the renderer uploads the image.
-      source.play();
     }
     else {
       this.map.addSource('snowcast', { type: 'canvas', canvas: this.canvas, coordinates, animate: false });
       this.map.addLayer({ id: 'snowcast', type: 'raster', source: 'snowcast', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } });
+      source = this.map.getSource('snowcast') as CanvasSource;
     }
+    if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
+    this.pauseAfterRender = () => {
+      // pause() performs a final canvas upload. Invalidate AFTER that upload:
+      // MapLibre only invalidates a canvas source's containing terrain tile,
+      // although our image covers many. Clearing before upload can leave other
+      // terrain tiles displaying the incomplete first image after a cold load.
+      source.pause(); this.pauseAfterRender = undefined;
+      this.map.moveLayer('snowcast');
+    };
+    this.map.once('render', this.pauseAfterRender);
+    // Initial creation needs the same upload/refresh sequence as later frames.
+    // A final repaint refreshes the draped tiles without continuous animation.
+    source.play();
   }
 
   pixel(lonLat: number[]) { return this.flat.getPixelFromCoordinate(fromLonLat(lonLat)); }
