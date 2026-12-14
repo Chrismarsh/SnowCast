@@ -212,11 +212,11 @@
         "Z_F": "40",
         "variable": "U_R",
         "ignore_canopy": "false"
-      },
-      "debias_lw": {
-        "factor": "20.0",
-        "variable": "Qli"
       }
+      // "debias_lw": {
+      //   "factor": "20.0",
+      //   "variable": "Qli"
+      // }
     }
   },
   "checkpoint": {
