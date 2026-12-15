@@ -85,3 +85,6 @@ webui/playwright-report/
 /webui/public/download-index.json
 
 /webui/public/download-index.json
+.ski-build/
+webui/public/ski.geojson.gz
+/site-staging
