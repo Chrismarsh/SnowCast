@@ -9,6 +9,7 @@
   import GeoPanel from './GeoPanel.svelte';
   import { geoDefaultRegion, geoDomain } from './geometDomain';
   import type { GeoProduct } from './geometFields';
+  import { exportsEnabled } from './netcdf';
   import Script from './Script.svelte';
   import Sidebar from './Sidebar.svelte';
   import { hrdpsDates, hrdpsVariables } from './hrdps';
@@ -29,6 +30,7 @@
   let help: HTMLDialogElement;
   let regionMap: RegionMap;
   let loading = $state(true);
+  let direct = $state(false);
   let warnings: string[] = $state([]);
   let projects = $state.raw<ProjectCatalogue[]>([]);
   let project = $state('');
@@ -51,10 +53,10 @@
     start = days ? dateKey(Math.max(Date.parse(dates.min), Date.parse(end) - (days - 1) * dayMs)) : dates.min;
   }
 
-  function showScript() {
-    const section = document.querySelector<HTMLElement>('aside .script');
+  function showDownloads() {
+    const section = document.querySelector<HTMLElement>('aside .netcdf, aside .script');
     section?.focus({ preventScroll: true });
-    section?.scrollIntoView({ block: 'nearest' });
+    section?.scrollIntoView({ block: direct ? 'start' : 'nearest' });
   }
 
   async function reset(repositioned = false) {
@@ -100,6 +102,7 @@
 
   onMount(() => {
     void load();
+    void exportsEnabled(controller.signal).then(enabled => direct = enabled);
     return () => controller.abort();
   });
 </script>
@@ -137,12 +140,12 @@
     <section class="source">
       <div class="row">
         <h2>Data source</h2>
-        {#if geomet}
-          <button class="link" onclick={showScript}>
-            View Python <Icon name="chevron" size={14}/>
+        {#if catalogue?.sample_data}<span class="warning">Synthetic data</span>{/if}
+        {#if geomet || (direct && catalogue)}
+          <button class="link" onclick={showDownloads}>
+            {direct ? 'Downloads' : 'View Python'} <Icon name="chevron" size={14}/>
           </button>
         {/if}
-        {#if catalogue?.sample_data}<span class="warning">Synthetic data</span>{/if}
       </div>
       <select aria-label="Data source" class="picker" value={source}
         onchange={e => chooseSource(e.currentTarget.value as Source)}>
@@ -174,7 +177,7 @@
 
     {#if geomet}
       {#key geomet}
-        <GeoPanel product={geomet} {bounds}/>
+        <GeoPanel product={geomet} {bounds} {direct}/>
       {/key}
     {:else if archive || catalogue}
       <section>
@@ -213,11 +216,12 @@
           <button class="link" onclick={() => recent()}>All dates</button>
         </div>
         {#if archive}
-          <p>Forecast hours 1–6 from each run. Python downloads full GRIB2 files before clipping to your region.</p>
+          <p>Forecast hours 1–6 from each run. Python downloads full GRIB2 files before clipping to your region.
+            {#if direct}For a direct download, choose the HRDPS continental forecast.{/if}</p>
         {/if}
       </section>
 
-      <Script {result} source={archive ? 'HRDPS' : 'SnowCast'} format={archive ? 'GRIB2' : 'COG'}/>
+      <Script {result} {direct} source={archive ? 'HRDPS' : 'SnowCast'} format={archive ? 'GRIB2' : 'COG'}/>
     {/if}
   </Sidebar>
 </main>
@@ -231,6 +235,9 @@
     <li>For GeoMet, choose individual fields or a preset. LSM selects seven forcing variables. CHM adds wind direction. Both keep temperature and humidity at 2 m. Set your model’s wind height to match the preset.</li>
     <li>Pick a forecast run and valid times in UTC. HRDPA has analysis times only. Refresh times if the run has expired.</li>
     <li>On desktop, drag the sidebar edge to resize it. Double-click to restore the default width.</li>
+    {#if direct}
+      <li>Use <b>Download NetCDF</b> for up to 25 MiB of uncompressed data and 60 GeoMet requests. Keep your selection open until the download starts. For larger requests or the full GRIB2 archive, use Python.</li>
+    {/if}
     <li>Copy or save the Python script. Run the pip command on the first line in your environment, then run the script to create a NetCDF file named after the product in your current directory. An existing file of that name may be overwritten.</li>
   </ol>
   <p>SnowCast reads only overlapping raster tiles. GeoMet downloads geographic NetCDF subsets. The HRDPS archive downloads full GRIB2 files and clips on the native grid. Run your script promptly as data expire. <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noreferrer">ECCC data licence</a></p>

@@ -1,0 +1,97 @@
+<script lang="ts">
+  import { onDestroy, tick } from 'svelte';
+  import Icon from '../components/Icon.svelte';
+  import { fetchFile, JobUnavailable, requestJob, type ExportPlan, type Job } from './netcdf';
+
+  let { plan, filename }: { plan: ExportPlan; filename: string } = $props();
+  let job = $state<Job>();
+  let busy = $state(false);
+  let error = $state('');
+  let href = $state('');
+  let link = $state<HTMLAnchorElement>();
+  let timer: ReturnType<typeof setTimeout>;
+  const controller = new AbortController();
+  const size = $derived(plan.bytes / 1024 ** 2);
+
+  // A new selection remounts this component. Stop polling and never trigger a
+  // download for a box, variable or time range that the user has since changed.
+  onDestroy(() => {
+    controller.abort();
+    clearTimeout(timer);
+    if (href) URL.revokeObjectURL(href);
+  });
+
+  async function submitOrPoll() {
+    busy = true;
+    error = '';
+    try {
+      // Retry interrupted polls and transfers against the existing job.
+      const current = await requestJob(controller.signal, plan.body, job?.id);
+      if (controller.signal.aborted) return;
+      job = current;
+      if (job.state !== 'ready') {
+        timer = setTimeout(submitOrPoll, 1500);
+        return;
+      }
+      const file = await fetchFile(current.id, controller.signal);
+      if (controller.signal.aborted) return;
+      href = URL.createObjectURL(file);
+      busy = false;
+      await tick();
+      if (controller.signal.aborted) return;
+      link?.click();
+      timer = setTimeout(() => {
+        URL.revokeObjectURL(href);
+        href = '';
+        job = undefined;
+      }, 15 * 60_000);
+    } catch (e) {
+      if (controller.signal.aborted) return;
+      busy = false;
+      if (e instanceof JobUnavailable) job = undefined;
+      error = e instanceof Error ? e.message : 'Download service unavailable.';
+    }
+  }
+</script>
+
+<section class="netcdf" aria-label="Direct download" tabindex="-1">
+  {#if busy}
+    <div role="status">
+      <div class="row">
+        <h2>{job?.state === 'ready' ? 'Transferring NetCDF' : 'Preparing NetCDF'}</h2>
+        {#if job?.state === 'queued'}
+          <span>Queued{job.position ? ' · Position ' + job.position : ''}</span>
+        {:else if job?.state === 'running'}
+          <span>{job.done} of {job.total}</span>
+        {:else if !job}
+          <span>Submitting…</span>
+        {/if}
+      </div>
+      <progress aria-label="Export progress" max={job?.total || 1}
+        value={job?.state === 'running' ? job.done : undefined}></progress>
+      <p>Keep this selection open to download automatically.</p>
+    </div>
+  {:else if href}
+    <a class="primary" {href} download={filename} bind:this={link}>
+      <Icon name="download" size={17}/> Download NetCDF again
+    </a>
+    <p role="status">Your file is ready. This link lasts 15 minutes.</p>
+  {:else}
+    <button class="primary" disabled={!!plan.reason} onclick={submitOrPoll}>
+      <Icon name="download" size={17}/> {job ? 'Retry download' : 'Download NetCDF'}
+    </button>
+    {#if error}
+      <p class="warning" role="alert">{error}</p>
+    {:else if plan.reason}
+      <p>{plan.reason} Reduce the selection or use Python below.</p>
+    {:else}
+      <p>Estimated uncompressed data · {size < 0.1 ? '<0.1' : size.toFixed(1)} MiB</p>
+    {/if}
+  {/if}
+</section>
+
+<style>
+  .primary { width: 100%; min-height: 44px; border-radius: 7px; font-size: 14px; font-weight: 650; }
+  .warning { margin-top: 9px; }
+  progress { width: 100%; height: 8px; margin-top: 10px; accent-color: var(--teal); }
+</style>

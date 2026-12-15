@@ -8,7 +8,7 @@
   import { validRegion, type Result } from './selection';
   import Script from './Script.svelte';
 
-  let { product, bounds }: { product: GeoProduct; bounds: number[] } = $props();
+  let { product, bounds, direct }: { product: GeoProduct; bounds: number[]; direct: boolean } = $props();
   const analysis = $derived(product === 'HRDPA');
   const fields = $derived(geoFields(product));
   const presets = $derived(geoPresets(product));
@@ -157,4 +157,4 @@
   {/if}
 </section>
 
-<Script {result} source={geoBasename(product)} format="WCS"/>
+<Script {result} {direct} source={geoBasename(product)} format="WCS"/>

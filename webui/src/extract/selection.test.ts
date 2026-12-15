@@ -35,7 +35,13 @@ describe('SnowCast data selection', () => {
     vi.stubGlobal('fetch', fetch);
     const { projects } = await readCatalogues(site, 'https://snowcast.ca/v3/', new AbortController().signal);
     expect(fetch.mock.calls.map(([url]) => String(url))).toEqual([site.href, 'https://data.example.org/snowcast/data/west/catalog.json']);
-    const { code } = buildRequest(request, dates, projects[0].catalogue);
+    const { code, plan } = buildRequest(request, dates, projects[0].catalogue);
+    expect(JSON.parse(plan!.body)).toEqual({
+      source: 'snowcast', project: 'west', bounds: request.bounds,
+      fields: [{ id: 'swe', assets: ['early', 'late'] }, { id: 't', assets: ['temp'] }],
+    });
+    // 'late' and 'temp' use different offsets for the same valid instant.
+    expect(plan!.bytes).toEqual(20 * 20 * 2 * 2 * 4);
     expect(code).toContain(external);
     expect(code).toContain('https://snowcast.ca/v3/data/west/cogs/late.tif');
     expect(code).not.toContain('data.example.org');
@@ -77,6 +83,20 @@ describe('SnowCast data selection', () => {
     expect(select({ ...oneDay, bounds }).notes).toEqual([]);
     expect(select({ ...oneDay, bounds: [-112, 50, -109, 52] }).notes?.join(' ')).toMatch(/inside/i);
     expect(select({ ...oneDay, bounds: defaultRegion(bounds) }).notes).toEqual([]);
+    expect(select({ ...oneDay, bounds: [-111.11, 50.52, -109, 52] }).plan?.bytes).toBe(12 * 15 * 2 * 4);
+  });
+
+  it('keeps Python available for a sparse grid beyond the server budget', () => {
+    const data = catalogue();
+    data.variables[0].assets.pop();
+    for (const v of data.variables) {
+      v.assets[0].transform = [.01, 0, -125, 0, -.01, 60];
+      v.assets[0].shape = [1200, 1500];
+    }
+    const { code, plan } = buildRequest({ ...request, bounds }, dates, data);
+    expect(code).toContain('snowcast.nc');
+    expect(plan?.bytes).toBe(1200 * 1500 * 2 * 2 * 4);
+    expect(plan?.reason).toContain('25 MiB');
   });
 
   it('checks coverage against the selected grid even if the overall project is wider', () => {
@@ -90,6 +110,7 @@ describe('SnowCast data selection', () => {
 it('uses the curved continental HRDPS grid and counts hourly fields by UTC day', () => {
   const hourly = { ...request, ids: hrdpsVariables.slice(0, 2).map(v => v.id) };
   expect(buildRequest(hourly, dates).count).toBe(3 * 24 * 2);
+  expect(buildRequest(hourly, dates).plan).toBeUndefined();
   // Inside the geographic bounding rectangle, well outside the rotated grid.
   expect(buildRequest({ ...hourly, bounds: [-150, 29, -149, 30] }, dates).error).toMatch(/outside/i);
 });

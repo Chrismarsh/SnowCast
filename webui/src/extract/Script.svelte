@@ -2,8 +2,11 @@
   import { onDestroy } from 'svelte';
   import Icon from '../components/Icon.svelte';
   import type { Result } from './selection';
+  import NetCDF from './NetCDF.svelte';
 
-  let { result, source, format }: { result: Result; source: string; format: 'COG' | 'GRIB2' | 'WCS' } = $props();
+  let { result, source, format, direct }: {
+    result: Result; source: string; format: 'COG' | 'GRIB2' | 'WCS'; direct: boolean;
+  } = $props();
   let viewer: HTMLDialogElement;
   let expanded = $state(false);
   let copied = $state('');
@@ -51,6 +54,12 @@
   </div>
   {#if failed}<p role="status">Clipboard unavailable. Select the code to copy it, or download the script.</p>{/if}
 {/snippet}
+
+{#if direct && result.plan}
+  {#key result.plan.body}
+    <NetCDF plan={result.plan} filename={source.toLowerCase() + '.nc'}/>
+  {/key}
+{/if}
 
 <section class="script" tabindex="-1" aria-label="Python output">
   <div class="row">

@@ -1,7 +1,11 @@
 # SnowCast data access
 
 This static site lets a user draw a WGS84 rectangle, choose fields and inclusive
-UTC dates, and copy or download Python that writes a regional NetCDF. It shares
+UTC dates, and copy or download Python that writes a regional NetCDF. The
+optional [NetCDF service and Rocky Linux installation guide](../../netcdf_service/README.md)
+adds a **Download NetCDF** button for small SnowCast and GeoMet selections.
+The page checks `/api/exports` at startup and retains the Python workflow
+on static-only hosts and for the full HRDPS archive. It shares
 SnowCast's catalogue reader, basemaps and appearance controls. It builds
 independently of the v3 viewer and needs no new model jobs or application server.
 
@@ -159,7 +163,9 @@ Open [the live catalogue view](http://127.0.0.1:5173/extract/) or
 Vite proxies only the JSON paths for the live view. The demo uses local
 SnowCast fixtures. GeoMet still reads real ECCC metadata and the generated
 scripts download real weather data. The production
-build excludes demo assets.
+build excludes demo assets. To test direct downloads locally, start the
+[Python service](../../netcdf_service/README.md#local-development) and launch
+Vite with `SNOWCAST_NETCDF=1` to proxy `/api/exports` to localhost.
 
 ```bash
 python -m pip install 'rioxarray>=0.16' 'dask[array]' netCDF4 scipy

@@ -8,6 +8,7 @@ export default defineConfig({
     allowedHosts: ['terminal.local'],
     // Mirror the two read-only catalogue aliases used by the data subdomain.
     proxy: {
+      ...(process.env.SNOWCAST_NETCDF === '1' && { '^/api/exports(?:/|$)': 'http://127.0.0.1:8765' }),
       '^/snowcast/(?:site|data/[a-z0-9_-]+/catalog)\\.json$': {
         target: 'https://snowcast.ca', changeOrigin: true, agent: globalAgent,
         rewrite: path => path.replace(/^\/snowcast\//, '/v3/'),

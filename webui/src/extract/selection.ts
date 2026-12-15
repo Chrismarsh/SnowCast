@@ -4,13 +4,14 @@ import { assertAligned } from '../lib/difference';
 import { loadProjects, parseSite } from '../lib/projects';
 import type { Catalogue } from '../lib/types';
 import { cogSnippet } from './cogs';
+import { clippedSize, planExport, type ExportPlan } from './netcdf';
 import { hrdpsOutline, hrdpsSnippet } from './hrdps';
 
 export const dayMs = 86_400_000;
 export const dateKey = (time: number | string) => new Date(time).toISOString().slice(0, 10);
 export type Period = { min: string; max: string };
 export type Selection = { ids: string[]; bounds: number[]; start: string; end: string };
-export type Result = { code?: string; error?: string; count?: number; notes?: string[] };
+export type Result = { code?: string; error?: string; count?: number; notes?: string[]; plan?: ExportPlan };
 
 // Read only JSON through the subdomain. Keep Python URLs independent of its host.
 export async function readCatalogues(siteURL: URL, publicRoot: string, signal: AbortSignal) {
@@ -23,6 +24,9 @@ export async function readCatalogues(siteURL: URL, publicRoot: string, signal: A
   for (const project of result.projects) {
     for (const variable of project.catalogue.variables) {
       for (const asset of variable.assets) {
+        // loadProjects gives map tiles a composite cache key. Submit only the
+        // original ID from the published catalogue, never the public URL.
+        asset.id = JSON.parse(asset.id)[1];
         if (asset.href.startsWith(localRoot)) {
           asset.href = new URL(asset.href.slice(localRoot.length), publicRoot).href;
         }
@@ -73,6 +77,7 @@ export function buildRequest({ ids, bounds, start, end }: Selection, dates: Peri
   }
 
   const assets = [];
+  const fields = [];
   const gaps = [];
   for (const id of ids) {
     const variable = catalogue.variables.find(v => v.id === id);
@@ -85,6 +90,7 @@ export function buildRequest({ ids, bounds, start, end }: Selection, dates: Peri
       return { error: `No ${variable.title.toLowerCase()} files in this period. Change dates or deselect this variable.` };
     }
     const available = new Set(selected.map(a => dateKey(a.datetime))).size;
+    fields.push({ id, assets: selected.map(a => a.id) });
     if (available < days) gaps.push(`${variable.title} (${available}/${days} days)`);
     assets.push(...selected.map(a => ({ ...a, variable: id, unit: variable.unit })));
   }
@@ -97,5 +103,9 @@ export function buildRequest({ ids, bounds, start, end }: Selection, dates: Peri
   const grid = assets[0].bounds;
   if (!getArea(getIntersection(grid, bounds))) return outside;
   if (!containsExtent(grid, bounds)) notes.push(partial);
-  return { code: cogSnippet(assets, bounds), count: assets.length, notes };
+  const times = new Set(assets.map(a => Date.parse(a.datetime)));
+  const plan = catalogue.domain && planExport({
+    source: 'snowcast', project: catalogue.domain.id, bounds, fields,
+  }, clippedSize(assets[0], bounds), times.size, assets.length);
+  return { code: cogSnippet(assets, bounds), count: assets.length, notes, plan };
 }

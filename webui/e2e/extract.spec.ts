@@ -283,3 +283,122 @@ test('retry keeps the current project when an earlier catalogue recovers', async
   await expect(selector).toHaveValue('tvc');
   await expect(page.locator('aside pre')).toHaveText(code!);
 });
+
+const endpoint = '**/api/exports';
+const job = { id: 'a'.repeat(32), done: 0, total: 2 };
+const directDownload = (page: Page) => page.getByRole('button', { name: 'Download NetCDF', exact: true });
+
+test('direct SnowCast download uses catalogue IDs and delivers a queued file with a manual link', async ({ page }) => {
+  let polls = 0;
+  await page.route(endpoint, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    expect(route.request().headers()['content-type']).toBe('application/json');
+    expect(route.request().postDataJSON()).toEqual({
+      source: 'snowcast', project: 'western-cordillera', bounds: expect.any(Array),
+      fields: [
+        { id: 'swe', assets: [expect.stringMatching(/^western-cordillera:swe:20261112T230000-/)] },
+        { id: 'snowdepthavg', assets: [expect.stringMatching(/^western-cordillera:snowdepthavg:20261112T230000-/)] },
+      ],
+    });
+    return route.fulfill({ status: 202, json: { ...job, state: 'queued', position: 2 } });
+  });
+  await page.route(endpoint + '/' + job.id, route => route.fulfill({
+    json: ++polls === 1 ? { ...job, state: 'running', done: 1 } : { ...job, state: 'ready', done: 2 },
+  }));
+  await page.route(endpoint + '/' + job.id + '/file', route => route.fulfill({
+    headers: { 'Content-Disposition': 'attachment; filename="snowcast.nc"' },
+    contentType: 'application/x-netcdf', body: 'test NetCDF',
+  }));
+  await page.goto('/extract/?demo');
+  await page.getByRole('button', { name: 'Latest day' }).click();
+  const download = page.waitForEvent('download');
+  await directDownload(page).click();
+  await expect(page.locator('.netcdf')).toContainText('Queued · Position 2');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '1');
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('snowcast.nc');
+  expect(await readFile(await file.path(), 'utf8')).toBe('test NetCDF');
+  const link = page.getByRole('link', { name: 'Download NetCDF again' });
+  await expect(link).toHaveAttribute('href', /^blob:/);
+  await page.getByLabel('Air temperature').check();
+  await expect(link).toHaveCount(0);
+  await expect(directDownload(page)).toBeEnabled();
+  await page.getByLabel('Data source').selectOption('archive');
+  await expect(directDownload(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download .py' })).toBeEnabled();
+});
+
+test('mobile GeoMet downloads check the request limit and keep Python on a busy server', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await mockGeoMet(page);
+  await page.route(endpoint, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    const data = route.request().postDataJSON();
+    expect(data).toMatchObject({ source: 'GDPS', run: utc('12'), convert: true });
+    expect(data.fields).toContainEqual({
+      id: 'GDPS_15km_Precip-Accum', times: [utc('17'), utc('18')], previous: utc('16'),
+    });
+    return route.fulfill({ status: 429, json: { error: 'Queue is full.' } });
+  });
+  await page.goto('/extract/?demo');
+  await page.getByLabel('Data source').selectOption('GDPS');
+  await page.getByRole('button', { name: 'Clear all' }).click();
+  await page.getByRole('button', { name: 'Select all' }).click();
+  await expect(directDownload(page)).toBeDisabled();
+  await expect(page.locator('.netcdf')).toContainText('60 GeoMet requests');
+  await page.getByLabel('Variable preset').selectOption('core10');
+  await page.getByLabel('Start time').selectOption(utc('17'));
+  await page.getByRole('button', { name: 'Downloads', exact: true }).click();
+  await expect(directDownload(page)).toBeInViewport();
+  await directDownload(page).click();
+  await expect(page.getByRole('alert')).toContainText('Queue is full');
+  await expect(page.getByRole('button', { name: 'Download .py' })).toBeEnabled();
+  await expect(directDownload(page)).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('changing a selection discards a pending response before it can start a stale download', async ({ page }) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => release = resolve);
+  let fetched = false;
+  await page.route(endpoint + '/**/file', route => { fetched = true; return route.abort(); });
+  await page.route(endpoint, async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    await pending;
+    await route.fulfill({ status: 202, json: { ...job, state: 'ready', done: 2 } });
+  });
+  await page.goto('/extract/?demo');
+  await directDownload(page).click();
+  await expect(page.getByRole('progressbar')).toBeAttached();
+  const aborted = page.waitForEvent('requestfailed', req => req.method() === 'POST');
+  await page.getByRole('button', { name: 'Latest day' }).click();
+  await aborted;
+  release();
+  await expect(directDownload(page)).toBeEnabled();
+  expect(fetched).toBe(false);
+});
+
+test('retrying a status outage and a busy file transfer reuses the same export', async ({ page }) => {
+  let submitted = 0;
+  const ready = { ...job, state: 'ready', done: 2 };
+  await page.route(endpoint, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    submitted++;
+    return route.fulfill({ status: 202, json: { ...job, state: 'queued' } });
+  });
+  await page.route(endpoint + '/' + job.id, route => route.fulfill({ json: ready }));
+  await page.route(endpoint + '/' + job.id, route =>
+    route.fulfill({ status: 503, json: { error: 'Offline' } }), { times: 1 });
+  const file = endpoint + '/' + job.id + '/file';
+  await page.route(file, route => route.fulfill({ contentType: 'application/x-netcdf', body: 'test NetCDF' }));
+  await page.route(file, route => route.fulfill({ status: 429, json: { error: 'Transfer busy' } }), { times: 1 });
+  await page.goto('/extract/?demo');
+  await directDownload(page).click();
+  await expect(page.getByRole('alert')).toContainText('Offline');
+  await page.getByRole('button', { name: 'Retry download' }).click();
+  await expect(page.getByRole('alert')).toContainText('Transfer busy');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Retry download' }).click();
+  expect((await download).suggestedFilename()).toBe('snowcast.nc');
+  expect(submitted).toBe(1);
+});
