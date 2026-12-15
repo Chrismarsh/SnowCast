@@ -7,6 +7,7 @@
   import type { ProjectCatalogue } from '../lib/projects';
   import RegionMap from './RegionMap.svelte';
   import Script from './Script.svelte';
+  import Sidebar from './Sidebar.svelte';
   import { hrdpsDates, hrdpsVariables } from './hrdps';
   import { buildRequest, dateKey, dayMs, defaultRegion, hrdpsDomain, period, readCatalogues, validRegion } from './selection';
 
@@ -104,7 +105,7 @@
     </div>
   </RegionMap>
 
-  <aside aria-label="Download settings">
+  <Sidebar>
     <section class="source">
       <div class="row">
         <h2>Data source</h2>
@@ -169,7 +170,7 @@
 
       <Script {result} source={hrdps ? 'HRDPS' : 'SnowCast'}/>
     {/if}
-  </aside>
+  </Sidebar>
 </main>
 
 <dialog bind:this={help} aria-label="How to use">
@@ -178,6 +179,7 @@
     <li>Choose a source and, for SnowCast, a project on the map. The dashed outline marks its grid. Some cells inside may have no data.</li>
     <li>Drag the box or resize it by an edge or corner. Use <b>Draw region</b> for a new box, or enter WGS84 coordinates in decimal degrees. Use negative longitudes west of Greenwich.</li>
     <li>Select variables and inclusive UTC dates. Older SnowCast snow snapshots can be weekly. Temperature covers recent days only.</li>
+    <li>On desktop, drag the sidebar edge to resize it. Double-click to restore the default width.</li>
     <li>Copy or save the Python script. Run the pip command on the first line in your environment, then run the script to create <b>snowcast.nc</b> or <b>hrdps.nc</b> in your current directory. An existing file of that name may be overwritten.</li>
   </ol>
   <p>SnowCast reads only overlapping raster tiles. HRDPS uses recent complete days and downloads one continental GRIB2 per hour per variable. Both sources rotate files, so run your script promptly.</p>

@@ -67,11 +67,65 @@ test('changes project and dates, reports gaps and prevents invalid downloads', a
   await expect(script).toHaveCount(0);
 });
 
+test('resizes the sidebar without changing the selection and restores its width on reload', async ({ page }) => {
+  await page.goto('/extract/?demo');
+  const handle = page.getByRole('separator', { name: 'Resize sidebar' });
+  const width = (selector = 'aside') => page.locator(selector).evaluate(el => Math.round(el.getBoundingClientRect().width));
+  const drag = async (dx: number) => {
+    const box = (await handle.boundingBox())!;
+    const x = box.x + box.width / 2, y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y, { steps: 5 });
+    await page.mouse.up();
+  };
+
+  await page.getByLabel('Air temperature').check();
+  const script = page.locator('aside pre');
+  await expect(script).toContainText('cogs/t/');
+  const code = await script.textContent();
+  const initial = await width(), map = await width('.canvas');
+  await drag(-150);
+  await expect.poll(() => width()).toBeGreaterThan(initial);
+  expect(await width('.canvas')).toBeLessThan(map);
+  const wide = await width();
+  await drag(60);
+  await expect.poll(() => width()).toBeLessThan(wide);
+  await expect(script).toHaveText(code!);
+  const saved = await width();
+  expect(saved).toBeGreaterThan(initial);
+  await page.reload();
+  await expect.poll(() => width()).toBe(saved);
+
+  await page.setViewportSize({ width: 840, height: 800 });
+  await expect.poll(() => width('.canvas')).toBeGreaterThanOrEqual(400);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect.poll(() => width()).toBe(saved);
+
+  await handle.press('ArrowLeft');
+  await expect.poll(() => width()).toBeGreaterThan(saved);
+  await handle.press('ArrowRight');
+  await expect.poll(() => width()).toBe(saved);
+  await handle.press('Home');
+  await expect.poll(() => width()).toBeLessThan(initial);
+  await handle.press('End');
+  await expect.poll(() => width()).toBeGreaterThan(wide);
+  await expect.poll(() => width('.canvas')).toBeGreaterThanOrEqual(400);
+  await handle.dblclick();
+  await expect.poll(() => width()).toBe(initial);
+  await handle.press('ArrowLeft');
+  await handle.press('Enter');
+  await expect.poll(() => width()).toBe(initial);
+});
+
 test('mobile HRDPS selection works independently of a SnowCast outage', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.route('**/snowcast/site.json', route => route.fulfill({ status: 503 }));
   await page.goto('/extract/');
   await expect(page.getByRole('alert')).toContainText('503');
+  await expect(page.getByRole('separator', { name: 'Resize sidebar' })).toBeHidden();
+  const map = (await page.locator('.canvas').boundingBox())!;
+  expect((await page.locator('aside').boundingBox())!.y).toBeGreaterThanOrEqual(map.y + map.height);
   await page.getByRole('button', { name: 'HRDPS' }).click();
   await page.getByLabel('Relative humidity at 2 m').check();
   await page.getByLabel('West', { exact: true }).fill('-118.75');
