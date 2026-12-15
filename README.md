@@ -72,6 +72,12 @@ The project pairs can run independently. Use `--no-upload` on publication for
 local staging only. Changing UI code requires a separate npm build and UI upload;
 changing model dates or already-supported observation data does not.
 
+## Regional data downloads
+
+The [data access prototype](webui/extract/README.md) generates Python for
+regional SnowCast and HRDPS downloads. It has a separate static build and
+Apache subdomain setup. It reads the existing v3 catalogues.
+
 ## Repository guide
 
 | Location | Purpose |

@@ -57,6 +57,7 @@ CHM
 # The viewer is built separately from simulation data.
 webui/node_modules
 webui/dist/
+webui/dist-extract/
 webui/public/demo/
 webui/public/demo-site/
 webui/public/observations/

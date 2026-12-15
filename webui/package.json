@@ -8,6 +8,7 @@
     "refresh:downloads": "python -m snowcast_runner.downloads --output public/download-index.json",
     "prebuild": "npm run refresh:downloads -- --allow-stale",
     "build": "vite build",
+    "build:extract": "vite build --config vite.extract.config.ts",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run src",
     "demo": "python ../scripts/make_webui_demo.py",
