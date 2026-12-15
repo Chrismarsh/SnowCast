@@ -102,6 +102,8 @@ ${deaccumulate ? `            if kind in ("energy", "amount"):
                 start = pd.Timestamp(prior or run)
                 var.units = "W m-2" if kind == "energy" else "mm"
                 var.cell_methods = "time: mean" if kind == "energy" else "time: sum"
+                if kind == "amount":
+                    var.comment = "Negative increments within 0.0001 mm of zero set to zero. Larger drops marked missing."
                 duration = nc.createVariable(name + "_interval_seconds", "i4", ("time",), fill_value=-1)
                 duration.long_name = f"Seconds in the interval ending at time for {name}"
                 duration.units = "s"
@@ -116,6 +118,13 @@ ${deaccumulate ? `            if kind in ("energy", "amount"):
                     duration[i] = seconds
                     if kind == "energy":
                         value = value / seconds
+                    elif np.any(value < 0):
+                        # GeoMet cumulative precipitation can jitter by ~0.00001 mm.
+                        # Keep larger drops visible as gaps instead of reporting dry weather.
+                        drop = value < -0.0001
+                        if np.any(drop):
+                            print(f"Warning: {coverage} at {times[i]}: {drop.sum()} negative increments marked missing")
+                        value = np.where(drop, np.nan, np.maximum(value, 0))
                 var[i] = value` : `${rawComment}            for i in slots:
                 var[i] = read(coverage, times[i])`}
     target.replace(output)

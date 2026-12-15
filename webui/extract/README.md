@@ -133,7 +133,10 @@ the Python dependencies.
 - **Convert accumulations** is on by default. The script differences running
   totals within the selected run, using zero at the forecast origin when no
   prior sample is advertised. Radiation becomes mean W m⁻² over the interval.
-  Precipitation becomes mm for that interval. Each converted field includes
+  Precipitation becomes mm for that interval. Small negative precipitation
+  increments down to −0.0001 mm are treated as rounding noise and set to zero.
+  Larger decreases produce a warning and a missing value. This only affects
+  converted precipitation. Each converted field includes
   an interval duration in seconds. There is no interval ending at lead zero.
   Uncheck to keep raw totals (J m⁻² or mm). Fixed 1 h amounts, instantaneous
   rates, HRDPA analyses and snowpack SWE are never differenced. Keep total

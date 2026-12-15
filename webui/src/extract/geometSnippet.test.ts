@@ -62,7 +62,8 @@ def download(request, timeout):
         return io.BytesIO(b"<Exception>Invalid date and time</Exception>")
     lat = 51 if hour == 12 and failure == "grid" else 50.5
     value = hour ** 2 * (3600 if "Shortwave" in field else 1)
-    tile = xr.Dataset({"Band1": (("lat", "lon"), [[value, np.nan]])},
+    other = {1: 1, 2: 0.99999, 5: 0.5}[hour] if field == "GDPS_15km_Precip-Accum" else np.nan
+    tile = xr.Dataset({"Band1": (("lat", "lon"), [[value, other]])},
                       coords={"lat": [lat], "lon": [-115.5, -114.5]})
     return io.BytesIO(tile.to_netcdf(engine="scipy"))
 
@@ -79,7 +80,8 @@ with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.urlopen", downl
         assert ds.forecast_reference_time == np.datetime64("2026-12-15T00")
         assert ds.downward_shortwave.units == "W m-2"
         assert ds.wind_speed_40m.coverage_id == "GDPS_15km_WindSpeed_40m"
-        assert ds.precipitation.isel(lon=1).isnull().all()
+        assert ds.downward_shortwave.isel(lon=1).isnull().all()
+        np.testing.assert_equal(ds.precipitation[:, 0, 1].values, [1, 0, np.nan])
         point = ds.isel(lat=0, lon=0)
         np.testing.assert_equal(point.downward_shortwave.values, [np.nan, 3, 7])
         np.testing.assert_equal(point.downward_shortwave_interval_seconds.values, [np.nan, 3600, 10800])
@@ -89,6 +91,7 @@ with tempfile.TemporaryDirectory() as tmp, patch("urllib.request.urlopen", downl
         assert len(set(calls)) == len(calls) == 10
     with execute(raw) as ds:
         assert ds.downward_shortwave.units == "J/m²"
+        np.testing.assert_allclose(ds.precipitation[:, 0, 1].values, [1, 0.99999, 0.5])
         np.testing.assert_equal(ds.downward_shortwave[:, 0, 0].values, [np.nan, 14400, 90000])
         assert len(calls) == 9
     with execute(analysis) as ds:
