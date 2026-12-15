@@ -21,8 +21,8 @@ from .common import (EXPIRY, MAX_BYTES, MAX_MEMORY, MAX_QUEUED, MAX_STORAGE,
 log = logging.getLogger(__name__)
 FILENAMES = {"snowcast": "snowcast.nc", "HRDPS": "hrdps_geomet.nc", "GDPS": "gdps.nc",
              "CAPS": "caps.nc", "HRDPA": "hrdpa.nc"}
-FULL = "Temporary storage is full. Try again later or download the Python script."
-FAILED = "Export failed. Try a smaller request or use the Python script."
+FULL = "Temporary storage is full. Try again later or download a Python or R script."
+FAILED = "Export failed. Try a smaller request or use a Python or R script."
 EXPORT_FILE = re.compile(r"export-[0-9a-f]{32}\.(part|nc)")
 
 
@@ -55,9 +55,9 @@ def plan(request, root):
     else:
         size, total = geomet.plan(request)
         if total > MAX_WCS:
-            raise Invalid("This selection exceeds 60 GeoMet requests. Use the Python script.")
+            raise Invalid("This selection exceeds 60 GeoMet requests. Use a Python or R script.")
     if not 0 < size <= MAX_BYTES:
-        raise Invalid("This selection exceeds 25 MiB uncompressed. Use the Python script.")
+        raise Invalid("This selection exceeds 25 MiB uncompressed. Use a Python or R script.")
     return size, total
 
 
@@ -179,7 +179,7 @@ class Exports:
 
     def _capacity(self):
         if len(self.pending) >= 1 + MAX_QUEUED:
-            raise Busy("The export queue is full. Try again later or use the Python script.")
+            raise Busy("The export queue is full. Try again later or use a Python or R script.")
 
     def submit(self, request):
         # Serialize catalogue parsing on the 1 GiB host without delaying status reads.
@@ -269,9 +269,9 @@ class Exports:
             try:
                 while True:
                     if self.stopping.is_set() or time.monotonic() >= deadline:
-                        raise Invalid("Export timed out. Reduce the request or use the Python script.")
+                        raise Invalid("Export timed out. Reduce the request or use a Python or R script.")
                     if _over_memory(process.pid):
-                        raise Invalid("Export exceeded the memory limit. Use the Python script.")
+                        raise Invalid("Export exceeded the memory limit. Use a Python or R script.")
                     with self.condition:
                         self._expire()
                     if not recv.poll(0.25):

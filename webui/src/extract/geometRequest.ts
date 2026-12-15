@@ -1,6 +1,7 @@
 import { geoContains, geoSize } from './geometDomain';
 import type { GeoProduct } from './geometFields';
 import { geoSnippet } from './geometSnippet';
+import { geoRSnippet } from './geometSnippetR';
 import { planExport } from './netcdf';
 import { running, windowSeries, type TimedField } from './geometTimes';
 import { validRegion, type Result } from './selection';
@@ -57,5 +58,9 @@ export function geoRequest(product: GeoProduct, bounds: number[], timeline: Time
     source: product, bounds, run, convert: !!run && convert,
     fields: series.map(s => ({ id: s.field.id, times: s.times, previous: s.previous ?? null })),
   }, size, union.size, count);
-  return { code: geoSnippet(product, bounds, size, run, series, convert), count, notes, plan };
+  return {
+    code: geoSnippet(product, bounds, size, run, series, convert),
+    rCode: geoRSnippet(product, bounds, size, run, series, convert),
+    count, notes, plan,
+  };
 }

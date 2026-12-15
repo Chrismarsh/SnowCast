@@ -83,7 +83,7 @@
     {#if error}
       <p class="warning" role="alert">{error}</p>
     {:else if plan.reason}
-      <p>{plan.reason} Reduce the selection or use Python below.</p>
+      <p>{plan.reason} Reduce the selection or use a Python or R script below.</p>
     {:else}
       <p>Estimated uncompressed data · {size < 0.1 ? '<0.1' : size.toFixed(1)} MiB</p>
     {/if}

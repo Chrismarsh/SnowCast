@@ -4,14 +4,16 @@
 host as the [data page](../webui/extract/README.md). Apache proxies only
 `/api/exports` to one local Python service. All existing catalogue aliases,
 tiles and COGs stay where they are. No database, broker or model installation
-is needed. Without the service the page still generates Python.
+is needed. The browser generates Python and R download scripts even when
+the service is offline. They run on the user’s computer. The Rocky Linux
+host does not need R.
 
 The service reads local, aligned, north-up EPSG:4326 SnowCast COGs from
 `/var/www/html/v3`. It requests HRDPS, GDPS, CAPS and HRDPA subsets directly
 from `https://geo.weather.gc.ca/geomet`. The worker resolves published asset
 IDs or known GeoMet coverage IDs. The browser sends the box, fields, asset
 IDs or UTC times and conversion choices. The service never executes the
-generated Python or fetches a URL supplied by the browser.
+generated scripts or fetches a URL supplied by the browser.
 
 ## Limits
 
@@ -24,10 +26,10 @@ generated Python or fetches a URL supplied by the browser.
 | Temporary NetCDF files | 100 MiB total including the active partial file. The worker's file size limit is the remaining budget |
 | GeoMet | At most 60 WCS requests per job including samples needed to convert accumulations |
 | Time | Five minutes per running job, excluding queue time. Completed files expire after 15 minutes. Active transfers can finish |
-| Request body | 128 KiB of JSON. Full GRIB2 archive downloads stay in Python |
+| Request body | 128 KiB of JSON. Full GRIB2 archive downloads use the local scripts |
 
 The UI estimates eligibility and the service checks it again. Larger requests
-can use the Python snippet. Each job has an unguessable URL. Anyone with
+can use the Python or R script. Each job has an unguessable URL. Anyone with
 the URL can access the result until expiry, so treat access logs as private.
 A restart clears pending jobs and temporary results. Changing the selection
 stops browser polling and automatic delivery. Any submitted job will still
@@ -134,9 +136,9 @@ sudo restorecon -RF /var/www/html/snowcast-data
    `xarray.open_dataset("snowcast.nc", decode_coords="all")` on your workstation.
 2. Select HRDPS, 2 m air temperature and **Latest time**. The service
    retrieves one GeoMet subset and the browser saves `hrdps_geomet.nc`.
-   Compare the coordinates, timestamp and values against the Python snippet.
+   Compare the coordinates, timestamp and values against the output of either script.
 3. Select a larger area or longer period. When the page reports a limit,
-   verify that the Python download still works.
+   verify that both Python and R script downloads still work.
 
 ```bash
 sudo journalctl -u snowcast-netcdf.service -n 60 --no-pager
@@ -157,7 +159,7 @@ service files including `fields.json`, install the requirements and unit,
 run `sudo systemctl daemon-reload` and `sudo systemctl restart snowcast-netcdf`,
 then publish the matching static build. Restarting discards active requests.
 
-To revert to the Python-only page, remove the proxy block from the data
+To revert to the static page, remove the proxy block from the data
 virtual host, run `sudo apachectl configtest && sudo systemctl reload httpd`
 and `sudo systemctl disable --now snowcast-netcdf`. Reload the page.
 If you changed an SELinux boolean, check for other services depending on it

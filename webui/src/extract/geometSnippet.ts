@@ -26,6 +26,7 @@ export function geoSnippet(product: GeoProduct, bounds: number[], size: [number,
                 var.comment = "Accumulated since forecast_reference_time"
 ` : '';
   return `# pip install xarray scipy netCDF4
+# Download ${product} regional data from MSC GeoMet to this working directory.
 west, south, east, north = ${JSON.stringify(bounds)}
 width, height = ${JSON.stringify(size)}
 ${run ? 'run = ' + JSON.stringify(run) + '  # UTC forecast initialization\n' : ''}output = "${geoBasename(product)}.nc"

@@ -118,6 +118,7 @@ aside {
 aside > section { padding: var(--section-gap) 0; flex-shrink: 0; }
 aside > section + section { border-top: 1px solid var(--border); }
 .source h2 { font-size: 19px; letter-spacing: -.55px; }
+.source .row, .script-options { flex-wrap: wrap; }
 .picker {
   width: 100%; min-width: 0; height: 38px; padding: 0 10px; margin-top: 10px;
   display: block; background: var(--panel); color: inherit; border-radius: 6px;
@@ -153,7 +154,18 @@ aside > section + section { border-top: 1px solid var(--border); }
 .script, .viewer { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .script { flex: 1 0 auto; scroll-margin: 12px; }
 .script:focus { outline-offset: 3px; }
-.expand { width: 28px; height: 28px; border-radius: 5px; }
+.expand { width: 32px; height: 32px; border-radius: 5px; flex-shrink: 0; }
+.languages {
+  display: inline-flex; background: var(--soft); border-radius: 8px;
+  padding: 3px; border: 1px solid var(--border);
+}
+.languages button { min-width: 70px; min-height: 30px; padding: 0 12px; font-size: 13px; font-weight: 650; border-radius: 5px; }
+.languages button[aria-pressed=true] {
+  background: var(--panel); color: var(--teal); box-shadow: 0 1px 4px #10282824;
+}
+.script-help { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.script-help code { font: 12px/1.6 ui-monospace, monospace; background: var(--soft); padding: 2px 4px; border-radius: 4px; }
+.script-help strong, .script-help code { color: var(--ui-text-primary, #253537); }
 .file-count { font-variant-numeric: tabular-nums; }
 .warning, .row .warning {
   margin: 0; background: var(--ui-warning-bg, #fdf4e6); color: var(--ui-warning-text, #855019);
@@ -171,8 +183,8 @@ code { font: inherit; }
 .string { color: #9de4c9; }
 .number { color: #ffcc88; }
 .keyword { color: #b9b6ff; }
-.actions { display: flex; gap: 11px; }
-.actions button { flex: 1; font-weight: 650; font-size: 13px; height: 42px; border-radius: 7px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button { flex: 1 0 auto; padding: 0 10px; font-weight: 650; font-size: 13px; height: 42px; border-radius: 7px; }
 .primary { color: white; background: var(--action); }
 .secondary { border: 1px solid var(--border); }
 dialog { border: 0; background: var(--panel); color: inherit; padding: 24px; width: min(92vw, 520px); border-radius: 12px; }
@@ -180,9 +192,9 @@ dialog::backdrop { background: #0b252b66; backdrop-filter: blur(3px); }
 dialog ol { padding-left: 20px; }
 dialog li, dialog p { font-size: 14px; margin-top: 14px; }
 dialog:has(.viewer) { width: min(94vw, 1060px); }
-.viewer { height: min(80dvh, 960px); }
+.viewer { height: min(85dvh, 960px); overflow: auto; }
 .viewer pre { font-size: 13px; min-height: 0; }
-.viewer .actions { width: min(100%, 335px); align-self: end; }
+.viewer .actions { width: min(100%, 375px); }
 @media(max-height: 810px) {
   aside { --section-gap: 12px; padding: 0 22px; }
   .picker, .date-inputs { margin-top: 8px; }
@@ -225,8 +237,10 @@ dialog:has(.viewer) { width: min(94vw, 1060px); }
   .date-inputs input { font-size: 15px; }
   .script pre { flex: none; height: 250px; }
   .actions button, .picker { min-height: 44px; }
+  .languages button { min-height: 38px; }
   dialog { padding: 15px; }
 }
+@media(max-height: 540px) { .viewer pre { flex: none; height: 230px; } }
 @media(max-width: 360px) {
   header, nav { gap: 5px; }
   .brand { font-size: 19px; }

@@ -32,14 +32,14 @@ export function planExport(request: Selection, size: [number, number] | null, ti
   const bytes = size ? size[0] * size[1] * request.fields.length * times * 4 : 0;
   const body = JSON.stringify(request);
   let reason: string | undefined;
-  if (!size || size.some(n => n <= 0)) reason = 'This grid requires Python.';
+  if (!size || size.some(n => n <= 0)) reason = 'Direct download is unavailable for this grid.';
   else if (request.source !== 'snowcast' && count > 60) reason = 'Direct downloads allow up to 60 GeoMet requests.';
   else if (bytes > 25 * 1024 ** 2) reason = 'This selection exceeds the 25 MiB uncompressed limit.';
   else if (new TextEncoder().encode(body).length > 128 * 1024) reason = 'Too many files for a direct download.';
   return { body, bytes, reason };
 }
 
-// A static deployment may return a 404 or an HTML fallback. Keep Python working.
+// A static deployment may return a 404 or an HTML fallback. Keep both scripts available.
 export async function exportsEnabled(signal: AbortSignal): Promise<boolean> {
   try {
     const res = await fetch(api, { mode: 'same-origin', cache: 'no-store',

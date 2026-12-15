@@ -18,7 +18,7 @@ HEADERS = [("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"),
 def _selection(env):
     length = env.get("CONTENT_LENGTH") or ""
     if not length.isdecimal() or len(length) > 8 or not 0 < int(length) <= MAX_BODY:
-        raise Invalid("Missing or oversized selection. Use the Python script for large requests.")
+        raise Invalid("Missing or oversized selection. Use a Python or R script for large requests.")
     text = env["wsgi.input"].read(int(length))
     try:
         return json.loads(text.decode("utf-8"))
@@ -38,7 +38,7 @@ def application(exports):
         method = env["REQUEST_METHOD"]
         try:
             if not exports.thread.is_alive():
-                return reply(503, {"error": "Export service unavailable. Use the Python script."})
+                return reply(503, {"error": "Export service unavailable. Use a Python or R script."})
             if path == BASE and method == "POST":
                 if env.get("HTTP_SEC_FETCH_SITE", "same-origin") != "same-origin":
                     return reply(403, {"error": "Submit selections from the data page."})
@@ -75,6 +75,6 @@ def application(exports):
             return reply(429, {"error": str(exc)}, [("Retry-After", "5")])
         except Exception:
             logging.exception("Unexpected export error")
-            return reply(500, {"error": "Export unavailable. Try the Python script."})
+            return reply(500, {"error": "Export unavailable. Try a Python or R script."})
 
     return app

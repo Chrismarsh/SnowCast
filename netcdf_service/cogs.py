@@ -96,7 +96,7 @@ def _select(request, root):
             if not grid:
                 grid = asset
             if asset["projection"] != "EPSG:4326" or not _aligned(grid, asset["shape"], asset["transform"]):
-                raise Invalid("Direct downloads need matching north-up WGS84 grids. Use Python for other grids.")
+                raise Invalid("Direct downloads need matching north-up WGS84 grids. Use Python or R for other grids.")
         fields[name] = (variable["unit"], files)
         times.update(files)
 
@@ -121,7 +121,7 @@ def _subset(request, root):
     except Invalid:
         raise
     except (KeyError, TypeError, ValueError, ArithmeticError, IndexError, OSError, RuntimeError) as exc:
-        raise Invalid("Unable to read this local SnowCast publication. Reload the page or use Python.") from exc
+        raise Invalid("Unable to read this local SnowCast publication. Reload the page or use Python or R.") from exc
 
 
 def plan(request: dict, root: Path) -> tuple[int, int]:
@@ -133,7 +133,7 @@ def write(request: dict, root: Path, target: Path, progress: Callable[[], None])
     # A publish can replace the catalogue while a selection is queued.
     subset = _subset(request, root)
     if subset.raw_bytes > MAX_BYTES:
-        raise Invalid("This SnowCast subset exceeds 25 MiB. Reduce the region or use Python.")
+        raise Invalid("This SnowCast subset exceeds 25 MiB. Reduce the region or use Python or R.")
 
     import netCDF4
     import numpy as np

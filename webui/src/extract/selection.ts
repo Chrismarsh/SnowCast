@@ -4,16 +4,19 @@ import { assertAligned } from '../lib/difference';
 import { loadProjects, parseSite } from '../lib/projects';
 import type { Catalogue } from '../lib/types';
 import { cogSnippet } from './cogs';
+import { cogRSnippet } from './cogsR';
 import { clippedSize, planExport, type ExportPlan } from './netcdf';
-import { hrdpsOutline, hrdpsSnippet } from './hrdps';
+import { hrdpsOutline, hrdpsSnippet, hrdpsVariables } from './hrdps';
+import { hrdpsRSnippet } from './hrdpsR';
 
 export const dayMs = 86_400_000;
 export const dateKey = (time: number | string) => new Date(time).toISOString().slice(0, 10);
 export type Period = { min: string; max: string };
 export type Selection = { ids: string[]; bounds: number[]; start: string; end: string };
-export type Result = { code?: string; error?: string; count?: number; notes?: string[]; plan?: ExportPlan };
+export type ScriptLanguage = 'Python' | 'R';
+export type Result = { code?: string; rCode?: string; error?: string; count?: number; notes?: string[]; plan?: ExportPlan };
 
-// Read only JSON through the subdomain. Keep Python URLs independent of its host.
+// Read only JSON through the subdomain. Both scripts use the public COG URLs.
 export async function readCatalogues(siteURL: URL, publicRoot: string, signal: AbortSignal) {
   const response = await fetch(siteURL, { cache: 'no-cache', signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]) });
   if (!response.ok) throw new Error(`Site manifest returned HTTP ${response.status}`);
@@ -71,9 +74,13 @@ export function buildRequest({ ids, bounds, start, end }: Selection, dates: Peri
   const notes: string[] = [];
   const days = (Date.parse(end) - Date.parse(start)) / dayMs + 1;
   if (!catalogue) {
+    if (ids.some(id => !hrdpsVariables.some(v => v.id === id))) {
+      return { error: 'Choose variables available in the HRDPS archive.' };
+    }
     if (!hrdpsDomain.intersectsExtent(bounds)) return outside;
     if (!fromExtent(bounds).getCoordinates()[0].every(point => hrdpsDomain.intersectsCoordinate(point))) notes.push(partial);
-    return { code: hrdpsSnippet(ids, bounds, start, end), count: 24 * days * ids.length, notes };
+    return { code: hrdpsSnippet(ids, bounds, start, end), rCode: hrdpsRSnippet(ids, bounds, start, end),
+      count: 24 * days * ids.length, notes };
   }
 
   const assets = [];
@@ -107,5 +114,5 @@ export function buildRequest({ ids, bounds, start, end }: Selection, dates: Peri
   const plan = catalogue.domain && planExport({
     source: 'snowcast', project: catalogue.domain.id, bounds, fields,
   }, clippedSize(assets[0], bounds), times.size, assets.length);
-  return { code: cogSnippet(assets, bounds), count: assets.length, notes, plan };
+  return { code: cogSnippet(assets, bounds), rCode: cogRSnippet(assets, bounds), count: assets.length, notes, plan };
 }

@@ -99,7 +99,7 @@ def plan(request: dict) -> tuple[int, int]:
             raise Invalid("Select at least one time per GeoMet field.")
         calls += len(times) + int(prior is not None)
         if calls > MAX_WCS:
-            raise Invalid(f"Download with Python for more than {MAX_WCS} GeoMet requests.")
+            raise Invalid(f"Download with Python or R for more than {MAX_WCS} GeoMet requests.")
         for stamp in times:
             _seconds(stamp)
         if times != sorted(set(times)) or (run and times[0] < run):
@@ -162,7 +162,7 @@ def _tile(opener, request, coverage, stamp, lat, lon):
 def write(request: dict, target: Path, progress: Callable[[], None]) -> None:
     """Stream a validated selection into the worker's private output file."""
     if plan(request)[0] > MAX_BYTES:
-        raise Invalid("This GeoMet subset exceeds 25 MiB. Reduce the region or use Python.")
+        raise Invalid("This GeoMet subset exceeds 25 MiB. Reduce the region or use Python or R.")
 
     import netCDF4
     import numpy as np

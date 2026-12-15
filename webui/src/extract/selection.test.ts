@@ -63,7 +63,7 @@ describe('SnowCast data selection', () => {
     expect(select({ ids: ['swe'], end: dates.min }).count).toBe(1);
   });
 
-  it('rejects incompatible grids before generating Python', () => {
+  it('rejects incompatible grids before generating either script', () => {
     const data = catalogue();
     data.variables[1].assets[0].transform[2] += .05;
     expect(buildRequest(request, dates, data).error).toMatch(/grid/i);
@@ -76,6 +76,7 @@ describe('SnowCast data selection', () => {
     const result = select(overrides);
     expect(result.error).toBeTruthy();
     expect(result.code).toBeUndefined();
+    expect(result.rCode).toBeUndefined();
   });
 
   it('distinguishes the complete grid from a region crossing its edge', () => {
@@ -86,14 +87,15 @@ describe('SnowCast data selection', () => {
     expect(select({ ...oneDay, bounds: [-111.11, 50.52, -109, 52] }).plan?.bytes).toBe(12 * 15 * 2 * 4);
   });
 
-  it('keeps Python available for a sparse grid beyond the server budget', () => {
+  it('keeps both scripts available for a sparse grid beyond the server budget', () => {
     const data = catalogue();
     data.variables[0].assets.pop();
     for (const v of data.variables) {
       v.assets[0].transform = [.01, 0, -125, 0, -.01, 60];
       v.assets[0].shape = [1200, 1500];
     }
-    const { code, plan } = buildRequest({ ...request, bounds }, dates, data);
+    const { code, rCode, plan } = buildRequest({ ...request, bounds }, dates, data);
+    expect(rCode).toContain('snowcast.nc');
     expect(code).toContain('snowcast.nc');
     expect(plan?.bytes).toBe(1200 * 1500 * 2 * 2 * 4);
     expect(plan?.reason).toContain('25 MiB');
@@ -105,6 +107,10 @@ describe('SnowCast data selection', () => {
     const result = buildRequest({ ...request, ids: ['swe'], bounds: [-104, 50, -103, 52] }, dates, data);
     expect(result.error).toMatch(/outside/i);
   });
+});
+
+it('withholds both scripts for a stale variable from another source', () => {
+  expect(buildRequest(request, dates)).toEqual({ error: expect.stringContaining('HRDPS archive') });
 });
 
 it('uses the curved continental HRDPS grid and counts hourly fields by UTC day', () => {
