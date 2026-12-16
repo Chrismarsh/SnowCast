@@ -11,14 +11,15 @@ const endpoint = '**/api/exports';
 const job = { id: 'a'.repeat(32), done: 0, total: 2 };
 const directDownload = (page: Page) => page.getByRole('button', { name: 'Download NetCDF', exact: true });
 
-const sourcePicker = (page: Page) => page.getByRole('button', { name: 'Data source', exact: true });
-const menu = (page: Page) => page.getByRole('dialog', { name: 'Choose a dataset' });
+const sourcePicker = (page: Page) => page.getByRole('region', { name: 'Choose a dataset' });
+const selection = (page: Page) => page.getByRole('status', { name: 'Data source' });
 
 async function choose(page: Page, id: string) {
-  await sourcePicker(page).click();
-  await menu(page).locator('[data-cat="All datasets"]').click();
-  await menu(page).locator(`[data-dataset="${id}"]`).click();
-  await expect(menu(page)).toBeHidden();
+  const picker = sourcePicker(page);
+  await picker.locator('[data-cat="All datasets"]').click();
+  const choice = picker.locator(`[data-dataset="${id}"]`);
+  await choice.click();
+  await expect(choice).toHaveAttribute('aria-pressed', 'true');
 }
 
 async function preview(page: Page, language: 'Python' | 'R') {
@@ -203,8 +204,7 @@ test('pairs each NWP source with its coverage and opens the HPFX archive', async
   await page.route(endpoint, route => route.fulfill({ json: { enabled: true } }));
   await page.goto('/extract/?demo');
   await expect(directDownload(page)).toBeEnabled();
-  await sourcePicker(page).click();
-  const picker = menu(page);
+  const picker = sourcePicker(page);
   await picker.locator('[data-cat="NWP"]').click();
   await expect(picker.getByText('Temporal coverage', { exact: true })).toBeVisible();
   const row = picker.locator('.result').filter({ has: page.locator('[data-dataset="GeoMet:HRDPS"]') });
@@ -227,21 +227,58 @@ test('pairs each NWP source with its coverage and opens the HPFX archive', async
   await expect(directDownload(page)).toBeEnabled();
 });
 
+test('the source list stays open above the variables while comparing datasets', async ({ page }) => {
+  await mockGeoMet(page);
+  await page.goto('/extract/?demo');
+  const picker = sourcePicker(page);
+  const search = picker.getByRole('searchbox');
+  await expect(search).toBeInViewport();
+  await expect(selection(page)).toContainText('Western Cordillera');
+  await picker.getByRole('link', { name: 'Skip to selection' }).press('Enter');
+  await expect(selection(page)).toBeFocused();
+  await search.fill('forecast');
+  await picker.locator('[data-cat="NWP"]').click();
+  await picker.locator('[data-source="GeoMet"]').click();
+  for (const model of ['HRDPS', 'GDPS']) {
+    const option = picker.locator(`[data-dataset="GeoMet:${model}"]`);
+    await option.click();
+    await expect(page.getByRole('heading', { name: model + ' variables' })).toBeVisible();
+    await page.getByRole('searchbox', { name: 'Filter variables' }).focus();
+    await expect(option).toHaveAttribute('aria-pressed', 'true');
+    await expect(search).toHaveValue('forecast');
+    await expect(picker.locator('[data-cat="NWP"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(picker.locator('[data-source="GeoMet"]')).toHaveAttribute('aria-pressed', 'true');
+  }
+  const box = (await picker.boundingBox())!;
+  expect((await page.locator('.fields').boundingBox())!.y).toBeGreaterThanOrEqual(box.y + box.height);
+  await search.fill('no such dataset xyz');
+  await expect(selection(page)).toContainText('GDPS');
+  await picker.getByRole('button', { name: 'Show selected' }).click();
+  await expect(search).toHaveValue('');
+  await expect(picker.locator('[data-dataset="GeoMet:GDPS"]')).toBeFocused();
+});
+
 test('mobile keyboard search passes the matching field to the variable list', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 710 });
   await mockGeoMet(page);
   await page.goto('/extract/?demo');
-  await sourcePicker(page).press('ArrowDown');
-  const search = menu(page).getByRole('searchbox');
-  await expect(search).toBeFocused();
+  const search = sourcePicker(page).getByRole('searchbox');
+  await expect(sourcePicker(page).locator('[data-dataset="snowcast:western-cordillera"]')).toBeInViewport();
+  await expect(sourcePicker(page).locator('[data-cat="Land & snow"]')).toBeInViewport({ ratio: 1 });
+  await expect(sourcePicker(page).getByRole('button', { name: 'Show selected' })).toBeInViewport({ ratio: 1 });
+  await expect(search).toBeInViewport();
   await search.fill('HRDPS.CONTINENTAL_WD_40m');
-  await expect(menu(page).locator('[data-dataset]')).toHaveCount(1);
-  expect(await menu(page).evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(320);
+  await expect(sourcePicker(page).locator('[data-dataset]')).toHaveCount(1);
+  expect(await sourcePicker(page).evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(320);
   await search.press('ArrowDown');
-  const match = menu(page).locator('[data-dataset="GeoMet:HRDPS"]');
+  const match = sourcePicker(page).locator('[data-dataset="GeoMet:HRDPS"]');
   await expect(match).toBeFocused();
   await match.press('Enter');
-  await expect(menu(page)).toBeHidden();
+  await expect(match).toHaveAttribute('aria-pressed', 'true');
+  await expect(search).toHaveValue('HRDPS.CONTINENTAL_WD_40m');
+  await expect(search).toBeInViewport();
+  await match.press('Escape');
+  await expect(search).toBeFocused();
   const variables = page.locator('.groups input');
   await expect(variables).toHaveCount(1);
   await expect(variables).toHaveValue('HRDPS.CONTINENTAL_WD_40m');
@@ -254,9 +291,8 @@ test('mobile keyboard search passes the matching field to the variable list', as
 
 test('climate fields are paged and searchable beyond the initial page', async ({ page }) => {
   await page.goto('/extract/?demo');
-  await sourcePicker(page).click();
-  await menu(page).locator('[data-cat="Climate"]').click();
-  const scenarios = menu(page).getByRole('button', { name: /^CMIP6 · .*GeoMet Climate/ });
+  await sourcePicker(page).locator('[data-cat="Climate"]').click();
+  const scenarios = sourcePicker(page).getByRole('button', { name: /^CMIP6 · .*GeoMet Climate/ });
   await expect(scenarios).toContainText('1900–2100');
   await scenarios.click();
   const variables = page.locator('.groups input');
@@ -271,9 +307,8 @@ test('climate fields are paged and searchable beyond the initial page', async ({
 
 test('point collections link to the GeoMet API using the selected box', async ({ page }) => {
   await page.goto('/extract/?demo');
-  await sourcePicker(page).click();
-  await menu(page).getByRole('searchbox').fill('hydrometric-stations');
-  await menu(page).getByRole('button', { name: /^HYDAT · .*GeoMet API/ }).click();
+  await sourcePicker(page).getByRole('searchbox').fill('hydrometric-stations');
+  await sourcePicker(page).getByRole('button', { name: /^HYDAT · .*GeoMet API/ }).click();
   await page.getByRole('checkbox', { name: /hydrometric-stations/ }).check();
   const link = page.locator('a[href^="https://api.weather.gc.ca/collections/hydrometric-stations/items?"]');
   await expect(link).toBeVisible();
@@ -414,15 +449,13 @@ test('retry keeps the current project when an earlier catalogue recovers', async
   const west = '**/demo-site/data/western-cordillera/catalog.json';
   await page.route(west, route => route.fulfill({ status: 503 }));
   await page.goto('/extract/?demo');
-  const selector = sourcePicker(page);
+  const selector = selection(page);
   await expect(selector).toContainText('Trail Valley Creek');
   await page.getByRole('button', { name: 'Latest day' }).click();
   const code = await page.locator('aside pre').textContent();
   await page.unroute(west);
   await page.getByRole('button', { name: 'Retry' }).click();
-  await selector.click();
-  await expect(menu(page).locator('[data-dataset^="snowcast:"]')).toHaveCount(3);
-  await page.keyboard.press('Escape');
+  await expect(sourcePicker(page).locator('[data-dataset^="snowcast:"]')).toHaveCount(3);
   await expect(selector).toContainText('Trail Valley Creek');
   await expect(page.locator('aside pre')).toHaveText(code!);
 });

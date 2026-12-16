@@ -222,7 +222,7 @@
 <dialog bind:this={help} aria-label="How to use">
   <div class="row"><h2>How to use</h2><button class="link" aria-label="Close help" onclick={() => help.close()}>Close</button></div>
   <ol>
-    <li>Open the dataset list and filter by source or category. Search by model, variable, height or ID. Choose a source beside its coverage dates.</li>
+    <li>Filter the dataset list by source or category. Search by model, variable, height or ID. Choose a source beside its coverage dates. The list stays open above the variables.</li>
     <li>Select variables or a land modelling preset. CHM adds wind direction to the seven LSM forcing fields. Set your model’s wind height to match.</li>
     <li>Where regional selection is available, expand the map, drag the box or draw a new one. You can enter WGS84 coordinates below the map. Use negative longitudes west of Greenwich. The map sets download bounds only.</li>
     <li>Choose the inclusive UTC dates or forecast run and times. Some products have different dates by field or station. On desktop, drag the divider to resize the sidebar. Double-click to reset.</li>

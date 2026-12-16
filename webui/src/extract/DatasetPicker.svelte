@@ -9,159 +9,159 @@
   } = $props();
   const id = $props.id();
   const sources = [allSources, 'GeoMet', 'HPFX', 'SnowCast', 'Datamart'];
-  let anchor: HTMLDivElement;
-  let trigger: HTMLButtonElement;
-  let menu = $state<HTMLDivElement>()!;
+  let catalogue: HTMLElement;
+  let categories: HTMLDivElement;
   let search = $state<HTMLInputElement>()!;
   let list = $state<HTMLDivElement>()!;
-  let open = $state(false);
   let filter = $state('');
   let source = $state(allSources);
-  let category = $state(allDatasets);
+  // Follow the initial SnowCast project as it loads, until the user chooses a category.
+  let category = $state<string>();
   const results = $derived(searchDatasets(datasets, sections, source, filter));
-  const active = $derived(results.counts[category] ? category : allDatasets);
+  const requested = $derived(category ?? dataset?.cat ?? allDatasets);
+  const active = $derived(results.counts[requested] ? requested : allDatasets);
   const rows = $derived(results.rows.filter(r => active === allDatasets || r.dataset.cat === active));
 
-  async function show() {
+  // On narrow screens the category buttons form a horizontally scrolling strip.
+  $effect(() => {
+    const current = categories.querySelector<HTMLElement>(`[data-cat="${active}"]`);
+    if (current && (current.offsetLeft < categories.scrollLeft ||
+        current.offsetLeft + current.offsetWidth > categories.scrollLeft + categories.clientWidth)) {
+      categories.scrollLeft = current.offsetLeft - (categories.clientWidth - current.offsetWidth) / 2;
+    }
+  });
+
+  // Scroll just the results, leaving the document and any user-chosen filters alone.
+  const selectedId = $derived(dataset?.id);
+  $effect(() => {
+    if (!selectedId) return;
+    const selected = list.querySelector<HTMLElement>('.selected');
+    if (selected && (selected.offsetTop < list.scrollTop ||
+        selected.offsetTop + selected.offsetHeight > list.scrollTop + list.clientHeight)) {
+      const heading = list.querySelector<HTMLElement>('.subtitle');
+      list.scrollTop = selected.offsetTop - (heading?.offsetHeight ?? 0);
+    }
+  });
+
+  async function showSelected() {
     filter = '';
     source = allSources;
-    category = dataset?.cat ?? allDatasets;
-    open = true;
+    category = undefined;
     await tick();
-    if (!open) return;
-    search.focus({ preventScroll: true });
-    menu.querySelector('[data-cat][aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    const selected = list.querySelector<HTMLElement>('.selected');
-    if (selected) list.scrollTop = selected.offsetTop - 70;
-    if (getComputedStyle(menu).position !== 'fixed' && menu.getBoundingClientRect().bottom > innerHeight) {
-      trigger.scrollIntoView({ block: 'start' });
-    }
-  }
-
-  function close() {
-    open = false;
-    trigger.focus({ preventScroll: true });
-  }
-
-  function outside(event: Event) {
-    if (open && !event.composedPath().includes(anchor)) open = false;
+    const selected = list.querySelector<HTMLButtonElement>('[data-dataset][aria-pressed=true]');
+    (selected ?? search).focus();
   }
 
   function shortcuts(event: KeyboardEvent) {
-    if (event.isComposing || !anchor.contains(event.target as Node)) return;
-    if (!open) {
-      if (event.key === 'ArrowDown') { event.preventDefault(); void show(); }
+    if (event.isComposing || !catalogue.contains(event.target as Node)) return;
+    if (event.key === 'Escape' && event.target !== search) {
+      event.preventDefault();
+      search.focus();
       return;
     }
-    if (event.key === 'Escape') { event.preventDefault(); close(); return; }
-    const buttons = [...list.querySelectorAll<HTMLButtonElement>('button[data-dataset]')];
     if (event.key === 'Enter' && event.target === search) {
       event.preventDefault();
-      buttons[0]?.click();
+      list.querySelector<HTMLButtonElement>('button[data-dataset]')?.click();
     }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') &&
+        (event.target === search || list.contains(event.target as Node))) {
       event.preventDefault();
+      const buttons = [...list.querySelectorAll<HTMLButtonElement>('button[data-dataset]')];
       const index = buttons.indexOf(event.target as HTMLButtonElement);
       (buttons[index + (event.key === 'ArrowDown' ? 1 : -1)] ?? search).focus();
     }
   }
 </script>
 
-<svelte:window onkeydown={shortcuts} onpointerdown={outside} onfocusin={outside}/>
+<svelte:window onkeydown={shortcuts}/>
 
-<div class="title">
-  <h2>Choose a dataset</h2>
-  <button class="link" onclick={onabout}>About the sources</button>
-</div>
-<div class="anchor" bind:this={anchor}>
-  <button class="trigger" bind:this={trigger} aria-label="Data source" aria-haspopup="dialog"
-    aria-describedby={dataset && id + '-key ' + id + '-name ' + id + '-source'}
-    aria-controls={open ? id : undefined} aria-expanded={open} onclick={() => open ? close() : show()}>
-    {#if dataset}
-      <b id={id + '-key'}>{dataset.key}</b><span class="name" id={id + '-name'}>{dataset.name}</span>
-      <span class="meta" id={id + '-source'}>{dataset.res}<strong>{dataset.source}</strong></span>
-    {:else}
-      Choose a dataset
-    {/if}
-    <span class="chevron"></span>
-  </button>
-
-  {#if open}
-    <div {id} class="catalogue" bind:this={menu} role="dialog" aria-label="Choose a dataset">
-      <div class="filters">
-        <input type="search" bind:this={search} aria-label="Search datasets, variables or IDs"
-          placeholder="Search datasets, variables or IDs" value={filter} oninput={event => {
-            filter = event.currentTarget.value;
-            category = filter.trim() ? allDatasets : dataset?.cat ?? allDatasets;
-            list.scrollTop = 0;
-          }}/>
-        <div class="providers" role="group" aria-label="Filter by source">
-          {#each sources as s}
-            <button data-source={s} aria-pressed={source === s}
-              onclick={() => { source = s; list.scrollTop = 0; }}>{s}</button>
-          {/each}
-        </div>
-      </div>
-      <div class="browse">
-        <div class="categories" role="group" aria-label="Category">
-          <div class="caption">Category</div>
-          {#each [allDatasets, ...Object.keys(sections)] as cat (cat)}
-            {#if cat === allDatasets || results.counts[cat]}
-              <button data-cat={cat} aria-pressed={active === cat}
-                onclick={() => { category = cat; list.scrollTop = 0; }}>
-                {cat}<span>{results.counts[cat]}</span>
-              </button>
-            {/if}
-          {/each}
-        </div>
-        <div class="results">
-          <div class="heading">
-            <strong>{sections[active] ?? (filter.trim() ? 'Search results' : allDatasets)}</strong>
-            <span role="status">{rows.length} {rows.length === 1 ? 'dataset' : 'datasets'}</span>
-          </div>
-          <div class="columns caption">
-            <span>Dataset</span><span>Grid</span><span>Temporal coverage</span><span>Source</span>
-          </div>
-          <div class="list" bind:this={list}>
-            {#each rows as row, index (row.dataset.row)}
-              {@const d = row.dataset}
-              {@const selected = row.choices.some(c => c.dataset.id === dataset?.id)}
-              {#if active === allDatasets && rows[index - 1]?.dataset.cat !== d.cat}
-                <div class="subtitle">{d.cat}</div>
-              {/if}
-              <div class="result" class:selected>
-                <div class="label"><b>{d.key}</b> {d.name}</div>
-                <span class="grid">{d.res || '—'}</span>
-                <div class="options">
-                  {#each row.choices as option, i (option.dataset.id)}
-                    {@const item = option.dataset}
-                    {@const coverage = item.coverage}
-                    {@const lead = coverage.lead ? ' · up to ' + coverage.lead + ' ahead' : ''}
-                    <button data-dataset={item.id} aria-pressed={item.id === dataset?.id}
-                      class:rowDefault={selected ? item.id === dataset?.id : i === 0}
-                      aria-label={[item.key, item.name, item.source, item.res, coverage.short + lead].filter(Boolean).join(' · ')}
-                      title={coverage.detail} onclick={() => { close(); onchoose(item, option.filter); }}>
-                      <span class="period"><span>{coverage.short}</span>
-                        {#if coverage.lead}<span class="lead">+{coverage.lead}</span>{/if}
-                      </span>
-                      <span class="service">{item.tag}</span>
-                    </button>
-                  {/each}
-                </div>
-              </div>
-            {:else}
-              <div class="empty">No datasets match your search.
-                <button class="link" onclick={show}>Clear search and filters</button>
-              </div>
-            {/each}
-          </div>
-        </div>
-      </div>
-      <div class="foot">
-        <span>Dates vary by field. + shows the maximum forecast lead. HPFX spans 0–40 m.</span>
-        <button class="link" onclick={close}>Close</button>
+<section bind:this={catalogue} aria-labelledby={id}>
+  <div class="title">
+    <h2 {id}>Choose a dataset</h2>
+    <a class="skip" href="#selection">Skip to selection</a>
+    <button class="link" onclick={onabout}>About the sources</button>
+  </div>
+  <div class="catalogue">
+    <div class="filters">
+      <input type="search" bind:this={search} aria-label="Search datasets, variables or IDs"
+        placeholder="Search datasets, variables or IDs" value={filter} oninput={event => {
+          filter = event.currentTarget.value;
+          category = filter.trim() ? allDatasets : undefined;
+          list.scrollTop = 0;
+        }}/>
+      <div class="providers" role="group" aria-label="Filter by source">
+        {#each sources as s}
+          <button data-source={s} aria-pressed={source === s}
+            onclick={() => { source = s; list.scrollTop = 0; }}>{s}</button>
+        {/each}
       </div>
     </div>
+    <div class="browse">
+      <div class="categories" bind:this={categories} role="group" aria-label="Category">
+        <div class="caption">Category</div>
+        {#each [allDatasets, ...Object.keys(sections)] as cat (cat)}
+          {#if cat === allDatasets || results.counts[cat]}
+            <button data-cat={cat} aria-pressed={active === cat}
+              onclick={() => { category = cat; list.scrollTop = 0; }}>
+              {cat}<span>{results.counts[cat]}</span>
+            </button>
+          {/if}
+        {/each}
+      </div>
+      <div class="results">
+        <div class="heading">
+          <strong>{sections[active] ?? (filter.trim() ? 'Search results' : allDatasets)}</strong>
+          <span role="status">{rows.length} {rows.length === 1 ? 'dataset' : 'datasets'}</span>
+        </div>
+        <div class="columns caption">
+          <span>Dataset</span><span>Grid</span><span>Temporal coverage</span><span>Source</span>
+        </div>
+        <div class="list" bind:this={list}>
+          {#each rows as row, index (row.dataset.row)}
+            {@const d = row.dataset}
+            {@const selected = row.choices.some(c => c.dataset.id === dataset?.id)}
+            {#if active === allDatasets && rows[index - 1]?.dataset.cat !== d.cat}
+              <div class="subtitle">{d.cat}</div>
+            {/if}
+            <div class="result" class:selected>
+              <div class="label"><b>{d.key}</b> {d.name}</div>
+              <span class="grid">{d.res || '—'}</span>
+              <div class="options">
+                {#each row.choices as option, i (option.dataset.id)}
+                  {@const item = option.dataset}
+                  {@const coverage = item.coverage}
+                  {@const lead = coverage.lead ? ' · up to ' + coverage.lead + ' ahead' : ''}
+                  <button data-dataset={item.id} aria-pressed={item.id === dataset?.id}
+                    class:rowDefault={selected ? item.id === dataset?.id : i === 0}
+                    aria-label={[item.key, item.name, item.source, item.res, coverage.short + lead].filter(Boolean).join(' · ')}
+                    title={coverage.detail} onclick={() => onchoose(item, option.filter)}>
+                    <span class="period"><span>{coverage.short}</span>
+                      {#if coverage.lead}<span class="lead">+{coverage.lead}</span>{/if}
+                    </span>
+                    <span class="service">{item.tag}</span>
+                  </button>
+                {/each}
+              </div>
+            </div>
+          {:else}
+            <div class="empty">No datasets match your search.
+              <button class="link" onclick={showSelected}>Clear search and filters</button>
+            </div>
+          {/each}
+        </div>
+      </div>
+    </div>
+    <div class="foot">
+      <span>Dates vary by field. + shows the maximum forecast lead. HPFX spans 0–40 m.</span>
+      {#if dataset}<button class="link" onclick={showSelected}>Show selected</button>{/if}
+    </div>
+  </div>
+</section>
+
+<div class="selection" id="selection" tabindex="-1" aria-label="Data source" role="status">
+  {#if dataset}
+    <b>{dataset.key}</b><span class="name">{dataset.name}</span>
+    <span class="meta">{dataset.res}<strong>{dataset.source}</strong></span>
   {/if}
 </div>
 
@@ -171,39 +171,26 @@
   }
   h2 { font-size: 27px; letter-spacing: -.9px; }
   .link { color: var(--teal); font-size: 13.5px; font-weight: 700; letter-spacing: -.12px; white-space: nowrap; }
-  .anchor { position: relative; margin-top: 19px; }
-  .anchor * { min-width: 0; }
-  .anchor button:hover { filter: none; }
-  .trigger:hover { border-color: var(--teal); }
-  .trigger {
-    width: 100%; height: 57px; justify-content: start; padding: 0 18px; text-align: left; gap: 16px;
-    border: 1px solid var(--ui-border-strong, #b6cbd0); border-radius: 7px; background: var(--panel);
-    font-size: 16px; font-weight: 500;
+  .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .selection {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 15px;
+    margin-top: 18px; font-size: 15px; overflow-wrap: anywhere;
   }
-  .trigger[aria-expanded=true], .trigger:focus-visible, input:focus {
+  .selection b { font: 800 18px Manrope, sans-serif; letter-spacing: -.4px; }
+  .meta { margin-left: auto; color: var(--muted); font-size: 14px; }
+  .meta strong { margin-left: 14px; color: var(--teal); }
+  .catalogue * { min-width: 0; }
+  .catalogue button:hover { filter: none; }
+  input:focus {
     outline: 0; border-color: var(--teal); box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--teal) 11%, transparent);
   }
-  .trigger b { font: 800 18px Manrope, sans-serif; letter-spacing: -.4px; flex-shrink: 0; }
-  .name {
-    padding-left: 16px; border-left: 1px solid var(--border); white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
-  }
-  .meta { flex-shrink: 0; margin-left: auto; color: var(--muted); font-size: 14.5px; white-space: nowrap; }
-  .meta strong { margin-left: 14px; color: var(--teal); }
-  .chevron {
-    width: 9px; height: 9px; border: solid currentColor; border-width: 0 1.8px 1.8px 0;
-    transform: rotate(45deg); margin: -4px 2px 0 4px; flex-shrink: 0;
-  }
-  [aria-expanded=true] .chevron { transform: rotate(-135deg); margin-top: 4px; }
   .catalogue {
     --secondary: var(--ui-text-secondary, #4d636a);
-    position: absolute; z-index: 6; top: calc(100% + 8px); left: 0;
-    width: max(100%, min(820px, 91vw)); container-type: inline-size;
+    container-type: inline-size; margin-top: 15px;
     background: var(--panel); border: 1px solid var(--ui-border, #c4d4d7); border-radius: 10px;
-    box-shadow: 0 10px 34px var(--ui-shadow, #16383b20), 0 2px 6px #1b434811;
-    overflow: hidden; display: flex; flex-direction: column; max-height: calc(100dvh - 94px);
+    overflow: hidden;
   }
-  .filters { padding: 17px 20px; border-bottom: 1px solid var(--border); gap: 20px; flex: none; }
+  .filters { padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 20px; flex: none; }
   input {
     flex: 1; height: 42px; background: var(--panel); border: 1px solid var(--ui-border-strong, #c7d5d9);
     border-radius: 6px; padding: 0 14px; font-size: 14.5px; font-weight: 450;
@@ -221,20 +208,20 @@
   .providers button:hover, .providers [aria-pressed=true] { color: var(--teal); }
   .browse {
     display: grid; grid-template-columns: 225px minmax(0, 1fr); min-height: 0;
-    height: clamp(340px, calc(100dvh - 416px), 565px);
+    height: clamp(285px, 35dvh, 435px);
   }
   .categories, .list {
-    overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+    overflow: auto; scrollbar-width: thin;
     scrollbar-color: var(--ui-border-strong, #b2c6c8) transparent;
   }
   .categories {
-    display: flex; flex-direction: column; gap: 2px; padding: 18px 11px 10px;
+    position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 9px 8px;
     border-right: 1px solid var(--border); background: var(--ui-surface-soft, #f6f9f9);
   }
   .caption { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 1px; }
   .categories .caption { padding-left: 12px; margin-bottom: 8px; }
   .categories button {
-    flex: none; justify-content: space-between; height: 34px; border-radius: 5px; padding: 0 12px;
+    flex: none; justify-content: space-between; height: 31px; border-radius: 5px; padding: 0 12px;
     color: var(--ui-text-secondary, #344e54); font-size: 14px; font-weight: 500; white-space: nowrap;
   }
   .categories span { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -246,7 +233,7 @@
   .categories [aria-pressed=true] { background: var(--ui-selected, #dcefed); color: var(--teal); font-weight: 700; }
   .categories [aria-pressed=true] span { color: inherit; }
   .results { display: flex; flex-direction: column; min-height: 0; }
-  .heading { margin: 17px 22px 13px; }
+  .heading { margin: 12px 22px 9px; }
   .heading strong { font: 800 17px Manrope, sans-serif; letter-spacing: -.3px; }
   .heading span { font-size: 13px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
   .columns, .result {
@@ -293,7 +280,8 @@
   button:is(:hover,:focus-visible) .period { color: var(--teal); }
   .options [aria-pressed=true] .service { background: var(--action); border-color: var(--action); color: white; }
   .empty { display: grid; gap: 10px; text-align: center; padding: 38px 0; }
-  .foot { padding: 6px 21px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); min-height: 47px; flex: none; }
+  .foot { padding: 6px 21px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); min-height: 39px; flex: none; }
+  .foot .link { flex-shrink: 0; min-height: 28px; }
 
   @container (max-width: 880px) {
     .browse { grid-template-columns: 204px minmax(0,1fr); }
@@ -306,7 +294,7 @@
   @container (max-width: 798px) {
     .filters { flex-wrap: wrap; gap: 8px; padding: 12px; }
     input { flex-basis: 100%; }
-    .browse { display: flex; flex-direction: column; flex: 1; }
+    .browse { display: flex; flex-direction: column; height: clamp(315px, 41dvh, 435px); }
     .categories { flex-direction: row; flex: none; padding: 6px 8px; gap: 5px; background: var(--panel); border: 0; }
     .categories .caption, .categories button:first-of-type::after { display: none; }
     .categories button { gap: 6px; padding: 0 9px; height: 32px; font-size: 13px; }
@@ -345,6 +333,8 @@
     .service { height: 28px; font-size: 11.5px; }
   }
   @container (max-width: 350px) {
+    .filters { padding: 8px; }
+    .providers { grid-template-columns: 1.38fr .99fr .76fr 1.2fr 1.2fr; }
     .columns, .result { --service: 74px; }
     .lead, .providers button { font-size: 11px; }
     .result { font-size: 11.5px; }
@@ -353,21 +343,8 @@
     .title { flex-wrap: wrap; gap: 6px; }
     h2 { font-size: 21px; }
     .link { font-size: 12.5px; }
-    .anchor { margin-top: 14px; }
-    .trigger { height: auto; min-height: 63px; flex-wrap: wrap; gap: 4px 9px; padding: 10px 36px 10px 13px; position: relative; }
-    .trigger b { font-size: 16px; }
-    .name { border: 0; padding-left: 0; font-size: 13px; white-space: normal; }
-    .meta { font-size: 12px; flex-basis: 100%; }
-    .chevron { position: absolute; right: 15px; bottom: 26px; }
-  }
-  @media (max-width: 880px), (max-height: 540px) {
-    .catalogue { position: fixed; inset: 8px; width: auto; max-height: none; }
-    .browse { flex: 1; }
-    :global(body):has(.catalogue) { overflow: hidden; }
-  }
-  @media (max-height: 450px) {
-    .filters { padding: 4px 8px; gap: 4px; }
-    .foot { min-height: 30px; }
-    .heading { margin-block: 3px; }
+    .selection { font-size: 13px; gap: 4px 9px; }
+    .selection b { font-size: 16px; }
+    .meta { font-size: 12px; }
   }
 </style>
