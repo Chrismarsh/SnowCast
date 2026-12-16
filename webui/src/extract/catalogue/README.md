@@ -4,6 +4,14 @@ This inventory records public ECCC identifiers and descriptive labels reviewed
 on 16 December 2026. The picker adds SnowCast project catalogues at runtime
 and keeps the earlier Datamart HRDPS series as a separate choice.
 
+The data page shares the description and official documentation in
+[`productGuide.ts`](../productGuide.ts) across services with the same product
+key. Add an entry when introducing a new key. [`fieldGuide.ts`](../fieldGuide.ts)
+explains individual quantities and statistics, with tests for the land presets,
+climate layers and common identifiers. Check that a shared definition still
+applies to each level and statistic before adding a label. Fields without a
+definition show the dataset context and available metadata.
+
 - [Weather WCS](https://geo.weather.gc.ca/geomet?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities)
   and [Climate WCS](https://geo.weather.gc.ca/geomet-climate?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCapabilities)
   provide the coverage IDs in `weather.tsv` and `climate.tsv`. Matching WMS

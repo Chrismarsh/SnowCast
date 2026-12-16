@@ -2,6 +2,7 @@ import type { ProjectCatalogue } from '../lib/projects';
 import { geoFields, type GeoProduct } from './geometFields';
 import { hrdpsDates, hrdpsVariables } from './hrdps';
 import { dateKey, dayMs, period } from './selection';
+import { productGuide } from './productGuide';
 import manifest from './catalogue/products.json';
 import weather from './catalogue/weather.tsv?raw';
 import climate from './catalogue/climate.tsv?raw';
@@ -16,7 +17,7 @@ export type Dataset = {
   id: string; key: string; name: string; row: string; cat: string; res: string;
   provider: 'GeoMet' | 'SnowCast' | 'HPFX' | 'Datamart';
   source: string; tag: string; kind: string; url: string;
-  description: string; note?: string; keywords?: string; api?: boolean; family?: boolean;
+  description: string; documentation: string; note?: string; keywords?: string; api?: boolean; family?: boolean;
   coverage: { short: string; detail: string; lead?: string; fields?: Record<string, string> };
   vars: Field[]; bounds?: number[];
 };
@@ -59,7 +60,7 @@ function products() {
     const d: Dataset = {
       ...labels, id, key, row: item.row ?? id, source, kind, coverage, api, url, vars: [],
       provider: archive ? 'HPFX' : 'GeoMet', tag: archive ? 'HPFX' : api ? source : 'GeoMet',
-      description: archive ? 'HPFX · ' + kind + ' · Surface and heights through 40 m' : source + ' · ' + kind,
+      ...productGuide[key],
     };
     datasets.set(id, d);
   }
@@ -92,7 +93,8 @@ export function externalDatasets(index?: CoverageIndex, now = new Date()): Datas
     id: 'archive', row: 'archive', key: 'HRDPS', name: 'Recent archive · Hourly series', cat: 'NWP',
     source: 'Datamart', provider: 'Datamart', tag: 'Datamart', kind: 'GRIB2', res: '2.5 km',
     url: 'https://eccc-msc.github.io/open-data/msc-data/nwp_hrdps/readme_hrdps-datamart_en/',
-    description: 'ECCC Datamart · Native continental grid',
+    documentation: productGuide.HRDPS.documentation,
+    description: 'SnowCast joins hours 1–6 from successive High Resolution Deterministic Prediction System forecasts into an hourly series on the native continental grid.',
     coverage: { short: dateRange(periods.min, periods.max), detail: 'Complete days using hours 1–6 from successive runs.' },
     vars: hrdpsVariables.map(v => ({ id: v.id, name: v.title, group: 'Hourly forecasts', unit: v.unit })),
   };
@@ -138,7 +140,8 @@ export function snowcastDataset(project: ProjectCatalogue): Dataset {
     id: 'snowcast:' + id, row: 'snowcast:' + id, key: 'SnowCast', name, cat: 'Land & snow',
     source: 'SnowCast', provider: 'SnowCast', tag: 'SnowCast', kind: 'COG', url, vars,
     res: first?.projection === 'EPSG:4326' ? Number(Math.abs(first.transform[0]).toPrecision(3)) + '°' : '',
-    description: 'CHM model outputs · Cloud Optimized GeoTIFF', keywords: 'CHM ' + id,
+    description: 'SnowCast uses the Canadian Hydrological Model (CHM) to simulate how snow accumulates, moves and melts across the terrain. Each snapshot shows conditions at a specific time.',
+    documentation: 'https://snowcast.ca/v3/about.html', keywords: 'CHM ' + id,
     coverage: { short: dateRange(min, max), fields, detail: 'Published snapshots vary by field and can be daily or weekly.' },
   };
 }

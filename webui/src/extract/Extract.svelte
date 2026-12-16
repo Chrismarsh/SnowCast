@@ -143,11 +143,15 @@
       <DatasetPicker {datasets} {dataset} {sections} onchoose={choose} onabout={() => about.showModal()}/>
       {#if dataset}
         {@const timing = dataset.coverage}
+        <p class="dataset-description">
+          {dataset.description}
+          <a href={dataset.documentation} target="_blank" rel="noreferrer">Documentation</a>
+        </p>
         <div class="source-details">
           {#key choice}
             <details>
               <summary>{timing.lead ? 'Forecast runs' : 'Temporal coverage'} · {timing.short}{timing.lead ? ' · Up to ' + timing.lead + ' ahead' : ''}</summary>
-              <p>{timing.detail} {dataset.description}</p>
+              <p>{timing.detail}</p>
             </details>
           {/key}
           {#if alternate}
@@ -211,9 +215,19 @@
 
 <dialog bind:this={about} aria-label="About the sources">
   <div class="row"><h2>About the sources</h2><button class="link" onclick={() => about.close()}>Close</button></div>
-  <p>SnowCast serves CHM model outputs as Cloud Optimized GeoTIFFs. The picker reads each published project's catalogue and shows its earliest and latest snapshots.</p>
-  <p><a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/">GeoMet</a> provides regional subsets of weather and climate grids. The <a href="https://api.weather.gc.ca/collections">GeoMet API</a> also offers gridded collections and point observations.</p>
-  <p><a href="https://hpfx.collab.science.gc.ca/">HPFX</a> lists archived files and stations. This catalogue includes surface products and heights through 40 m. Datamart assembles an hourly HRDPS series from recent cycles. Native files can be large.</p>
+  <p>Some datasets are available from several sources. Each source has its own date range and download options.</p>
+  <dl class="source-guide">
+    <dt><a href="https://snowcast.ca/v3/about.html" target="_blank" rel="noreferrer">SnowCast</a></dt>
+    <dd>Explore experimental snow simulations from the Canadian Hydrological Model. The scripts read your region directly from Cloud Optimized GeoTIFFs.</dd>
+    <dt><a href="https://eccc-msc.github.io/open-data/msc-geomet/readme_en/" target="_blank" rel="noreferrer">GeoMet Weather and Climate</a></dt>
+    <dd>Environment and Climate Change Canada (ECCC) serves weather and climate grids through its Web Coverage Service (WCS). Request just the part of a grid that covers your region.</dd>
+    <dt><a href="https://api.weather.gc.ca/collections" target="_blank" rel="noreferrer">GeoMet API</a></dt>
+    <dd>Query individual ECCC collections. These include station observations, geographic features such as forecast zones, and gridded climate data.</dd>
+    <dt><a href="https://hpfx.collab.science.gc.ca/" target="_blank" rel="noreferrer">HPFX archive</a></dt>
+    <dd>Browse archived ECCC files, including station reports and model fields from the surface through 40 m. Scripts download whole files and clip supported grids locally.</dd>
+    <dt><a href="https://eccc-msc.github.io/open-data/msc-data/nwp_hrdps/readme_hrdps-datamart_en/" target="_blank" rel="noreferrer">MSC Datamart</a></dt>
+    <dd>Build an hourly series from recent HRDPS forecasts. The scripts download native GRIB2 files for the first six forecast hours of each run.</dd>
+  </dl>
   <p>Forecast dates refer to run times in UTC. The plus sign gives the maximum lead. Dates span all fields in a group and may include gaps. HPFX folder dates do not guarantee that every model, variable or cycle exists.</p>
   {#if index?.checked}<p>Coverage index checked {index.checked.slice(0, 10)} UTC. Older indexes use general availability labels.</p>{/if}
   <p><a href="https://eccc-msc.github.io/open-data/licence/readme_en/">ECCC data licence</a></p>
@@ -223,7 +237,7 @@
   <div class="row"><h2>How to use</h2><button class="link" aria-label="Close help" onclick={() => help.close()}>Close</button></div>
   <ol>
     <li>Filter the dataset list by source or category. Search by model, variable, height or ID. Choose a source beside its coverage dates. The list stays open above the variables.</li>
-    <li>Select variables or a land modelling preset. CHM adds wind direction to the seven LSM forcing fields. Set your model’s wind height to match.</li>
+    <li>Use Info beside a variable to check its meaning, units and source identifier. Select variables or a land modelling preset. CHM adds wind direction to the seven LSM forcing fields. Set your model’s wind height to match.</li>
     <li>Where regional selection is available, expand the map, drag the box or draw a new one. You can enter WGS84 coordinates below the map. Use negative longitudes west of Greenwich. The map sets download bounds only.</li>
     <li>Choose the inclusive UTC dates or forecast run and times. Some products have different dates by field or station. On desktop, drag the divider to resize the sidebar. Double-click to reset.</li>
     {#if direct}<li>Use Download NetCDF for small SnowCast and supported GeoMet selections, up to 25 MiB of uncompressed data and 60 GeoMet requests.</li>{/if}

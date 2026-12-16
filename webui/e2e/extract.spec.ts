@@ -194,6 +194,54 @@ async function mockGeoMet(page: Page) {
   });
 }
 
+test('source and field information can be read without changing a download', async ({ page }) => {
+  await page.goto('/extract/?demo');
+  await expect(page.locator('.dataset-description')).toContainText('Canadian Hydrological Model');
+  const script = page.locator('aside pre');
+  const original = await script.textContent();
+  await page.getByRole('button', { name: 'About the sources' }).click();
+  const sources = page.getByRole('dialog', { name: 'About the sources' });
+  await expect(sources).toContainText('Web Coverage Service');
+  await expect(sources).toContainText('HPFX archive');
+  await sources.getByRole('button', { name: 'Close' }).click();
+
+  const info = page.getByRole('button', { name: 'Info about Snow water equivalent' });
+  await info.press('Enter');
+  const details = page.getByRole('dialog', { name: 'Snow water equivalent' });
+  await expect(details).toContainText('melted');
+  await expect(details).toContainText('9–12 Nov 2026');
+  await expect(details.locator('code')).toHaveText('swe');
+  await page.keyboard.press('Escape');
+  await expect(info).toBeFocused();
+  await page.getByRole('button', { name: 'Info about Air temperature' }).click();
+  await page.getByRole('dialog', { name: 'Air temperature' }).getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('checkbox', { name: /Air temperature/ })).not.toBeChecked();
+  await expect(script).toHaveText(original!);
+});
+
+test('field details track the GeoMet export units and fit a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 710 });
+  await mockGeoMet(page);
+  await page.goto('/extract/?demo');
+  await choose(page, 'GeoMet:HRDPS');
+  await expect(page.locator('.dataset-description')).toContainText('High Resolution Deterministic Prediction System');
+  await page.getByLabel('Variable preset').selectOption('core10');
+  const info = page.getByRole('button', { name: 'Info about Incoming shortwave radiation' });
+  const details = page.getByRole('dialog', { name: 'Incoming shortwave radiation' });
+  await info.click();
+  await expect(details).toContainText('mean flux');
+  await expect(details.getByText('W/m²', { exact: true })).toBeVisible();
+  const link = new URL((await details.getByRole('link', { name: 'Grid metadata (XML)' }).getAttribute('href'))!);
+  expect(link.searchParams.get('REQUEST')).toBe('DescribeCoverage');
+  expect(link.searchParams.get('COVERAGEID')).toBe('HRDPS.CONTINENTAL_N4');
+  expect(await details.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await details.getByRole('button', { name: 'Close' }).click();
+  await page.getByLabel('Convert accumulations').uncheck();
+  await info.click();
+  await expect(details.getByText('J/m²', { exact: true })).toBeVisible();
+  await expect(details).not.toContainText('mean flux');
+});
+
 test('pairs each NWP source with its coverage and opens the HPFX archive', async ({ page }) => {
   await mockGeoMet(page);
   await page.route('**/coverage.json', route => route.fulfill({ json: {
@@ -217,6 +265,9 @@ test('pairs each NWP source with its coverage and opens the HPFX archive', async
   await picker.getByRole('button', { name: /^HRDPS · Continental forecast · HPFX/ }).click();
   await expect(directDownload(page)).toHaveCount(0);
   await expect(page.getByLabel('Clip to download area')).toBeChecked();
+  await page.locator('.field').first().getByRole('button').click();
+  await expect(page.getByRole('link', { name: 'Archive folder' })).toHaveAttribute('href', /model_hrdps/);
+  await page.keyboard.press('Escape');
   const code = page.locator('aside pre');
   await expect(code).toContainText('hpfx.collab.science.gc.ca');
   await expect(code).toContainText('model_hrdps/continental/2.5km');
@@ -310,6 +361,10 @@ test('point collections link to the GeoMet API using the selected box', async ({
   await sourcePicker(page).getByRole('searchbox').fill('hydrometric-stations');
   await sourcePicker(page).getByRole('button', { name: /^HYDAT · .*GeoMet API/ }).click();
   await page.getByRole('checkbox', { name: /hydrometric-stations/ }).check();
+  await page.getByRole('button', { name: /Info about Hydrometric Data - Monitoring Stations/ }).click();
+  await expect(page.getByRole('link', { name: 'Collection details' })).toHaveAttribute('href',
+    'https://api.weather.gc.ca/collections/hydrometric-stations?f=html');
+  await page.keyboard.press('Escape');
   const link = page.locator('a[href^="https://api.weather.gc.ca/collections/hydrometric-stations/items?"]');
   await expect(link).toBeVisible();
   await page.getByLabel('West', { exact: true }).fill('-118.75');

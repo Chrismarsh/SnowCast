@@ -17,6 +17,8 @@ describe('extract catalogue', () => {
     const levels = new Set<string>();
     for (const d of datasets) {
       expect(Object.hasOwn(sections, d.cat)).toBe(true);
+      expect(d.description, d.id).toBeTruthy();
+      expect(new URL(d.documentation).protocol, d.id).toBe('https:');
       expect(d.coverage.short && d.coverage.detail, d.id).toBeTruthy();
       expect(d.vars.length, d.id).toBeGreaterThan(0);
       expect(new Set(d.vars.map(v => v.id)).size, d.id).toBe(d.vars.length);

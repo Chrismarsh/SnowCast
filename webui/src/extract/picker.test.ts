@@ -6,7 +6,7 @@ const sections = { NWP: 'Numerical weather prediction', Hydrology: 'Hydrology' }
 const wind: Field = { id: 'HRDPS.CONTINENTAL_WD_40m', name: 'Wind direction at 40 m', group: 'Wind', level: '40 m' };
 const model: Dataset = {
   key: 'HRDPS', id: 'weather', name: 'Continental forecast', cat: 'NWP', row: 'NWP|hrdps', res: '2.5 km',
-  provider: 'GeoMet', source: 'GeoMet', tag: 'GeoMet', kind: 'WCS', url: '', description: '',
+  provider: 'GeoMet', source: 'GeoMet', tag: 'GeoMet', kind: 'WCS', url: '', description: '', documentation: '',
   vars: [wind], coverage: { short: 'Recent runs', detail: '' },
 };
 const archive: Dataset = { ...model, id: 'archive', provider: 'HPFX', source: 'HPFX', tag: 'HPFX', kind: 'GRIB2',

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import type { Dataset, Field, Preset } from './catalogue';
+  import FieldInfo from './FieldInfo.svelte';
   import { matchesField, tokenize } from './picker';
 
   let { dataset, presets, filter, ids = $bindable(), convert = $bindable(), canConvert }: {
@@ -40,6 +41,7 @@
   }
 
   let list: HTMLDivElement;
+  let info: FieldInfo;
   let open = $state(untrack(initialGroups));
   let limits = $state<Record<string, number>>({});
   function show(next: View, search = '') {
@@ -116,18 +118,23 @@
           <div class="options">
             {#each fields.slice(0, limit) as field (field.id)}
               {@const coverage = dataset.coverage.fields?.[field.id]}
-              <label title={coverage ? field.id + ' · ' + coverage : field.id}>
-                <input type="checkbox" value={field.id} checked={selected.has(field.id)} title={coverage}
-                  onchange={e => ids = e.currentTarget.checked ? [...ids, field.id] : ids.filter(id => id !== field.id)}/>
-                <span>{field.name}
-                  {#if (dataset.api || query.trim() || field.duplicate) && field.name !== field.id}
-                    <small>{field.id}</small>
+              <div class="field">
+                <label title={coverage ? field.id + ' · ' + coverage : field.id}>
+                  <input type="checkbox" value={field.id} checked={selected.has(field.id)} title={coverage}
+                    onchange={e => ids = e.currentTarget.checked ? [...ids, field.id] : ids.filter(id => id !== field.id)}/>
+                  <span>{field.name}
+                    {#if (dataset.api || query.trim() || field.duplicate) && field.name !== field.id}
+                      <small>{field.id}</small>
+                    {/if}
+                  </span>
+                  {#if field.unit}
+                    <span class="unit">{canConvert && convert && field.processing === 'energy' ? 'W/m²' : field.unit}</span>
                   {/if}
-                </span>
-                {#if field.unit}
-                  <span class="unit">{canConvert && convert && field.processing === 'energy' ? 'W/m²' : field.unit}</span>
-                {/if}
-              </label>
+                </label>
+                <button class="info" aria-haspopup="dialog" onclick={() => info.show(field)}>
+                  Info<span class="visually-hidden"> about {field.name}{field.duplicate ? ' · ' + field.id : ''}</span>
+                </button>
+              </div>
             {/each}
           </div>
           {#if fields.length > limit}
@@ -153,6 +160,8 @@
   {/if}
   {#if dataset.note}<p class="note">{dataset.note}</p>{/if}
 </section>
+
+<FieldInfo bind:this={info} {dataset} convert={canConvert && convert}/>
 
 <style>
   .fields { container-type: inline-size; border-top: 1px solid var(--border); padding-top: 22px; }
@@ -188,7 +197,12 @@
   .expanded .group::before { transform: rotate(45deg); margin-bottom: 3px; }
   .group span { margin-left: auto; font-weight: 500; font-size: 13px; color: var(--muted); white-space: nowrap; }
   .expanded .group span { color: var(--teal); font-weight: 650; }
-  .options { padding: 6px 15px 3px; column-gap: 43px; }
+  .options { padding: 6px 10px 3px 15px; column-gap: 32px; }
+  .field { display: flex; align-items: center; gap: 9px; }
+  .field label { flex: 1; min-width: 0; }
+  .info { color: var(--teal); font-size: 12.5px; font-weight: 600; min-width: 40px; min-height: 36px; border-radius: 5px; }
+  .info:hover, .info:focus-visible { background: var(--soft); text-decoration: underline; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .options label, .convert label { cursor: pointer; gap: 11px; }
   .options label { min-height: 44px; font-size: 14.7px; line-height: 1.32; font-weight: 450; overflow-wrap: anywhere; padding: 7px 0; }
   .options label:hover { color: var(--teal); }
@@ -208,6 +222,7 @@
   .convert input:checked::before { margin-left: auto; }
   .note { font-size: 13px; margin-top: 18px; }
   @container (max-width: 700px) {
+    .info { min-width: 44px; min-height: 44px; }
     .groups, .options, .toolbar { grid-template-columns: minmax(0,1fr); }
     .options { padding: 4px 8px; }
     .toolbar { gap: 9px; margin: 15px 0; }

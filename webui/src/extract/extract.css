@@ -42,6 +42,11 @@ nav a:hover, nav button:hover { color: var(--teal); }
 main { display: grid; grid-template-columns: minmax(0, 1fr) 0 auto; min-height: calc(100dvh - var(--header)); background: var(--panel); }
 article { min-width: 0; padding: 32px clamp(22px, 3vw, 56px); }
 .source { margin-bottom: 20px; }
+.dataset-description { color: var(--ui-text-secondary, #43595f); font-size: 14px; margin-top: 6px; }
+.dataset-description a { margin-left: 4px; font-size: 13px; }
+.source-guide dt { margin-top: 14px; }
+.source-guide dd { color: var(--ui-text-secondary, #43595f); margin: 3px 0 0; line-height: 1.5; }
+.dataset-description a:hover, .source-guide a:hover { text-decoration: underline; }
 .source-details { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-top: 13px; }
 .source-details details { flex: 1 1 240px; min-width: 0; }
 summary { cursor: pointer; color: var(--muted); font-size: 13px; font-weight: 500; }

@@ -6,6 +6,13 @@ maximum lead. Other rows show observation, analysis, projection or archive
 dates. The bounds are the outer range across fields and may include gaps.
 Use the source controls to check individual fields, stations and cycles.
 
+The selected dataset includes a short description and a link to its
+documentation. Choose **Info** beside any variable, collection or product to
+inspect its source identifier, definition, level, units and dates where
+available. For supported GeoMet forecasts, the panel also explains how
+**Convert accumulations** affects the downloaded values. Opening **Info**
+leaves your selection unchanged.
+
 The map selects a region where a source supports regional downloads or local
 clipping. It does not preview the selected variable. Expand the map for a
 larger drawing area or drag the divider to resize the right side. On a phone
