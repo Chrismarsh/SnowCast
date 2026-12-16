@@ -5,7 +5,7 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 export default defineConfig({
   root: 'extract',
   base: './',
-  publicDir: false,
+  publicDir: 'public',
   plugins: [svelte({ configFile: '../svelte.config.js' })],
   build: { target: 'es2022', outDir: '../dist-extract', emptyOutDir: true },
 });

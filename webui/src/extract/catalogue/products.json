@@ -1,0 +1,2453 @@
+{
+  "sections": {
+    "NWP": "Numerical weather prediction",
+    "Ensembles": "Ensemble forecasts",
+    "Seasonal": "Seasonal forecasts",
+    "Precipitation": "Precipitation analyses and estimates",
+    "Land & snow": "Land surface and snow",
+    "Hydrology": "Hydrology",
+    "Observations": "Observations and nowcasts",
+    "Climate": "Climate records and scenarios",
+    "Reanalysis": "Reanalysis",
+    "Air quality": "Air quality",
+    "Ocean & ice": "Ocean and ice",
+    "Waves & surge": "Waves and storm surge",
+    "Forecasts & alerts": "Forecasts, alerts and reference data"
+  },
+  "products": [
+    {
+      "id": "GeoMet:HRDPS",
+      "key": "HRDPS",
+      "name": "Continental forecast",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:RDPS",
+      "key": "RDPS",
+      "name": "Regional forecast",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "10 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "84 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        -3.825,
+        180,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:GDPS",
+      "key": "GDPS",
+      "name": "Global forecast",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "15 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "240 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:CAPS",
+      "key": "CAPS",
+      "name": "Arctic forecast · Experimental",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "3 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:GDPS-GEML",
+      "key": "GDPS-GEML",
+      "name": "Global environmental emulator",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "25 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "240 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        -85,
+        179.875,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:HRDPS-WEonG",
+      "key": "HRDPS-WEonG",
+      "name": "Continental weather elements",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -152.7685,
+        27.284,
+        -40.6938,
+        70.6165
+      ]
+    },
+    {
+      "id": "GeoMet:RDPS-WEonG",
+      "key": "RDPS-WEonG",
+      "name": "Regional weather elements",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "10 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "84 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        -7.7765,
+        180,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:GDPS-WEonG",
+      "key": "GDPS-WEonG",
+      "name": "Global weather elements",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "15 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "144 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        -85,
+        179.925,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:CAPS-WEonG",
+      "key": "CAPS-WEonG",
+      "name": "Arctic weather elements",
+      "cat": "NWP",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "3 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:GEPS",
+      "key": "GEPS",
+      "name": "Global ensemble forecast",
+      "cat": "Ensembles",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "39 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "384 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        -85,
+        179.75,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:REPS",
+      "key": "REPS",
+      "name": "Regional ensemble forecast",
+      "cat": "Ensembles",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "10 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "72 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        2.7262,
+        180,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:CanSIPS",
+      "key": "CanSIPS",
+      "name": "Seasonal forecasts and verification",
+      "cat": "Seasonal",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "100 km",
+      "coverage": {
+        "short": "Monthly runs",
+        "lead": "12 mo",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:HRDPA",
+      "key": "HRDPA",
+      "name": "High-resolution precipitation analysis",
+      "cat": "Precipitation",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "About one month",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:RDPA",
+      "key": "RDPA",
+      "name": "Regional precipitation analysis",
+      "cat": "Precipitation",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "10 km",
+      "coverage": {
+        "short": "From Oct 2012",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:RDPA.ARC",
+      "key": "RDPA.ARC",
+      "name": "Archived precipitation analysis",
+      "cat": "Precipitation",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "15 km",
+      "coverage": {
+        "short": "Apr 2011–Oct 2012",
+        "detail": "GeoMet lists data from 6 Apr 2011 00:00 to 3 Oct 2012 00:00 UTC. Availability varies by field."
+      },
+      "bounds": [
+        -180,
+        24.4691,
+        180,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:HREPA",
+      "key": "HREPA",
+      "name": "Ensemble precipitation analysis",
+      "cat": "Precipitation",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "About one week",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -148.9627,
+        28.8635,
+        -43.043,
+        66.1236
+      ]
+    },
+    {
+      "id": "GeoMet:CaLDAS-NSRPS",
+      "key": "CaLDAS-NSRPS",
+      "name": "Land data assimilation",
+      "cat": "Land & snow",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "Recent analyses",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -154.2146,
+        26.6907,
+        -39.8234,
+        71.0492
+      ]
+    },
+    {
+      "id": "GeoMet:HRDLPS",
+      "key": "HRDLPS",
+      "name": "Land surface forecast",
+      "cat": "Land & snow",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "144 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -152.7685,
+        27.284,
+        -40.6938,
+        70.6165
+      ]
+    },
+    {
+      "id": "GeoMet:WCPS",
+      "key": "WCPS",
+      "name": "Great Lakes and St. Lawrence water cycle",
+      "cat": "Hydrology",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "1 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "84 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -93.375,
+        34.75,
+        -37.75,
+        54.45
+      ]
+    },
+    {
+      "id": "GeoMet:OHPS",
+      "key": "OHPS",
+      "name": "St. Lawrence river hydrodynamics",
+      "cat": "Hydrology",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "100 m",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -74.472,
+        45.2565,
+        -70.0078,
+        47.5495
+      ]
+    },
+    {
+      "id": "GeoMet:RAQDPS",
+      "key": "RAQDPS",
+      "name": "Regional air quality forecast",
+      "cat": "Air quality",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "10 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "72 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -176.8424,
+        16.1492,
+        -18.8257,
+        80.2108
+      ]
+    },
+    {
+      "id": "GeoMet:RAQDPS-FW",
+      "key": "RAQDPS-FW",
+      "name": "FireWork wildfire contribution",
+      "cat": "Air quality",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "10 km",
+      "coverage": {
+        "short": "Jan 2013–Dec 2024",
+        "detail": "GeoMet lists data from 1 Jan 2013 00:00 to 1 Dec 2024 00:00 UTC. Availability varies by field."
+      },
+      "bounds": [
+        -176.8424,
+        16.1492,
+        -18.8257,
+        80.2108
+      ]
+    },
+    {
+      "id": "GeoMet:RDAQA",
+      "key": "RDAQA",
+      "name": "Regional air quality analysis",
+      "cat": "Air quality",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "10 km",
+      "coverage": {
+        "short": "From Mar 2013",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -176.8424,
+        16.1492,
+        -18.8257,
+        80.2108
+      ]
+    },
+    {
+      "id": "GeoMet:RDAQA-FW",
+      "key": "RDAQA-FW",
+      "name": "FireWork air quality analysis",
+      "cat": "Air quality",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "10 km",
+      "coverage": {
+        "short": "Recent analyses",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -176.8424,
+        16.1492,
+        -18.8257,
+        80.2108
+      ]
+    },
+    {
+      "id": "GeoMet:GIOPS",
+      "key": "GIOPS",
+      "name": "Global ocean and ice forecast",
+      "cat": "Ocean & ice",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "24 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "240 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        -80.1,
+        180,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:RIOPS",
+      "key": "RIOPS",
+      "name": "Regional ocean and ice forecast",
+      "cat": "Ocean & ice",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "5 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "84 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        28.8963,
+        180,
+        79.8025
+      ]
+    },
+    {
+      "id": "GeoMet:CAPS-Ocean",
+      "key": "CAPS-Ocean",
+      "name": "Arctic ocean and ice forecast",
+      "cat": "Ocean & ice",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "3 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:CIOPS-East",
+      "key": "CIOPS-East",
+      "name": "East coast ocean and ice forecast",
+      "cat": "Ocean & ice",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -77.015,
+        34.87,
+        -37.025,
+        54.47
+      ]
+    },
+    {
+      "id": "GeoMet:CIOPS-West",
+      "key": "CIOPS-West",
+      "name": "West coast ocean and ice forecast",
+      "cat": "Ocean & ice",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -140.015,
+        44.29,
+        -122.015,
+        59.99
+      ]
+    },
+    {
+      "id": "GeoMet:CIOPS-SalishSea",
+      "key": "CIOPS-SalishSea",
+      "name": "Salish Sea ocean and ice forecast",
+      "cat": "Ocean & ice",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "500 m",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -126.204,
+        46.998,
+        -121.109,
+        50.994
+      ]
+    },
+    {
+      "id": "GeoMet:GDWPS",
+      "key": "GDWPS",
+      "name": "Global wave forecast",
+      "cat": "Waves & surge",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "25 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "240 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:RDWPS",
+      "key": "RDWPS",
+      "name": "Regional wave forecast",
+      "cat": "Waves & surge",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "48 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -152.6182,
+        27.3376,
+        -40.7745,
+        70.571
+      ]
+    },
+    {
+      "id": "GeoMet:GEWPS",
+      "key": "GEWPS",
+      "name": "Global ensemble wave forecast",
+      "cat": "Waves & surge",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "25 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "384 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -180,
+        -85,
+        179.875,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet:REWPS",
+      "key": "REWPS",
+      "name": "Great Lakes ensemble wave forecast",
+      "cat": "Waves & surge",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "72 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -92.4945,
+        41.0872,
+        -75.4418,
+        49.2628
+      ]
+    },
+    {
+      "id": "GeoMet:GDSPS",
+      "key": "GDSPS",
+      "name": "Global storm surge forecast",
+      "cat": "Waves & surge",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "15 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "240 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      }
+    },
+    {
+      "id": "GeoMet:RESPS",
+      "key": "RESPS",
+      "name": "Northwest Atlantic ensemble storm surge",
+      "cat": "Waves & surge",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "9 km",
+      "coverage": {
+        "short": "Recent runs",
+        "lead": "384 h",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -72.0417,
+        41.9583,
+        -44.2918,
+        60.0416
+      ]
+    },
+    {
+      "id": "GeoMet:Lightning",
+      "key": "Lightning",
+      "name": "Lightning flash density",
+      "cat": "Observations",
+      "source": "GeoMet",
+      "kind": "WCS",
+      "res": "2.5 km",
+      "coverage": {
+        "short": "Recent observations",
+        "detail": "GeoMet reports the available times for the selected fields. The date range may differ by field."
+      },
+      "bounds": [
+        -156.1454,
+        31.5414,
+        -38.6944,
+        73.7234
+      ]
+    },
+    {
+      "id": "GeoMet Climate:CanGRD",
+      "key": "CanGRD",
+      "name": "Canadian gridded climate trends and anomalies",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "",
+      "coverage": {
+        "short": "1900–2018",
+        "detail": "GeoMet lists anomalies from 1900 to 2018 for temperature and 2014 for precipitation, with trends beginning in 1948."
+      },
+      "bounds": [
+        -180,
+        25.4105,
+        180,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet Climate:CMIP6",
+      "key": "CMIP6",
+      "name": "Global climate scenarios",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "1°",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "Historical simulations cover 1900–2014 and SSP projections span 2015–2100, including selected 20-year averages."
+      },
+      "bounds": [
+        -146.0,
+        35.0,
+        -44.0,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet Climate:CMIP5",
+      "key": "CMIP5",
+      "name": "Global climate scenarios",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "1°",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "Historical simulations begin in 1900 or 1901 and end in 2005, followed by RCP projections for 2006–2100."
+      },
+      "bounds": [
+        -150.0,
+        40.0,
+        -45.0,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet Climate:CanDCS-U6",
+      "key": "CanDCS-U6",
+      "name": "Downscaled CMIP6 climate scenarios",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "1/12°",
+      "coverage": {
+        "short": "1950–2100",
+        "detail": "Historical simulations cover 1950–2014 and SSP projections cover 2015–2100, with separate 30-year averages."
+      },
+      "bounds": [
+        -141.0,
+        41.0,
+        -52.0,
+        83.5
+      ]
+    },
+    {
+      "id": "GeoMet Climate:DCS",
+      "key": "DCS",
+      "name": "Downscaled CMIP5 climate scenarios",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "1/12°",
+      "coverage": {
+        "short": "1951–2100",
+        "detail": "Downscaled historical series cover 1951–2005 and RCP projections cover 2006–2100, with separate 20-year averages."
+      },
+      "bounds": [
+        -141.0,
+        41.0,
+        -52.0,
+        83.5
+      ]
+    },
+    {
+      "id": "GeoMet Climate:Climate indices",
+      "key": "Climate indices",
+      "name": "Downscaled climate indices",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "1/12°",
+      "coverage": {
+        "short": "1951–2100",
+        "detail": "Annual downscaled indices cover historical simulations in 1951–2005 and RCP projections in 2006–2100."
+      },
+      "bounds": [
+        -141.0,
+        41.0,
+        -52.0,
+        83.5
+      ]
+    },
+    {
+      "id": "GeoMet Climate:SPEI-1",
+      "key": "SPEI-1",
+      "name": "Drought index over 1 month",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "1°",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "Monthly drought indices span January 1900 to November 2005 for historical simulations and January 2006 to January 2100 for projections."
+      },
+      "bounds": [
+        -150.5,
+        39.5,
+        -49.5,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet Climate:SPEI-3",
+      "key": "SPEI-3",
+      "name": "Drought index over 3 months",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "1°",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "Monthly drought indices span January 1900 to November 2005 for historical simulations and January 2006 to January 2100 for projections."
+      },
+      "bounds": [
+        -150.5,
+        39.5,
+        -49.5,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet Climate:SPEI-12",
+      "key": "SPEI-12",
+      "name": "Drought index over 12 months",
+      "cat": "Climate",
+      "source": "GeoMet Climate",
+      "kind": "WCS",
+      "res": "1°",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "Monthly drought indices span January 1900 to November 2005 for historical simulations and January 2006 to January 2100 for projections."
+      },
+      "bounds": [
+        -150.5,
+        39.5,
+        -49.5,
+        85
+      ]
+    },
+    {
+      "id": "GeoMet API:CanGRD",
+      "key": "CanGRD",
+      "name": "Canadian gridded climate trends and anomalies",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "1900–2018",
+        "detail": "Coverage varies by collection. Trends start in 1948."
+      }
+    },
+    {
+      "id": "GeoMet API:CMIP5",
+      "key": "CMIP5",
+      "name": "Global climate scenarios",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "The matching CMIP5 climate layers span 1900 or 1901 to 2005 for historical simulations and 2006–2100 for projections."
+      }
+    },
+    {
+      "id": "GeoMet API:CanDCS-U6",
+      "key": "CanDCS-U6",
+      "name": "Downscaled CMIP6 climate scenarios",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "1950–2100",
+        "detail": "The API describes historical simulations for 1950–2014 and SSP projections for 2015–2100, with separate 30-year averages."
+      }
+    },
+    {
+      "id": "GeoMet API:DCS",
+      "key": "DCS",
+      "name": "Downscaled CMIP5 climate scenarios",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "1951–2100",
+        "detail": "The matching downscaled climate layers span 1951–2005 for historical simulations and 2006–2100 for projections."
+      }
+    },
+    {
+      "id": "GeoMet API:Climate indices",
+      "key": "Climate indices",
+      "name": "Downscaled climate indices",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "1951–2100",
+        "detail": "The matching climate index layers span 1951–2005 for historical simulations and 2006–2100 for projections."
+      }
+    },
+    {
+      "id": "GeoMet API:SPEI-1",
+      "key": "SPEI-1",
+      "name": "Drought index over 1 month",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "The matching monthly drought index layers span 1900–2005 for historical simulations and 2006–2100 for projections."
+      }
+    },
+    {
+      "id": "GeoMet API:SPEI-3",
+      "key": "SPEI-3",
+      "name": "Drought index over 3 months",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "The matching monthly drought index layers span 1900–2005 for historical simulations and 2006–2100 for projections."
+      }
+    },
+    {
+      "id": "GeoMet API:SPEI-12",
+      "key": "SPEI-12",
+      "name": "Drought index over 12 months",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "The matching monthly drought index layers span 1900–2005 for historical simulations and 2006–2100 for projections."
+      }
+    },
+    {
+      "id": "GeoMet API:RDPA",
+      "key": "RDPA",
+      "name": "Regional precipitation analysis",
+      "cat": "Precipitation",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "From Apr 2011",
+        "detail": "Historical 15 km records run from 6 April 2011 to 2 October 2012. Other grids and preliminary records have their own ranges."
+      }
+    },
+    {
+      "id": "GeoMet API:CanSIPS",
+      "key": "CanSIPS",
+      "name": "Seasonal forecasts and hindcasts",
+      "cat": "Seasonal",
+      "source": "GeoMet API",
+      "kind": "OGC Coverages",
+      "res": "",
+      "coverage": {
+        "short": "Up to 12 months",
+        "detail": "Monthly forecasts extend up to 12 months ahead and the 100 km hindcasts cover 1990–2020."
+      }
+    },
+    {
+      "id": "GeoMet API:HYDAT",
+      "key": "HYDAT",
+      "name": "Water levels, flows and stations",
+      "cat": "Hydrology",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "From 1850",
+        "detail": "The historical catalogue starts in 1850 with variable station records, while the real-time collection covers the last 30 days."
+      }
+    },
+    {
+      "id": "GeoMet API:Climate stations",
+      "key": "Climate stations",
+      "name": "Climate observations and normals",
+      "cat": "Observations",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "From 1840",
+        "detail": "Station records vary, with daily collections starting in 1840, monthly in 1865 and hourly in 1953, plus 1981–2010 normals."
+      }
+    },
+    {
+      "id": "GeoMet API:AHCCD",
+      "key": "AHCCD",
+      "name": "Adjusted and homogenized climate records",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "1840–2020",
+        "detail": "The API lists 1840–2020 for adjusted and homogenized records, with different periods available at each station."
+      }
+    },
+    {
+      "id": "GeoMet API:SWOB",
+      "key": "SWOB",
+      "name": "Surface weather observations",
+      "cat": "Observations",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Last 30 days",
+        "detail": "Surface observations cover a rolling 30-day window and availability varies by station."
+      }
+    },
+    {
+      "id": "GeoMet API:LTCE",
+      "key": "LTCE",
+      "name": "Long-term climate extremes",
+      "cat": "Climate",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "From 1840",
+        "detail": "The first virtual station records start in 1840 and actual records vary by location and climate element."
+      }
+    },
+    {
+      "id": "GeoMet API:AQHI",
+      "key": "AQHI",
+      "name": "Air quality health index",
+      "cat": "Air quality",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Real time",
+        "detail": "The API lists 2013 as the collection start for AQHI forecasts and observations without specifying historical retention."
+      }
+    },
+    {
+      "id": "GeoMet API:CHC",
+      "key": "CHC",
+      "name": "Hurricane tracks, uncertainty and wind radii",
+      "cat": "Forecasts & alerts",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Events from Jun 2011",
+        "detail": "The API lists hurricane products from June 2011, with data issued only for qualifying storms."
+      }
+    },
+    {
+      "id": "GeoMet API:PROGNOS",
+      "key": "PROGNOS",
+      "name": "Post-processed model forecasts",
+      "cat": "NWP",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Up to 168 h",
+        "detail": "Forecast lead times reach 48 hours for HRDPS, 84 hours for RDPS and 168 hours for GDPS."
+      }
+    },
+    {
+      "id": "GeoMet API:City weather",
+      "key": "City weather",
+      "name": "Local forecasts and conditions",
+      "cat": "Forecasts & alerts",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Current forecasts",
+        "detail": "The city weather feed advertises current conditions and forecasts with no fixed archive window."
+      }
+    },
+    {
+      "id": "GeoMet API:Marine weather",
+      "key": "Marine weather",
+      "name": "Forecasts and warnings",
+      "cat": "Forecasts & alerts",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Current forecasts",
+        "detail": "The marine feed lists forecasts and warnings with no fixed archive window."
+      }
+    },
+    {
+      "id": "GeoMet API:Forecast zones",
+      "key": "Forecast zones",
+      "name": "Public and marine forecast areas",
+      "cat": "Forecasts & alerts",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Reference layer",
+        "detail": "The public and marine forecast zones are geographic boundaries without a time dimension."
+      }
+    },
+    {
+      "id": "GeoMet API:Weather alerts",
+      "key": "Weather alerts",
+      "name": "Alerts, bulletins, outlooks and MetNotes",
+      "cat": "Forecasts & alerts",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Varies by product",
+        "detail": "The API describes a 140-day bulletin archive and separate event-based alerts, outlooks and weather notes."
+      }
+    },
+    {
+      "id": "GeoMet API:Coastal flooding",
+      "key": "Coastal flooding",
+      "name": "Flooding risk index",
+      "cat": "Waves & surge",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Up to 5 days",
+        "detail": "Canadian storm prediction centres issue daily coastal flood risk outlooks up to five days ahead."
+      }
+    },
+    {
+      "id": "GeoMet API:MSC footprints",
+      "key": "MSC footprints",
+      "name": "Geographic extent of available datasets",
+      "cat": "Forecasts & alerts",
+      "source": "GeoMet API",
+      "kind": "OGC Features",
+      "res": "",
+      "coverage": {
+        "short": "Reference layer",
+        "detail": "Dataset footprints describe spatial extent and have no temporal range in the API."
+      }
+    },
+    {
+      "id": "HPFX:HRDPS",
+      "key": "HRDPS",
+      "name": "Continental forecast",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "2.5 km",
+      "row": "GeoMet:HRDPS",
+      "path": "model_hrdps/continental/2.5km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:RDPS",
+      "key": "RDPS",
+      "name": "Regional forecast",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "10 km",
+      "row": "GeoMet:RDPS",
+      "path": "model_rdps/10km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "84 h"
+      }
+    },
+    {
+      "id": "HPFX:GDPS",
+      "key": "GDPS",
+      "name": "Global forecast",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "15 km",
+      "row": "GeoMet:GDPS",
+      "path": "model_gdps/15km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "240 h"
+      }
+    },
+    {
+      "id": "HPFX:CAPS",
+      "key": "CAPS",
+      "name": "Canadian Arctic forecast",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "GRIB2 + NetCDF",
+      "res": "3 km",
+      "row": "GeoMet:CAPS",
+      "note": "The archive provides atmospheric fields in GRIB2 and ocean fields in NetCDF.",
+      "path": "model_caps/3km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:GDPS-GEML",
+      "key": "GDPS-GEML",
+      "name": "Global machine learning forecast",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "25 km",
+      "row": "GeoMet:GDPS-GEML",
+      "path": "model_gdps-geml/25km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "240 h"
+      }
+    },
+    {
+      "id": "HPFX:HRDPS-WEonG",
+      "key": "HRDPS-WEonG",
+      "name": "Weather elements on the grid",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "2.5 km",
+      "row": "GeoMet:HRDPS-WEonG",
+      "path": "model_hrdps/continental/2.5km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:HRDPS PROGNOS",
+      "key": "HRDPS PROGNOS",
+      "name": "Statistically corrected forecasts",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Stations",
+      "path": "model_hrdps/stat-post-processing/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:RDPS PROGNOS",
+      "key": "RDPS PROGNOS",
+      "name": "Statistically corrected forecasts",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Stations",
+      "path": "model_rdps/stat-post-processing/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "84 h"
+      }
+    },
+    {
+      "id": "HPFX:GDPS PROGNOS",
+      "key": "GDPS PROGNOS",
+      "name": "Statistically corrected forecasts",
+      "cat": "NWP",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Stations",
+      "path": "model_gdps/stat-post-processing/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "168 h"
+      }
+    },
+    {
+      "id": "HPFX:REPS",
+      "key": "REPS",
+      "name": "Regional ensemble forecast",
+      "cat": "Ensembles",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "10 km",
+      "row": "GeoMet:REPS",
+      "path": "ensemble/reps/10km/grib2/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "72 h"
+      }
+    },
+    {
+      "id": "HPFX:GEPS:Global ensemble members",
+      "key": "GEPS",
+      "name": "Global ensemble members",
+      "cat": "Ensembles",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "0.5°",
+      "path": "ensemble/geps/grib2/raw/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "384 h"
+      }
+    },
+    {
+      "id": "HPFX:GEPS:Global ensemble probabilities",
+      "key": "GEPS",
+      "name": "Global ensemble probabilities",
+      "cat": "Ensembles",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "0.5°",
+      "path": "ensemble/geps/grib2/products/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "384 h"
+      }
+    },
+    {
+      "id": "HPFX:NAEFS",
+      "key": "NAEFS",
+      "name": "North American ensemble forecasts",
+      "cat": "Ensembles",
+      "source": "HPFX",
+      "kind": "XML",
+      "res": "Stations",
+      "path": "ensemble/naefs/xml/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "384 h"
+      }
+    },
+    {
+      "id": "HPFX:HRDLPS",
+      "key": "HRDLPS",
+      "name": "High-resolution land surface forecast",
+      "cat": "Land & snow",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "2.5 km",
+      "row": "GeoMet:HRDLPS",
+      "note": "Runoff and evaporation totals vary by forecast lead.",
+      "path": "model_hrdlps/2.5km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "144 h"
+      }
+    },
+    {
+      "id": "HPFX:CaLDAS-NSRPS",
+      "key": "CaLDAS-NSRPS",
+      "name": "Land data assimilation",
+      "cat": "Land & snow",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "2.5 km",
+      "row": "GeoMet:CaLDAS-NSRPS",
+      "keywords": "NSRPS-CaLDAS",
+      "path": "model_nsrps-caldas/2.5km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:HRDPA",
+      "key": "HRDPA",
+      "name": "High-resolution precipitation analysis",
+      "cat": "Precipitation",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "2.5 km",
+      "row": "GeoMet:HRDPA",
+      "path": "model_hrdpa/2.5km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:HREPA",
+      "key": "HREPA",
+      "name": "High-resolution ensemble precipitation analysis",
+      "cat": "Precipitation",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "2.5 km",
+      "row": "GeoMet:HREPA",
+      "path": "model_hrepa/2.5km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:RDPA",
+      "key": "RDPA",
+      "name": "Regional precipitation analysis",
+      "cat": "Precipitation",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "10 km",
+      "row": "GeoMet:RDPA",
+      "path": "model_rdpa/10km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:HRDPA watersheds",
+      "key": "HRDPA watersheds",
+      "name": "Precipitation by watershed",
+      "cat": "Precipitation",
+      "source": "HPFX",
+      "kind": "Shapefile",
+      "res": "Watersheds",
+      "path": "analysis/precip/hrdpa_watershed/shapefile/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:RAQDPS",
+      "key": "RAQDPS",
+      "name": "Regional air quality forecast",
+      "cat": "Air quality",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "10 km",
+      "row": "GeoMet:RAQDPS",
+      "path": "model_raqdps/10km/grib2/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "72 h"
+      }
+    },
+    {
+      "id": "HPFX:RDAQA",
+      "key": "RDAQA",
+      "name": "Regional air quality analysis",
+      "cat": "Air quality",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "10 km",
+      "row": "GeoMet:RDAQA",
+      "path": "model_rdaqa/10km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:RDAQA-Prelim",
+      "key": "RDAQA-Prelim",
+      "name": "Preliminary regional air quality analysis",
+      "cat": "Air quality",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "10 km",
+      "path": "model_rdaqa/10km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:RDAQA-FW",
+      "key": "RDAQA-FW",
+      "name": "FireWork particulate matter analysis",
+      "cat": "Air quality",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "10 km",
+      "row": "GeoMet:RDAQA-FW",
+      "path": "model_rdaqa/10km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:CanSIPS:Seasonal forecasts",
+      "key": "CanSIPS",
+      "name": "Seasonal forecasts",
+      "cat": "Seasonal",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "100 km",
+      "path": "model_cansips/100km/forecast/",
+      "coverage": {
+        "short": "From Jul 2023",
+        "detail": "Seasonal forecasts from July 2023 cover up to twelve months per run.",
+        "lead": "12 mo"
+      }
+    },
+    {
+      "id": "HPFX:CanSIPS:Seasonal hindcasts",
+      "key": "CanSIPS",
+      "name": "Seasonal hindcasts",
+      "cat": "Seasonal",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "100 km",
+      "path": "model_cansips/100km/hindcast/",
+      "coverage": {
+        "short": "1990–2020",
+        "detail": "Hindcast runs start in 1990–2020 and cover up to 12 months each.",
+        "lead": "12 mo"
+      }
+    },
+    {
+      "id": "HPFX:CanSIPS:Seasonal forecast verification",
+      "key": "CanSIPS",
+      "name": "Seasonal forecast verification",
+      "cat": "Seasonal",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "100 km",
+      "path": "model_cansips/100km/verification/",
+      "coverage": {
+        "short": "From May 2025",
+        "detail": "Seasonal verification files begin in May 2025."
+      }
+    },
+    {
+      "id": "HPFX:GDPS analysis",
+      "key": "GDPS analysis",
+      "name": "Sea ice concentration",
+      "cat": "Ocean & ice",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "10 km",
+      "path": "model_gdps/10km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:CIOPS-East",
+      "key": "CIOPS-East",
+      "name": "East coast forecast",
+      "cat": "Ocean & ice",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "2 km",
+      "row": "GeoMet:CIOPS-East",
+      "keywords": "CIOPS",
+      "path": "model_ciops/east/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:CIOPS-West",
+      "key": "CIOPS-West",
+      "name": "West coast forecast",
+      "cat": "Ocean & ice",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "2 km",
+      "row": "GeoMet:CIOPS-West",
+      "keywords": "CIOPS",
+      "path": "model_ciops/west/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:CIOPS-SalishSea",
+      "key": "CIOPS-SalishSea",
+      "name": "Salish Sea coastal forecast",
+      "cat": "Ocean & ice",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "500 m",
+      "row": "GeoMet:CIOPS-SalishSea",
+      "keywords": "CIOPS",
+      "path": "model_ciops/salish-sea/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:RIOPS",
+      "key": "RIOPS",
+      "name": "Regional ice and ocean forecast",
+      "cat": "Ocean & ice",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "5 km",
+      "row": "GeoMet:RIOPS",
+      "path": "model_riops/netcdf/forecast/polar_stereographic/2d/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "84 h"
+      }
+    },
+    {
+      "id": "HPFX:GIOPS:Global ice and ocean · latitude/longitude",
+      "key": "GIOPS",
+      "name": "Global ice and ocean · latitude/longitude",
+      "cat": "Ocean & ice",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "0.2°",
+      "path": "model_giops/netcdf/lat_lon/2d/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "240 h"
+      }
+    },
+    {
+      "id": "HPFX:GIOPS:Global ice and ocean · polar grid",
+      "key": "GIOPS",
+      "name": "Global ice and ocean · polar grid",
+      "cat": "Ocean & ice",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "5 km",
+      "path": "model_giops/netcdf/polar_stereographic/2d/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "240 h"
+      }
+    },
+    {
+      "id": "HPFX:GDWPS",
+      "key": "GDWPS",
+      "name": "Global wave forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "25 km",
+      "row": "GeoMet:GDWPS",
+      "path": "model_gdwps/25km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "240 h"
+      }
+    },
+    {
+      "id": "HPFX:GEWPS",
+      "key": "GEWPS",
+      "name": "Global ensemble wave forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "25 km",
+      "row": "GeoMet:GEWPS",
+      "path": "model_gewps/25km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "384 h"
+      }
+    },
+    {
+      "id": "HPFX:RDWPS:National wave forecast",
+      "key": "RDWPS",
+      "name": "National wave forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "2.5 km",
+      "row": "GeoMet:RDWPS",
+      "path": "model_rdwps/national/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:RDWPS:Lake Erie wave forecast",
+      "key": "RDWPS",
+      "name": "Lake Erie wave forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "1 km",
+      "path": "model_rdwps/erie/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:RDWPS:Lakes Huron and Michigan wave forecast",
+      "key": "RDWPS",
+      "name": "Lakes Huron and Michigan wave forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "1 km",
+      "path": "model_rdwps/huron-michigan/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:RDWPS:Lake Ontario wave forecast",
+      "key": "RDWPS",
+      "name": "Lake Ontario wave forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "1 km",
+      "path": "model_rdwps/ontario/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:RDWPS:Lake Superior wave forecast",
+      "key": "RDWPS",
+      "name": "Lake Superior wave forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "1 km",
+      "path": "model_rdwps/superior/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:REWPS",
+      "key": "REWPS",
+      "name": "Great Lakes ensemble wave forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "GRIB2",
+      "res": "0.022° × 0.031°",
+      "path": "model_rewps/great-lakes/grib2/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "72 h"
+      }
+    },
+    {
+      "id": "HPFX:GDSPS",
+      "key": "GDSPS",
+      "name": "Global storm surge forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "15 km",
+      "row": "GeoMet:GDSPS",
+      "path": "model_gdsps/15km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "240 h"
+      }
+    },
+    {
+      "id": "HPFX:RESPS",
+      "key": "RESPS",
+      "name": "Northwest Atlantic ensemble storm surge forecast",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "9 km",
+      "row": "GeoMet:RESPS",
+      "path": "model_resps/atlantic-nw/9km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "384 h"
+      }
+    },
+    {
+      "id": "HPFX:WCPS",
+      "key": "WCPS",
+      "name": "Water cycle forecast · ocean and atmosphere",
+      "cat": "Hydrology",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "1 km",
+      "row": "GeoMet:WCPS",
+      "path": "model_wcps/ocean-atmosphere/1km/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "84 h"
+      }
+    },
+    {
+      "id": "HPFX:OHPS",
+      "key": "OHPS",
+      "name": "St. Lawrence fluvial estuary water level",
+      "cat": "Hydrology",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "100 m",
+      "row": "GeoMet:OHPS",
+      "path": "model_ohps/slfe/100m/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle.",
+        "lead": "48 h"
+      }
+    },
+    {
+      "id": "HPFX:CaSR v3.2:Gridded reanalysis",
+      "key": "CaSR v3.2",
+      "name": "Gridded reanalysis",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "0.09°",
+      "path": "reanalysis_casr/casr/v3.2/post-processing/grid/",
+      "coverage": {
+        "short": "1968–2024",
+        "detail": "Monthly and annual CaSR v3.2 summaries cover 1968 through 2024."
+      }
+    },
+    {
+      "id": "HPFX:CaSR v3.2:Watershed reanalysis · NHN",
+      "key": "CaSR v3.2",
+      "name": "Watershed reanalysis · NHN",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Watersheds",
+      "path": "reanalysis_casr/casr/v3.2/post-processing/watersheds/nhn/",
+      "coverage": {
+        "short": "1968–2024",
+        "detail": "Monthly and annual CaSR v3.2 summaries cover 1968 through 2024."
+      }
+    },
+    {
+      "id": "HPFX:CaSR v3.2:Watershed reanalysis · NHS",
+      "key": "CaSR v3.2",
+      "name": "Watershed reanalysis · NHS",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Watersheds",
+      "path": "reanalysis_casr/casr/v3.2/post-processing/watersheds/nhs/",
+      "coverage": {
+        "short": "1968–2024",
+        "detail": "Monthly and annual CaSR v3.2 summaries cover 1968 through 2024."
+      }
+    },
+    {
+      "id": "HPFX:CaSR v2.1:Gridded reanalysis",
+      "key": "CaSR v2.1",
+      "name": "Gridded reanalysis",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "0.09°",
+      "path": "reanalysis_casr/casr/v2.1/post-processing/grid/",
+      "coverage": {
+        "short": "1980–2018",
+        "detail": "Monthly and annual CaSR v2.1 summaries cover 1980 through 2018."
+      }
+    },
+    {
+      "id": "HPFX:CaSR v2.1:Watershed reanalysis · NHN",
+      "key": "CaSR v2.1",
+      "name": "Watershed reanalysis · NHN",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Watersheds",
+      "path": "reanalysis_casr/casr/v2.1/post-processing/watersheds/nhn/",
+      "coverage": {
+        "short": "1980–2018",
+        "detail": "Monthly and annual CaSR v2.1 summaries cover 1980 through 2018."
+      }
+    },
+    {
+      "id": "HPFX:CaSR v2.1:Watershed reanalysis · NHS",
+      "key": "CaSR v2.1",
+      "name": "Watershed reanalysis · NHS",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Watersheds",
+      "path": "reanalysis_casr/casr/v2.1/post-processing/watersheds/nhs/",
+      "coverage": {
+        "short": "1980–2018",
+        "detail": "Monthly and annual CaSR v2.1 summaries cover 1980 through 2018."
+      }
+    },
+    {
+      "id": "HPFX:CaSR-Land v3.2:Gridded reanalysis",
+      "key": "CaSR-Land v3.2",
+      "name": "Gridded reanalysis",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "0.09°",
+      "path": "reanalysis_casr/casr-land/v3.2/post-processing/grid/",
+      "coverage": {
+        "short": "1968–2024",
+        "detail": "Monthly and annual CaSR-Land v3.2 summaries cover 1968 through 2024."
+      }
+    },
+    {
+      "id": "HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN",
+      "key": "CaSR-Land v3.2",
+      "name": "Watershed reanalysis · NHN",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Watersheds",
+      "path": "reanalysis_casr/casr-land/v3.2/post-processing/watersheds/nhn/",
+      "coverage": {
+        "short": "1968–2024",
+        "detail": "Monthly and annual CaSR-Land v3.2 summaries cover 1968 through 2024."
+      }
+    },
+    {
+      "id": "HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS",
+      "key": "CaSR-Land v3.2",
+      "name": "Watershed reanalysis · NHS",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Watersheds",
+      "path": "reanalysis_casr/casr-land/v3.2/post-processing/watersheds/nhs/",
+      "coverage": {
+        "short": "1968–2024",
+        "detail": "Monthly and annual CaSR-Land v3.2 summaries cover 1968 through 2024."
+      }
+    },
+    {
+      "id": "HPFX:CaSR-Land v2.1:Gridded reanalysis",
+      "key": "CaSR-Land v2.1",
+      "name": "Gridded reanalysis",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "0.09°",
+      "path": "reanalysis_casr/casr-land/v2.1/post-processing/grid/",
+      "coverage": {
+        "short": "1980–2017",
+        "detail": "Monthly and annual CaSR-Land v2.1 summaries cover 1980 through 2017."
+      }
+    },
+    {
+      "id": "HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN",
+      "key": "CaSR-Land v2.1",
+      "name": "Watershed reanalysis · NHN",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Watersheds",
+      "path": "reanalysis_casr/casr-land/v2.1/post-processing/watersheds/nhn/",
+      "coverage": {
+        "short": "1980–2017",
+        "detail": "Monthly and annual CaSR-Land v2.1 summaries cover 1980 through 2017."
+      }
+    },
+    {
+      "id": "HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS",
+      "key": "CaSR-Land v2.1",
+      "name": "Watershed reanalysis · NHS",
+      "cat": "Reanalysis",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Watersheds",
+      "path": "reanalysis_casr/casr-land/v2.1/post-processing/watersheds/nhs/",
+      "coverage": {
+        "short": "1980–2017",
+        "detail": "Monthly and annual CaSR-Land v2.1 summaries cover 1980 through 2017."
+      }
+    },
+    {
+      "id": "HPFX:SWOB-ML",
+      "key": "SWOB-ML",
+      "name": "Surface weather observations",
+      "cat": "Observations",
+      "source": "HPFX",
+      "kind": "XML",
+      "res": "Stations",
+      "note": "Station XML reports. Variables and reporting intervals depend on the network.",
+      "family": true,
+      "path": "observations/swob-ml/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:SWOB partners",
+      "key": "SWOB partners",
+      "name": "Partner station networks",
+      "cat": "Observations",
+      "source": "HPFX",
+      "kind": "XML",
+      "res": "Stations",
+      "note": "Surface observations including provincial snow, hydrometric and fire weather networks. Availability varies by station.",
+      "family": true,
+      "path": "observations/swob-ml/partners/",
+      "coverage": {
+        "short": "Varies by station",
+        "detail": "Reporting periods and gaps depend on the network and station."
+      }
+    },
+    {
+      "id": "HPFX:Weather summaries",
+      "key": "Weather summaries",
+      "name": "Provincial and territorial observations",
+      "cat": "Observations",
+      "source": "HPFX",
+      "kind": "XML",
+      "res": "Stations",
+      "note": "Regional station summaries in XML.",
+      "family": true,
+      "path": "observations/xml/",
+      "coverage": {
+        "short": "Today and yesterday",
+        "detail": "Each dated issue includes hourly summaries and reports for the day of issue and the preceding day."
+      }
+    },
+    {
+      "id": "HPFX:Hydrometric",
+      "key": "Hydrometric",
+      "name": "Water level and river discharge",
+      "cat": "Hydrology",
+      "source": "HPFX",
+      "kind": "CSV",
+      "res": "Stations",
+      "note": "Hourly and daily refer to refresh frequency. CSV files include water level and discharge.",
+      "family": true,
+      "path": "hydrometric/csv/",
+      "coverage": {
+        "short": "2 or 30 days + today",
+        "detail": "Hourly updates cover the preceding two complete days, daily updates cover the preceding 30, and both include the current partial day at issue time."
+      }
+    },
+    {
+      "id": "HPFX:AQHI",
+      "key": "AQHI",
+      "name": "Air Quality Health Index",
+      "cat": "Air quality",
+      "source": "HPFX",
+      "kind": "",
+      "res": "Locations",
+      "note": "Surface air quality index for Canadian communities.",
+      "family": true,
+      "path": "air_quality/aqhi/",
+      "coverage": {
+        "short": "Varies by location",
+        "detail": "The index includes real-time reports, forecast periods and monthly files whose dates depend on the reporting area."
+      }
+    },
+    {
+      "id": "HPFX:DPQPE",
+      "key": "DPQPE",
+      "name": "Radar precipitation estimates",
+      "cat": "Precipitation",
+      "source": "HPFX",
+      "kind": "GIF",
+      "res": "Radar sites",
+      "note": "Precipitation imagery by radar site. GIF files do not contain raw raster values.",
+      "family": true,
+      "path": "radar/DPQPE/GIF/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:24 h accumulation",
+      "key": "24 h accumulation",
+      "name": "Radar precipitation accumulation",
+      "cat": "Precipitation",
+      "source": "HPFX",
+      "kind": "GIF",
+      "res": "Radar sites",
+      "note": "24-hour precipitation imagery by radar site, available as GIF files.",
+      "family": true,
+      "path": "radar/24_HR_ACCUM/GIF/",
+      "dated": true,
+      "coverage": {
+        "short": "Recent archive",
+        "detail": "The archive spans dated folders. Availability varies by product, field and cycle."
+      }
+    },
+    {
+      "id": "HPFX:Scribe",
+      "key": "Scribe",
+      "name": "Surface nowcasts",
+      "cat": "Observations",
+      "source": "HPFX",
+      "kind": "ASCII",
+      "res": "Points",
+      "note": "Short-range forecasts at surface stations in compressed ASCII format.",
+      "family": true,
+      "path": "nowcasting/matrices/",
+      "coverage": {
+        "short": "0–12 h per issue",
+        "detail": "Hourly Scribe matrices cover surface conditions at issue time and forecasts up to 12 hours ahead."
+      }
+    },
+    {
+      "id": "HPFX:Meteocode",
+      "key": "Meteocode",
+      "name": "Terrestrial forecast regions",
+      "cat": "Forecasts & alerts",
+      "source": "HPFX",
+      "kind": "CSV / XML",
+      "res": "Regions",
+      "note": "Surface fields from the Scribe public regional forecasts. CSV and CMML files.",
+      "family": true,
+      "path": "meteocode/",
+      "coverage": {
+        "short": "Varies by issue",
+        "detail": "Forecast periods vary by issue."
+      }
+    },
+    {
+      "id": "HPFX:City weather",
+      "key": "City weather",
+      "name": "Conditions and forecasts for cities",
+      "cat": "Forecasts & alerts",
+      "source": "HPFX",
+      "kind": "XML",
+      "res": "Locations",
+      "note": "City weather XML reports include observations and forecasts.",
+      "family": true,
+      "path": "citypage_weather/",
+      "coverage": {
+        "short": "Up to 7 days",
+        "detail": "Each city report combines current conditions with forecasts extending up to seven days from issue time."
+      }
+    },
+    {
+      "id": "HPFX:Marine weather",
+      "key": "Marine weather",
+      "name": "Conditions and marine forecasts",
+      "cat": "Forecasts & alerts",
+      "source": "HPFX",
+      "kind": "XML",
+      "res": "Regions",
+      "note": "Regional marine forecasts and current conditions in XML.",
+      "family": true,
+      "path": "marine_weather/",
+      "coverage": {
+        "short": "Varies by region",
+        "detail": "Marine forecast validity depends on the region, issue and weather element."
+      }
+    },
+    {
+      "id": "HPFX:Coastal flooding",
+      "key": "Coastal flooding",
+      "name": "Coastal flooding risk index",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "JSON",
+      "res": "Regions",
+      "note": "Regional coastal flooding risk data in JSON.",
+      "family": true,
+      "path": "coastal-flooding/risk-index/",
+      "coverage": {
+        "short": "Up to 5 days",
+        "detail": "Regional flood risk forecasts extend up to five days."
+      }
+    },
+    {
+      "id": "HPFX:Coastal outlooks",
+      "key": "Coastal outlooks",
+      "name": "Coastal flooding outlook maps",
+      "cat": "Waves & surge",
+      "source": "HPFX",
+      "kind": "PNG",
+      "res": "Regions",
+      "note": "Static regional images of the coastal flooding outlook.",
+      "family": true,
+      "path": "coastal_flooding_risk_outlooks/",
+      "coverage": {
+        "short": "Up to 5 days",
+        "detail": "The sampled Atlantic outlook maps have forecast leads of 14, 38, 62, 86 and 110 hours from issue time."
+      }
+    },
+    {
+      "id": "HPFX:AHCCD",
+      "key": "AHCCD",
+      "name": "Adjusted and homogenized station data",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "GeoJSON",
+      "res": "Stations",
+      "note": "Monthly, seasonal and annual reports for selected stations.",
+      "family": true,
+      "path": "climate/ahccd/geojson/historical/",
+      "coverage": {
+        "short": "Varies by station",
+        "detail": "Adjusted and homogenized records cover a station-specific period for each variable, with monthly, seasonal and annual products."
+      }
+    },
+    {
+      "id": "HPFX:Climate stations",
+      "key": "Climate stations",
+      "name": "Historical weather observations",
+      "cat": "Observations",
+      "source": "HPFX",
+      "kind": "CSV",
+      "res": "Stations",
+      "note": "Weather station reports, grouped by reporting period.",
+      "family": true,
+      "path": "climate/observations/",
+      "coverage": {
+        "short": "Varies by station",
+        "detail": "Weather observations and normals cover different periods depending on the station and reporting interval."
+      }
+    },
+    {
+      "id": "HPFX:LTCE",
+      "key": "LTCE",
+      "name": "Daily climate records",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "CSV",
+      "res": "Stations",
+      "note": "Long-term climate extremes for virtual stations.",
+      "family": true,
+      "path": "climate/ltce/",
+      "coverage": {
+        "short": "Varies by station",
+        "detail": "Daily records are calculated over the period available for each virtual station and climate element."
+      }
+    },
+    {
+      "id": "HPFX:CanGRD",
+      "key": "CanGRD",
+      "name": "Canadian gridded climate anomalies",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "GeoTIFF",
+      "res": "50 km",
+      "note": "Interpolated monthly, seasonal and annual climate products.",
+      "family": true,
+      "path": "climate/cangrd/geotiff/historical/",
+      "coverage": {
+        "short": "1900–2018",
+        "detail": "HPFX anomaly files run from 1900 through 2018 for southern Canada, with nationwide records beginning in 1948."
+      }
+    },
+    {
+      "id": "HPFX:CMIP5",
+      "key": "CMIP5",
+      "name": "Global climate scenarios",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "1°",
+      "row": "GeoMet Climate:CMIP5",
+      "note": "Historical data and RCP 2.6, 4.5 and 8.5 projections.",
+      "family": true,
+      "path": "climate/cmip5/netcdf/",
+      "coverage": {
+        "short": "1901–2100",
+        "detail": "Sampled HPFX annual precipitation begins in 1901 and runs through 2005, followed by RCP projections for 2006–2100, with dates varying by product."
+      }
+    },
+    {
+      "id": "HPFX:DCS",
+      "key": "DCS",
+      "name": "Downscaled CMIP5 climate scenarios",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "10 km",
+      "note": "Historical data and RCP 2.6, 4.5 and 8.5 projections.",
+      "family": true,
+      "path": "climate/dcs/netcdf/",
+      "coverage": {
+        "short": "1951–2100",
+        "detail": "Sampled HPFX annual precipitation covers 1951–2005 with RCP projections for 2006–2100."
+      }
+    },
+    {
+      "id": "HPFX:Climate indices",
+      "key": "Climate indices",
+      "name": "Downscaled climate indices",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "10 km",
+      "note": "Historical data and RCP 2.6, 4.5 and 8.5 projections.",
+      "family": true,
+      "path": "climate/indices/netcdf/",
+      "coverage": {
+        "short": "1951–2100",
+        "detail": "Climate indices cover the historical period 1951–2005 and projected conditions in 2006–2100."
+      }
+    },
+    {
+      "id": "HPFX:SPEI",
+      "key": "SPEI",
+      "name": "Drought index · 1, 3 and 12 months",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "1°",
+      "note": "Standardized drought index. Historical data and RCP 2.6, 4.5 and 8.5 projections.",
+      "family": true,
+      "path": "climate/spei/netcdf/",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "Drought indices cover 1900–2005 and projections for 2006–2100, with initial values depending on the accumulation period."
+      }
+    },
+    {
+      "id": "HPFX:CMIP6",
+      "key": "CMIP6",
+      "name": "Global climate scenarios",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "1°",
+      "row": "GeoMet Climate:CMIP6",
+      "note": "Historical data and SSP126, SSP245, SSP370 and SSP585 scenarios.",
+      "family": true,
+      "path": "climate/cmip6/100km/",
+      "coverage": {
+        "short": "1900–2100",
+        "detail": "The HPFX series covers historical simulations from 1900 to 2014 and SSP projections from 2015 to 2100."
+      }
+    },
+    {
+      "id": "HPFX:CanDCS-U6",
+      "key": "CanDCS-U6",
+      "name": "Downscaled CMIP6 climate scenarios",
+      "cat": "Climate",
+      "source": "HPFX",
+      "kind": "NetCDF",
+      "res": "10 km",
+      "note": "Historical data and SSP126, SSP245 and SSP585 scenarios.",
+      "family": true,
+      "path": "climate/candcsu6/10km/",
+      "coverage": {
+        "short": "1950–2100",
+        "detail": "Downscaled historical simulations cover 1950–2014 and SSP projections cover 2015–2100."
+      }
+    }
+  ]
+}

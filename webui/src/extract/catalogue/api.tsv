@@ -1,0 +1,105 @@
+dataset	id	name	group	level	unit	shortName	coverage
+GeoMet API:CanGRD	climate:cangrd:historical:annual:trend	CanGRD - Historical Annual Trend	Data collections				1948–2016
+GeoMet API:CanGRD	climate:cangrd:historical:annual:anomaly	CanGRD - Historical Annual Anomaly	Data collections				1900–2018
+GeoMet API:CanGRD	climate:cangrd:historical:monthly:anomaly	CanGRD - Historical Monthly Anomaly	Data collections				1900–2018
+GeoMet API:CanGRD	climate:cangrd:historical:seasonal:trend	CanGRD - Historical Seasonal Trend	Data collections				1948–2016
+GeoMet API:CanGRD	climate:cangrd:historical:seasonal:anomaly	CanGRD - Historical Seasonal Anomaly	Data collections				1900–2018
+GeoMet API:CMIP5	climate:cmip5:projected:annual:anomaly	CMIP5 - Projected Annual Anomaly	Data collections				2006–2100
+GeoMet API:CMIP5	climate:cmip5:projected:seasonal:anomaly	CMIP5 - Projected Seasonal Anomaly	Data collections				2006–2100
+GeoMet API:CMIP5	climate:cmip5:projected:monthly:anomaly	CMIP5 - Projected Monthly Anomaly	Data collections				2006–2100
+GeoMet API:CMIP5	climate:cmip5:projected:annual:absolute	CMIP5 - Projected Annual	Data collections				2006–2100
+GeoMet API:CMIP5	climate:cmip5:projected:seasonal:absolute	CMIP5 - Projected Seasonal	Data collections				2006–2100
+GeoMet API:CMIP5	climate:cmip5:projected:monthly:absolute	CMIP5 - Projected Monthly	Data collections				2006–2100
+GeoMet API:CMIP5	climate:cmip5:projected:annual:P20Y-Avg	CMIP5 - Projected Annual Anomaly for 20 Years Average	Data collections				2021–2100
+GeoMet API:CMIP5	climate:cmip5:projected:seasonal:P20Y-Avg	CMIP5 - Projected Seasonal Anomaly for 20 Years Average	Data collections				2021–2100
+GeoMet API:CMIP5	climate:cmip5:historical:annual:absolute	CMIP5 - Historical Annual	Data collections				1900/01–2005
+GeoMet API:CMIP5	climate:cmip5:historical:annual:anomaly	CMIP5 - Historical Annual Anomaly	Data collections				1900/01–2005
+GeoMet API:CMIP5	climate:cmip5:historical:seasonal:absolute	CMIP5 - Historical Seasonal	Data collections				1900/01–2005
+GeoMet API:CMIP5	climate:cmip5:historical:seasonal:anomaly	CMIP5 - Historical Seasonal Anomaly	Data collections				1900/01–2005
+GeoMet API:CMIP5	climate:cmip5:historical:monthly:absolute	CMIP5 - Historical Monthly	Data collections				1900/01–2005
+GeoMet API:CMIP5	climate:cmip5:historical:monthly:anomaly	CMIP5 - Historical Monthly Anomaly	Data collections				1900/01–2005
+GeoMet API:CanDCS-U6	climate:candcsu6:projected:annual:absolute	CanDCSU6 - Annual Projections	Data collections				2015–2100
+GeoMet API:CanDCS-U6	climate:candcsu6:projected:seasonal:absolute	CanDCSU6 - Seasonal Projections	Data collections				2015–2100
+GeoMet API:CanDCS-U6	climate:candcsu6:projected:monthly:absolute	CanDCSU6 - Monthly Projections	Data collections				2015–2100
+GeoMet API:CanDCS-U6	climate:candcsu6:projected:annual:P30Y-Avg	CanDCSU6 - 30 Year Averages of Projected Annual Anomalies	Data collections				2021–2100
+GeoMet API:CanDCS-U6	climate:candcsu6:projected:seasonal:P30Y-Avg	CanDCSU6 - 30 Year Averages of Projected Seasonal Anomalies	Data collections				2021–2100
+GeoMet API:CanDCS-U6	climate:candcsu6:historical:annual:absolute	CanDCSU6 - Historical Annual	Data collections				1950–2014
+GeoMet API:CanDCS-U6	climate:candcsu6:historical:seasonal:absolute	CanDCSU6 - Historical Seasonal	Data collections				1950–2014
+GeoMet API:CanDCS-U6	climate:candcsu6:historical:monthly:absolute	CanDCSU6 - Historical Monthly	Data collections				1950–2014
+GeoMet API:CanDCS-U6	climate:candcsu6:historical:annual:P30Y-Avg	CanDCSU6 - 30 Year Averages of Historical Annual Values	Data collections				1971–2000
+GeoMet API:CanDCS-U6	climate:candcsu6:historical:seasonal:P30Y-Avg	CanDCSU6 - 30 Year Averages of Historical Seasonal Values	Data collections				1971–2000
+GeoMet API:DCS	climate:dcs:projected:annual:anomaly	DCS - Projected Annual Anomaly	Data collections				2006–2100
+GeoMet API:DCS	climate:dcs:projected:seasonal:anomaly	DCS - Projected Seasonal Anomaly	Data collections				2006–2100
+GeoMet API:DCS	climate:dcs:projected:annual:absolute	DCS - Projected Annual	Data collections				2006–2100
+GeoMet API:DCS	climate:dcs:projected:seasonal:absolute	DCS - Projected Seasonal	Data collections				2006–2100
+GeoMet API:DCS	climate:dcs:projected:monthly:absolute	DCS - Projected Monthly	Data collections				2006–2100
+GeoMet API:DCS	climate:dcs:projected:annual:P20Y-Avg	DCS - Projected Annual Anomaly for 20 Years Average	Data collections				1986–2100
+GeoMet API:DCS	climate:dcs:projected:seasonal:P20Y-Avg	DCS - Projected Seasonal Anomaly for 20 Years Average	Data collections				1986–2100
+GeoMet API:DCS	climate:dcs:historical:annual:absolute	DCS - Historical Annual	Data collections				1951–2005
+GeoMet API:DCS	climate:dcs:historical:annual:anomaly	DCS - Historical Annual Anomaly	Data collections				1951–2005
+GeoMet API:DCS	climate:dcs:historical:seasonal:absolute	DCS - Historical Seasonal	Data collections				1951–2005
+GeoMet API:DCS	climate:dcs:historical:seasonal:anomaly	DCS - Historical Seasonal Anomaly	Data collections				1951–2005
+GeoMet API:DCS	climate:dcs:historical:monthly:absolute	DCS - Historical Monthly	Data collections				1951–2005
+GeoMet API:Climate indices	climate:indices:historical	Statistically Downscaled Climate Indices - Historical	Data collections				1951–2005
+GeoMet API:Climate indices	climate:indices:projected	Statistically Downscaled Climate Indices - Projected	Data collections				2006–2100
+GeoMet API:SPEI-1	climate:spei-1:historical	SPEI-1 - Historical	Data collections				1900–2005
+GeoMet API:SPEI-1	climate:spei-1:projected	SPEI-1 - Projected	Data collections				2006–2100
+GeoMet API:SPEI-3	climate:spei-3:historical	SPEI-3 - Historical	Data collections				1900–2005
+GeoMet API:SPEI-3	climate:spei-3:projected	SPEI-3 - Projected	Data collections				2006–2100
+GeoMet API:SPEI-12	climate:spei-12:historical	SPEI-12 - Historical	Data collections				1900–2005
+GeoMet API:SPEI-12	climate:spei-12:projected	SPEI-12 - Projected	Data collections				2006–2100
+GeoMet API:RDPA	weather:rdpa:15km:24f	RDPA - 24 Hours Accumulation at 15 km Resolution	Data collections				24 h totals
+GeoMet API:RDPA	weather:rdpa:15km:6f	RDPA - 6 Hours Accumulation at 15 km Resolution	Data collections				6 h totals
+GeoMet API:RDPA	weather:rdpa:10km:24f	RDPA - 24 Hours Accumulation at 10 km Resolution	Data collections				24 h totals
+GeoMet API:RDPA	weather:rdpa:10km:6f	RDPA - 6 Hours Accumulation at 10 km Resolution	Data collections				6 h totals
+GeoMet API:RDPA	weather:rdpa:10km:24p	RDPA - 24 Hours Accumulation at 10 km Resolution (Preliminary)	Data collections				24 h totals
+GeoMet API:RDPA	weather:rdpa:10km:6p	RDPA - 6 Hours Accumulation at 10 km Resolution (Preliminary)	Data collections				6 h totals
+GeoMet API:CanSIPS	weather:cansips:100km:forecast:members	CanSIPS - Members at 100 km	Data collections				Up to 12 months
+GeoMet API:CanSIPS	weather:cansips:250km:forecast:members	CanSIPS - Members at 250 km	Data collections				Up to 12 months
+GeoMet API:CanSIPS	weather:cansips:100km:forecast:seasonal-products	CanSIPS - Seasonal forecast probabilities for temperatures and precipitations at 100km resolution	Data collections				Up to 12 months
+GeoMet API:CanSIPS	weather:cansips:100km:forecast:monthly-products	CanSIPS - Monthly forecast probabilities for temperatures and precipitations at 100km resolution	Data collections				Up to 12 months
+GeoMet API:CanSIPS	weather:cansips:100km:hindcast	CanSIPS - Monthly historical hindcasts at 100km resolution	Data collections				1990–2020
+GeoMet API:HYDAT	hydrometric-stations	Hydrometric Data - Monitoring Stations	Data collections				From 1850
+GeoMet API:HYDAT	hydrometric-daily-mean	Hydrometric Historical Data (HYDAT) - Daily Mean of Water Level or Flow	Data collections				From 1850
+GeoMet API:HYDAT	hydrometric-monthly-mean	Hydrometric Historical Data (HYDAT) - Monthly Mean of Water Level or Flow	Data collections				From 1850
+GeoMet API:HYDAT	hydrometric-annual-statistics	Hydrometric Historical Data (HYDAT) - Annual Maximum and Minimum Daily Water Level or Flow	Data collections				From 1850
+GeoMet API:HYDAT	hydrometric-annual-peaks	Hydrometric Historical Data (HYDAT) - Annual Maximum and Minimum Instantaneous Water Level or Flow	Data collections				From 1850
+GeoMet API:HYDAT	hydrometric-realtime	Hydrometric Data - Real-time	Data collections				Last 30 days
+GeoMet API:Climate stations	climate-normals	Climate - Normals 1981-2010	Data collections				1981–2010
+GeoMet API:Climate stations	climate-stations	Climate - Stations	Data collections				From 1969
+GeoMet API:Climate stations	climate-monthly	Climate - Monthly Observation Summaries	Data collections				From 1865
+GeoMet API:Climate stations	climate-daily	Climate - Daily Observations	Data collections				From 1840
+GeoMet API:Climate stations	climate-hourly	Climate - Hourly Observations	Data collections				From 1953
+GeoMet API:AHCCD	ahccd-stations	AHCCD - Stations	Data collections				1840–2020
+GeoMet API:AHCCD	ahccd-annual	AHCCD - Annual	Data collections				1840–2020
+GeoMet API:AHCCD	ahccd-seasonal	AHCCD - Seasonal	Data collections				1840–2020
+GeoMet API:AHCCD	ahccd-monthly	AHCCD - Monthly	Data collections				1840–2020
+GeoMet API:AHCCD	ahccd-trends	AHCCD - Trends	Data collections				1840–2020
+GeoMet API:SWOB	swob-realtime	SWOB - Real-Time Data	Data collections				Last 30 days
+GeoMet API:SWOB	swob-stations	SWOB - Stations	Data collections				Station list
+GeoMet API:SWOB	swob-partner-stations	SWOB - Stations from Partners	Data collections				Station list
+GeoMet API:SWOB	swob-marine-stations	SWOB - Stations for Marine	Data collections				Station list
+GeoMet API:LTCE	ltce-stations	LTCE - Virtual Climate Stations	Data collections				From 1840
+GeoMet API:LTCE	ltce-temperature	LTCE – Temperature	Data collections				From 1840
+GeoMet API:LTCE	ltce-precipitation	LTCE – Precipitation	Data collections				From 1840
+GeoMet API:LTCE	ltce-snowfall	LTCE – Snowfall	Data collections				From 1840
+GeoMet API:AQHI	aqhi-forecasts-realtime	AQHI – Forecasts	Data collections				Real time
+GeoMet API:AQHI	aqhi-observations-realtime	AQHI – Observations	Data collections				Real time
+GeoMet API:AQHI	aqhi-stations	AQHI – Stations	Data collections				Station list
+GeoMet API:CHC	hurricanes-cyclone-realtime	Hurricane Tracks - Cyclone	Data collections				Storm events
+GeoMet API:CHC	hurricanes-track-realtime	Hurricane Tracks - Track	Data collections				Storm events
+GeoMet API:CHC	hurricanes-error_cone-realtime	Hurricane Tracks - Error Cone	Data collections				Storm events
+GeoMet API:CHC	hurricanes-wind_radii-realtime	Hurricane Tracks - Wind Radii	Data collections				Storm events
+GeoMet API:PROGNOS	prognos-gdps-realtime	PROGNOS - Global Deterministic Prediction System (GDPS) statistically post-processed by PROGNOS-MLR	Data collections				0–168 h
+GeoMet API:PROGNOS	prognos-rdps-realtime	PROGNOS - Regional Deterministic Prediction System (RDPS) statistically post-processed by PROGNOS-MLR	Data collections				0–84 h
+GeoMet API:PROGNOS	prognos-hrdps-realtime	PROGNOS - High Resolution Deterministic Prediction System (HRDPS) statistically post-processed by PROGNOS-MLR	Data collections				0–48 h
+GeoMet API:City weather	citypageweather-realtime	City Page Weather [experimental]	Data collections				Current forecasts
+GeoMet API:Marine weather	marineweather-realtime	Marine forecasts and warnings [experimental]	Data collections				Current forecasts
+GeoMet API:Forecast zones	public-standard-forecast-zones	Standard Forecast Zones - Public (Hybrid)	Data collections				Reference layer
+GeoMet API:Forecast zones	marine-standard-forecast-zones	Standard Forecast Zones - Marine (Hybrid)	Data collections				Reference layer
+GeoMet API:Weather alerts	bulletins-realtime	Meteorological Bulletins	Data collections				Last 140 days
+GeoMet API:Weather alerts	metnotes	MetNotes	Data collections				As issued
+GeoMet API:Weather alerts	thunderstorm_outlook	Thunderstorm Outlook [experimental]	Data collections				As issued
+GeoMet API:Weather alerts	weather-alerts	Weather Alerts	Data collections				As issued
+GeoMet API:Coastal flooding	coastal-flooding-risk-index	Coastal Flooding Risk Index	Data collections				Up to 5 days
+GeoMet API:MSC footprints	datasets-footprints	MSC Datasets Footprints	Data collections				Reference layer

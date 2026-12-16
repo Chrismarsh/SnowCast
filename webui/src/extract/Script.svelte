@@ -4,8 +4,8 @@
   import type { Result, ScriptLanguage } from './selection';
   import NetCDF from './NetCDF.svelte';
 
-  let { result, source, format, direct, language = $bindable() }: {
-    result: Result; source: string; format: 'COG' | 'GRIB2' | 'WCS'; direct: boolean; language: ScriptLanguage;
+  let { result, source, format, direct, output, countText, language = $bindable() }: {
+    result: Result; source: string; format: string; output?: string; countText?: string; direct: boolean; language: ScriptLanguage;
   } = $props();
   let viewer: HTMLDialogElement;
   let expanded = $state(false);
@@ -14,12 +14,18 @@
   let timer: ReturnType<typeof setTimeout>;
   const python = $derived(language === 'Python');
   const code = $derived((python ? result.code : result.rCode) ?? '');
-  const output = $derived(source.toLowerCase() + '.nc');
+  const filename = $derived(source.toLowerCase() + '.nc');
   const file = $derived(source.toLowerCase() + (python ? '.py' : '.R'));
   const noun = $derived(format === 'WCS' ? 'request' : 'file');
 
   // Only highlight the preview. Both actions use the exact script text.
   const parts = $derived(code.split(/(#[^\n]*|"(?:\\.|[^"\\])*"|\b(?:from|import|as|with|for|in|if|else|not|raise|True|False|None|function|library|TRUE|FALSE|NULL|return|on\.exit|next)\b|\b\d+(?:\.\d+)?\b)/g));
+
+  function open(choice: ScriptLanguage) {
+    language = choice;
+    expanded = true;
+    viewer.showModal();
+  }
 
   async function copy() {
     const current = code;
@@ -50,9 +56,8 @@
       <button aria-pressed={python} onclick={() => language = 'Python'}>Python</button>
       <button aria-pressed={!python} onclick={() => language = 'R'}>R</button>
     </div>
-    <span class="file-count" role="status">{result.count?.toLocaleString('en-CA')} {format} {noun}{result.count === 1 ? '' : 's'}</span>
   </div>
-  <p class="script-help">Run <code>{python ? 'python' : 'Rscript'} {file}</code> on your computer to download the selected data as <strong>{output}</strong>.</p>
+  <p class="script-help">Run <code>{python ? 'python' : 'Rscript'} {file}</code> on your computer to download the selected data as <strong>{output ?? filename}</strong>.</p>
   <div class="actions">
     <button class="primary" onclick={save}><Icon name="download" size={17}/> Download {language} script</button>
     <button class="secondary" onclick={copy}>
@@ -69,27 +74,28 @@
 
 {#if direct && result.plan}
   {#key result.plan.body}
-    <NetCDF plan={result.plan} filename={output}/>
+    <NetCDF plan={result.plan} {filename}/>
   {/key}
 {/if}
 
 <section class="script" tabindex="-1" aria-label="Data download scripts">
-  <div class="row">
-    <h2>
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6-5 6 5 6m12-12 5 6-5 6M15 3l-6 18"/></svg>
-      Download data with a script
-    </h2>
-    {#if code}
-      <button class="expand" aria-label="Expand code" title="Expand code" onclick={() => { expanded = true; viewer.showModal(); }}>
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6m0-6-7 7M9 21H3v-6m0 6 7-7"/></svg>
-      </button>
-    {/if}
-  </div>
   {#if result.error}
     <p class="warning" role="status">{result.error}</p>
   {:else if code}
+    <div class="rule">Download data with a script</div>
+    <div class="actions">
+      <button class="secondary" onclick={() => open('Python')}>Python script</button>
+      <button class="secondary" onclick={() => open('R')}>R script</button>
+    </div>
+    <div class="file-count" role="status">
+      {#if countText}{countText}
+      {:else if result.count !== undefined}{result.count.toLocaleString('en-CA')} {format} {noun}{result.count === 1 ? '' : 's'}{/if}
+    </div>
     {#each result.notes ?? [] as note}<p class="warning" role="status">{note}</p>{/each}
-    {@render preview()}
+    <details>
+      <summary>Show code</summary>
+      <div class="inline-script">{@render preview()}</div>
+    </details>
   {/if}
 </section>
 

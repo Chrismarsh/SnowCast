@@ -55,6 +55,14 @@
 </script>
 
 <section class="netcdf" aria-label="Direct download" tabindex="-1">
+  <h2>Your download</h2>
+  <p class="estimate">
+    {plan.variables} {plan.variables === 1 ? 'variable' : 'variables'} ·
+    {plan.times} {plan.times === 1 ? 'time step' : 'time steps'}
+    {#if plan.size}
+      <br/>{plan.size[0]} × {plan.size[1]} cells · {size < 0.1 ? '<0.1' : size.toFixed(1)} MiB uncompressed
+    {/if}
+  </p>
   {#if busy}
     <div role="status">
       <div class="row">
@@ -84,13 +92,12 @@
       <p class="warning" role="alert">{error}</p>
     {:else if plan.reason}
       <p>{plan.reason} Reduce the selection or use a Python or R script below.</p>
-    {:else}
-      <p>Estimated uncompressed data · {size < 0.1 ? '<0.1' : size.toFixed(1)} MiB</p>
     {/if}
   {/if}
 </section>
 
 <style>
+  .estimate { margin: 9px 0 14px; font-size: 13px; }
   .primary { width: 100%; min-height: 44px; border-radius: 7px; font-size: 14px; font-weight: 650; }
   .warning { margin-top: 9px; }
   progress { width: 100%; height: 8px; margin-top: 10px; accent-color: var(--teal); }

@@ -1,10 +1,9 @@
-import type { GeoProduct } from './geometFields';
-import { geoBasename, type GeoSeries } from './geometSnippet';
+import { geoBasename, geoLabel, type GeoSeries, type GeoSource } from './geometSnippet';
 import { running } from './geometTimes';
 import { rString, rVector } from './rScript';
 
 /** Generate a standalone ncdf4 script for the same WCS selection as the Python script. */
-export function geoRSnippet(product: GeoProduct, bounds: number[], size: [number, number],
+export function geoRSnippet(product: GeoSource, bounds: number[], size: [number, number],
                             run: string | null, series: GeoSeries[], convert: boolean): string {
   const times = [...new Set(series.flatMap(s => s.times))].sort();
   const indices = new Map(times.map((t, i) => [t, i + 1]));
@@ -20,10 +19,12 @@ export function geoRSnippet(product: GeoProduct, bounds: number[], size: [number
       ? `,\n       kind = ${rString(kind)}${change ? ', prior = ' + rString(previous ?? '') : ''}` : ''})`;
   });
 
-  return `# install.packages("ncdf4")
+  const shift = typeof product === 'string' ? 0 : product.offset ?? 0;
+  const readers = typeof product === 'string' ? undefined : product.readers;
+  return `# install.packages(${readers ? 'c("ncdf4", "terra")' : '"ncdf4"'})
 library(ncdf4)
 
-# Download ${product} regional data from MSC GeoMet to this working directory.
+# Download ${geoLabel(product)} regional data from MSC GeoMet to this working directory.
 output <- ${rString(geoBasename(product) + '.nc')}
 bounds <- ${rVector(bounds)}  # west, south, east, north
 nx <- ${size[0]}
@@ -42,7 +43,10 @@ centres <- function(a, b, n) a + (seq_len(n) - 0.5) * (b - a) / n
 lon <- centres(bounds[1], bounds[3], nx)
 lat <- centres(bounds[2], bounds[4], ny)
 
-read_tile <- function(coverage, valid) {
+${readers?.r ?? `read_tile <- function(coverage, valid) {${shift ? `
+  # The WCS request and response use shifted longitudes for this grid.
+  offset <- ${shift}
+  bounds[c(1, 3)] <- bounds[c(1, 3)] + offset` : ''}
   b <- format(bounds, scientific = FALSE, trim = TRUE, digits = 16, decimal.mark = ".")
   url <- paste0(
     "https://geo.weather.gc.ca/geomet?SERVICE=WCS&VERSION=2.0.1&REQUEST=GetCoverage",
@@ -67,12 +71,16 @@ read_tile <- function(coverage, valid) {
         any(abs(actual - expected) > 1e-8))
       stop("Unexpected ", axis, " grid for ", coverage, " at ", valid)
   }
-  check("lon", lon)
+  check("lon", lon${shift ? ' + offset' : ''})
   check("lat", lat)
-  axes <- vapply(tile$var[["Band1"]]$dim, function(d) d$name, "", USE.NAMES = FALSE)
-  if (!identical(axes, c("lon", "lat"))) stop("Unexpected Band1 dimensions")
-  ncvar_get(tile, "Band1", collapse_degen = FALSE)
-}
+  # Match Band1 or one named raster with a singleton time dimension.
+  bands <- Filter(function(v) {
+    axes <- vapply(v$dim, function(d) d$name, "", USE.NAMES = FALSE)
+    identical(axes[1:2], c("lon", "lat")) && prod(v$varsize) == nx * ny
+  }, tile$var)
+  if (length(bands) != 1) stop("Expected one raster for ", coverage)
+  matrix(ncvar_get(tile, bands[[1]]$name, collapse_degen = FALSE), nrow = nx, ncol = ny)
+}`}
 
 download_data <- function() {
   old <- options(timeout = max(90, getOption("timeout")),
@@ -101,7 +109,7 @@ download_data <- function() {
 
   nc <- nc_create(target, vars, force_v4 = TRUE)
   tryCatch({
-    ncatt_put(nc, 0, "source", "Environment and Climate Change Canada, GeoMet ${product}")
+    ncatt_put(nc, 0, "source", "Environment and Climate Change Canada, GeoMet ${geoLabel(product)}")
     ncatt_put(nc, 0, "license", "https://eccc-msc.github.io/open-data/licence/readme_en/")
     ncatt_put(nc, 0, "grid", "EPSG:4326, nearest neighbour")
     ncatt_put(nc, "time", "timezone", "UTC")${run ? '\n    ncvar_put(nc, "forecast_reference_time", seconds(run))' : ''}
