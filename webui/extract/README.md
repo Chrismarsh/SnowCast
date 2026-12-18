@@ -43,8 +43,9 @@ visible with an explanation when a selection or the service is unavailable.
 
 ## Connect to QGIS
 
-Choose **QGIS links** beside the dataset description. Copy the URL or path
-into the indicated QGIS connection. Regional GeoMet links use the current
+Choose **View in QGIS** at the top of the download sidebar. On a phone,
+the sidebar follows the variables. Copy the URL or path into the indicated
+QGIS connection. Regional GeoMet links use the current
 box and time controls. SnowCast, HPFX and Datamart files retain their full
 extent. The **Convert accumulations** option only applies to downloads.
 Check the dates on any saved links to rolling archives.
@@ -100,7 +101,7 @@ lookup is unavailable, the dialog links to the archive directory directly.
 | GeoJSON or shapefile | **Vector → Protocol → HTTP/HTTPS/FTP**. For HRDPA watershed polygons, the related layer-specific WMS URL also works in WFS 2.0.0. |
 | Weather summary XML | **Vector → File**. Paste the whole path with the coordinate swap option and set the layer CRS to `EPSG:4326`. |
 
-**GeoMet in QGIS** identifies a related service. Check its own fields and
+**View GeoMet in QGIS** identifies a related service. Check its own fields and
 dates. For instance, the SWOB partners connection supplies station locations.
 NAEFS station XML, Scribe, Meteocode, DPQPE and 24-hour radar GIFs, and
 coastal outlook graphics have no verified QGIS connection.

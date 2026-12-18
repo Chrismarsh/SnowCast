@@ -117,6 +117,12 @@ aside {
 }
 aside > section { padding: var(--section-gap) 0; flex-shrink: 0; }
 aside > section ~ section { border-top: 1px solid var(--border); }
+@media (min-height: 540px) {
+  /* Leave the download shortcut and keyboard targets below the pinned QGIS action. */
+  aside:has(> .qgis-action) :is(section, button, input, select, a, summary, [tabindex]) {
+    scroll-margin-top: 64px;
+  }
+}
 
 .source .row, .script-options { flex-wrap: wrap; }
 .picker {

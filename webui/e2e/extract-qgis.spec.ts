@@ -8,7 +8,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 const dialog = (page: Page) => page.getByRole('dialog', { name: 'QGIS connections' });
-const show = (page: Page) => page.getByRole('button', { name: 'QGIS links' }).click();
+const action = (page: Page) => page.getByRole('complementary', { name: 'Download settings' })
+  .getByRole('button', { name: 'View in QGIS' });
+const show = (page: Page) => action(page).click();
 async function choose(page: Page, dataset: string) {
   await page.locator('[data-cat="All datasets"]').click();
   await page.locator(`[data-dataset="${dataset}"]`).click();
@@ -16,6 +18,8 @@ async function choose(page: Page, dataset: string) {
 
 test('copies STAC and single SnowCast raster links without changing the download', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await expect(action(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('article').getByRole('button', { name: /QGIS/ })).toHaveCount(0);
   const path = '/api/exports/stac/catalog.json';
   await page.route('**' + path, route => route.fulfill({ json: {
     type: 'Catalog', id: 'snowcast', links: [{ rel: 'child', href: 'western-cordillera-swe/collection.json' }],
@@ -35,6 +39,7 @@ test('copies STAC and single SnowCast raster links without changing the download
   await panel.getByRole('button', { name: 'Copy raster URL' }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(expected);
   await page.keyboard.press('Escape');
+  await expect(action(page)).toBeFocused();
   await expect(page.locator('aside pre')).toHaveText(before!);
   await page.getByRole('button', { name: 'Latest day' }).click();
   await show(page);
@@ -47,6 +52,12 @@ test('an older service still offers mobile raster links and manual copying', asy
   await page.route('**/api/exports/stac/catalog.json', route => route.fulfill({ status: 404 }));
   await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
   await choose(page, 'snowcast:tvc');
+  await page.getByRole('button', { name: 'Downloads', exact: true }).click();
+  await expect(action(page)).toBeInViewport({ ratio: 1 });
+  const netcdf = page.getByRole('button', { name: 'Download NetCDF', exact: true });
+  await expect(netcdf).toBeInViewport({ ratio: 1 });
+  const qgis = (await action(page).boundingBox())!;
+  expect((await netcdf.boundingBox())!.y).toBeGreaterThan(qgis.y + qgis.height);
   await show(page);
   const panel = dialog(page);
   await expect(panel.getByText(/Checking the SnowCast/)).toHaveCount(0);
@@ -177,7 +188,7 @@ test('QGIS connects to an hourly Datamart file and related station collections',
     .toHaveValue(/^https:\/\/dd\.weather\.gc\.ca\/.*\/18\/006\/\d{8}T18Z_MSC_HRDPS_TMP_AGL-2m_.*PT006H.grib2$/);
   await page.keyboard.press('Escape');
   await choose(page, 'HPFX:SWOB partners');
-  await page.getByRole('button', { name: 'GeoMet in QGIS' }).click();
+  await page.locator('aside').getByRole('button', { name: 'View GeoMet in QGIS' }).click();
   await expect(panel).toContainText('station locations only');
   await expect(panel.getByLabel('collection ID', { exact: true })).toHaveValue('swob-partner-stations');
   await expect(panel.getByLabel('archive file URL', { exact: true })).toHaveCount(0);
