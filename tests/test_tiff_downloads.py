@@ -35,6 +35,24 @@ def test_rejects_external_links_unrecognized_grids_and_impossible_dates():
     assert result['files'] == [{'name': good, 'size': None}, {'name': ascii_name, 'size': '379M'}]
 
 
+def test_ci_fixture_refresh_writes_both_formats_without_network(tmp_path, monkeypatch):
+    def unexpected_request(*args, **kwargs):
+        raise AssertionError('Offline CI fixtures must not contact the archive')
+
+    monkeypatch.setattr(indexer, 'urlopen', unexpected_request)
+    fixtures = Path(__file__).parent / 'fixtures' / 'downloads'
+    output = tmp_path / 'download-index.json'
+    indexer.refresh(output, fixtures / 'tiff.html', ascii_listing=fixtures / 'ascii.html')
+    result = json.loads(output.read_text())
+    assert result['version'] == 1
+    assert result['source'] == indexer.SOURCE
+    assert result['ascii_source'] == indexer.ASCII_SOURCE
+    assert result['files'] == [
+        {'name': 'swe-0.001x0.001_20260317T230000.tiff', 'size': '379M'},
+        {'name': 'swe_20260317230000.asc', 'size': '1.2M'},
+    ]
+
+
 def test_empty_or_failed_refresh_never_replaces_a_working_index(tmp_path, monkeypatch):
     output = tmp_path / 'index.json'
     original = indexer.make_index(row('swe-0.001x0.001_20260317T230000.tiff'), row('swe_20260317230000.asc'))
