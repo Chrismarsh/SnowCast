@@ -444,11 +444,22 @@ Routine archive/index updates need no UI rebuild. UI deployment's `data/`
 exclusion protects these indexes together with the map products.
 
 Older single-project installations without `site.json` retain support for the
-legacy `download-index.json` sourced from the Western HPFX TIFF/ASCII listings.
-The npm prebuild still refreshes that compatibility snapshot. It does not archive
-originals or update unified project indexes. The standalone
+compatibility `download-index.json`. The npm prebuild refreshes it from the
+[Western Cordillera archive manifest](https://hpfx.collab.science.gc.ca/~chm003/western-cordillera/archive-index.json),
+preserving the version 2 project identity, archive URLs, grids, timestamps, byte
+sizes and companion files. It downloads metadata only; it does not archive
+originals or update unified project indexes. TVC and other projects continue to
+use their own `data/PROJECT/downloads.json` and are never merged into this
+Western Cordillera fallback. The standalone
 `python -m snowcast_runner.upload --downloads-only` command is also legacy-only;
 do not use it to refresh a unified site's project downloads.
+
+The former flat HPFX `tiff/` and `asc/` roots are retired. If a live refresh fails,
+`--allow-stale` can retain a valid Western Cordillera version 2 snapshot, but it
+explicitly rejects an old version 1 snapshot with those dead download URLs and
+leaves the existing file untouched. The paired `--listing` / `--ascii-listing`
+options remain available for saved legacy listings and offline CI fixtures;
+they are not the production refresh path.
 
 ## Publish project map history
 

@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "project": { "id": "western-cordillera", "name": "Western Cordillera" },
+  "indexed_at": "2026-03-18T10:45:00+00:00",
+  "sources": [{
+    "id": "hpfx",
+    "name": "HPFX",
+    "url": "https://hpfx.collab.science.gc.ca/~chm003/western-cordillera/",
+    "files": [{
+      "name": "swe-0.001x0.001_20260317T230000.tiff",
+      "path": "tiff/swe-0.001x0.001_20260317T230000.tiff",
+      "variable": "swe",
+      "time": "2026-03-17T23:00:00Z",
+      "format": "GeoTIFF",
+      "resolution": [0.001, 0.001],
+      "crs": "EPSG:4326",
+      "bytes": 2048,
+      "sidecars": ["tiff/swe-0.001x0.001_20260317T230000.tiff.msk"]
+    }, {
+      "name": "swe_20260317230000.asc",
+      "path": "asc/swe_20260317230000.asc",
+      "variable": "swe",
+      "time": "2026-03-17T23:00:00Z",
+      "format": "ASCII",
+      "resolution": [0.036, 0.036],
+      "crs": "EPSG:4326",
+      "bytes": 512,
+      "sidecars": ["asc/swe_20260317230000.prj"]
+    }]
+  }]
+}
