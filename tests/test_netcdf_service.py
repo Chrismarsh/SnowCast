@@ -9,7 +9,7 @@ from wsgiref.util import FileWrapper
 
 import pytest
 
-from netcdf_service import jobs
+from netcdf_service import jobs, stac
 from netcdf_service.api import BASE, application
 from netcdf_service.common import MAX_BODY, Invalid
 
@@ -33,7 +33,7 @@ def call(queue, method="GET", path="", data=None, **extra):
 
     result = application(queue)(env, start_response)
     assert headers["Cache-Control"] == "no-store"
-    if headers["Content-Type"] == "application/json":
+    if method != "HEAD" and headers["Content-Type"] in ("application/json", "application/geo+json"):
         return headers["status"], json.loads(b"".join(result))
     return headers, result
 
@@ -76,6 +76,32 @@ def test_api(tmp_path):
         assert call(queue, path="/" + "a" * 32 + "/file")[0] == 404
         assert call(queue, "POST", data=dict(REQUEST, href="file:///etc/passwd"))[0] == 400
     assert call(queue)[0] == 503
+
+
+def test_stac_route_is_read_only_and_does_not_start_exports(tmp_path, monkeypatch):
+    def document(root, path):
+        assert root == tmp_path
+        if path == "catalog.json":
+            return {"type": "Catalog", "id": "snowcast"}
+        if path == "test-swe/item.json":
+            return {"type": "Feature"}
+        if path == "invalid.json":
+            raise ValueError("private server error")
+        return None
+
+    monkeypatch.setattr(stac, "document", document)
+    with jobs.Exports(tmp_path, tmp_path / "spool") as queue:
+        url = "/stac/catalog.json"
+        status, catalog = call(queue, path=url)
+        assert status == 200 and catalog["type"] == "Catalog"
+        headers, body = call(queue, "HEAD", url)
+        assert headers["status"] == 200 and int(headers["Content-Length"]) == len(json.dumps(catalog))
+        assert not list(body)
+        assert call(queue, path="/stac/test-swe/item.json") == (200, {"type": "Feature"})
+        assert call(queue, "POST", url, REQUEST)[0] == 405
+        assert call(queue, path="/stac/gone.json")[0] == 404
+        assert call(queue, path="/stac/invalid.json") == (503, {"error": "SnowCast catalog is temporarily unavailable."})
+        assert not queue.jobs
 
 
 def test_fifo_and_expiry(tmp_path, monkeypatch):

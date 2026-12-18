@@ -8,7 +8,9 @@ type Selection =
   | { source: GeoProduct; run: string | null; convert: boolean; bounds: number[];
       fields: { id: string; times: string[]; previous: string | null }[] };
 
-export type ExportPlan = { body: string; bytes: number; reason?: string };
+export type ExportPlan = {
+  body: string; bytes: number; reason?: string; variables: number; times: number; size: [number, number] | null;
+};
 export type Job = {
   id: string; state: 'queued' | 'running' | 'ready' | 'failed';
   done: number; total: number; position?: number; error?: string;
@@ -36,7 +38,7 @@ export function planExport(request: Selection, size: [number, number] | null, ti
   else if (request.source !== 'snowcast' && count > 60) reason = 'Direct downloads allow up to 60 GeoMet requests.';
   else if (bytes > 25 * 1024 ** 2) reason = 'This selection exceeds the 25 MiB uncompressed limit.';
   else if (new TextEncoder().encode(body).length > 128 * 1024) reason = 'Too many files for a direct download.';
-  return { body, bytes, reason };
+  return { body, bytes, reason, variables: request.fields.length, times, size };
 }
 
 // A static deployment may return a 404 or an HTML fallback. Keep both scripts available.

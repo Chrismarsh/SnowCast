@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import Map from 'ol/Map';
   import type MapBrowserEvent from 'ol/MapBrowserEvent';
   import View from 'ol/View';
@@ -22,15 +22,17 @@
   import Icon from '../components/Icon.svelte';
   import { validRegion } from './selection';
 
-  let { bounds, domain, onchange, reset, children }: {
+  let { bounds, domain, onchange, reset }: {
     bounds: number[]; domain: Polygon; onchange: (value: number[]) => void;
-    reset: () => void; children: import('svelte').Snippet;
+    reset: () => void;
   } = $props();
 
+  let viewer: HTMLDialogElement;
   let canvas: HTMLDivElement;
+  let large: HTMLDivElement;
   let map: Map;
   let drawing = $state(false);
-  const view = new View({ center: [0, 0], zoom: 4, minZoom: 2, maxZoom: 17, enableRotation: false });
+  const view = new View({ center: [0, 0], zoom: 4, minZoom: 0, maxZoom: 17, enableRotation: false });
   const projected = (box: number[]) => transformExtent(box, 'EPSG:4326', 'EPSG:3857');
   const footprint = new Feature<Polygon>();
   const base = new TileLayer();
@@ -92,10 +94,21 @@
 
   function fit(box: number[], overview = false) {
     if (!validRegion(box)) return;
-    const [width, height] = map.getSize()!;
-    const margin = overview ? .12 : .27;
-    const x = Math.round(width * margin), y = Math.round((height - 140) * margin);
-    view.fit(projected(box), { padding: [y + 64, x, y + 100, x], maxZoom: 16 });
+    map.updateSize();
+    const [width, height] = map.getSize() ?? [300, 190];
+    const x = Math.round(width * (overview ? .1 : .22));
+    const y = Math.round(height * (overview ? .1 : .2));
+    view.fit(projected(box), { padding: [y, x, y, x], maxZoom: 16 });
+  }
+
+  // Move the same OpenLayers instance into the dialog so the selection and
+  // all interactions stay in sync and only one set of tiles is requested.
+  async function expand(open: boolean) {
+    if (open) viewer.showModal();
+    drawing = false;
+    map.setTarget(open ? large : canvas);
+    await tick();
+    fitSelection();
   }
 
   export function fitSelection() { fit(bounds); }
@@ -122,35 +135,32 @@
 </script>
 
 <svelte:window onkeydown={event => { if (event.key === 'Escape') drawing = false; }}/>
-<section class="map" aria-label="Region selection" class:drawing>
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex (OpenLayers handles keyboard navigation) -->
-  <div class="canvas" bind:this={canvas} tabindex="0" role="application" aria-label="Map. Drag the region or its edges, or edit coordinates below."></div>
-  <div class="tools">
-    {@render children()}
-    <button class="surface draw" aria-pressed={drawing} onclick={() => drawing = !drawing}>
-      {#if drawing}<Icon name="close" size={17}/> Cancel
-      {:else}
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 5h10M7 19h10M5 7v10M19 7v10M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4z"/></svg>
-        Draw region
-      {/if}
-    </button>
-  </div>
-  {#if drawing}<p class="draw-hint" role="status">Drag across the map to draw a new region.</p>{/if}
+{#snippet mapTools()}
   <div class="map-actions">
-    <div class="surface">
-      <button title="Zoom in" aria-label="Zoom in" onclick={() => view.adjustZoom(1)}><Icon name="plus"/></button>
-      <button title="Zoom out" aria-label="Zoom out" onclick={() => view.adjustZoom(-1)}><Icon name="minus"/></button>
-    </div>
-    <button class="surface" title="Show full model grid" aria-label="Show full model grid" onclick={() => fit(domain.getExtent(), true)}>
+    <button title="Zoom in" aria-label="Zoom in" onclick={() => view.adjustZoom(1)}><Icon name="plus"/></button>
+    <button title="Zoom out" aria-label="Zoom out" onclick={() => view.adjustZoom(-1)}><Icon name="minus"/></button>
+    <button title="Show full model grid" aria-label="Show full model grid" onclick={() => fit(domain.getExtent(), true)}>
       <Icon name="target"/>
     </button>
   </div>
-  <div class="surface coordinates">
-    <div class="row">
-      <strong>Selected region</strong>
-      {#if area > 0}<span class="area">{areaLabel} km²</span>{/if}
-      <button class="link" onclick={() => { drawing = false; reset(); }}>Reset</button>
-    </div>
+  <button class="draw" aria-pressed={drawing} onclick={() => drawing = !drawing}>
+    {drawing ? 'Cancel' : 'Draw region'}
+  </button>
+  {#if drawing}<p class="draw-hint" role="status">Drag to draw a region.</p>{/if}
+{/snippet}
+
+<section class="map" aria-label="Region selection">
+  <div class="row">
+    <h2>Download area</h2>
+    <button class="link" aria-label="Expand map" onclick={() => expand(true)}>Expand</button>
+  </div>
+  <p>Drag or resize the box to set the download bounds.</p>
+  <div class="map-frame" class:drawing>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (OpenLayers handles keyboard navigation) -->
+    <div class="canvas" bind:this={canvas} tabindex="0" role="application" aria-label="Region map"></div>
+    {@render mapTools()}
+  </div>
+  <div class="coordinates">
     <div class="values">
       {#each ['West', 'South', 'East', 'North'] as direction, i}
         <label>{direction}
@@ -158,9 +168,23 @@
             value={Number.isFinite(bounds[i]) ? bounds[i] : ''} oninput={e => edit(i, e.currentTarget.valueAsNumber)}/>
         </label>
       {/each}
-      <button class="fit" title="Zoom to selection" aria-label="Zoom to selection" disabled={!validRegion(bounds)} onclick={fitSelection}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9V3h6M15 3h6v6M3 15v6h6M15 21h6v-6M8 8h8v8H8z"/></svg>
-      </button>
+    </div>
+    <div class="row">
+      <span class="area">{area > 0 ? areaLabel + ' km²' : 'Check coordinates'}</span>
+      <button class="link" disabled={!validRegion(bounds)} onclick={fitSelection}>Zoom to selection</button>
+      <button class="link" onclick={() => { drawing = false; reset(); }}>Reset</button>
     </div>
   </div>
 </section>
+
+<dialog class="large-map" aria-label="Download area" bind:this={viewer} onclose={() => expand(false)}>
+  <div class="row">
+    <h2>Download area</h2>
+    <button class="link" onclick={() => viewer.close()}>Done</button>
+  </div>
+  <div class="map-frame" class:drawing>
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex (OpenLayers handles keyboard navigation) -->
+    <div class="canvas-large" bind:this={large} tabindex="0" role="application" aria-label="Expanded region map"></div>
+    {@render mapTools()}
+  </div>
+</dialog>

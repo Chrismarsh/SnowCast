@@ -6,11 +6,18 @@ export type GeoSeries = {
   previous?: string; // Extra sample just before the selection, in the same run.
 };
 
+// Catalogue entries can use a different WCS tile reader (e.g. GeoMet-Climate
+// exposes years and months as named bands instead of a TIME parameter).
+export type GeoSource = GeoProduct | { key: string; offset?: number; readers?: { python: string; r: string } };
+export const geoLabel = (product: GeoSource) => typeof product === 'string' ? product : product.key.replace(/[^a-zA-Z0-9 ._-]/g, '_');
+
 // Keep the regridded HRDPS output separate from the existing native archive.
-export const geoBasename = (product: GeoProduct) => product === 'HRDPS' ? 'hrdps_geomet' : product.toLowerCase();
+export const geoBasename = (product: GeoSource) => typeof product === 'string'
+  ? product === 'HRDPS' ? 'hrdps_geomet' : product.toLowerCase()
+  : 'geomet_' + product.key.toLowerCase().replace(/[^a-z0-9]+/g, '_');
 
 /** Pin valid times once, even when many variables share a long forecast. */
-export function geoSnippet(product: GeoProduct, bounds: number[], size: [number, number],
+export function geoSnippet(product: GeoSource, bounds: number[], size: [number, number],
                            run: string | null, series: GeoSeries[], convert: boolean): string {
   const times = [...new Set(series.flatMap(s => s.times))].sort();
   const indices = new Map(times.map((t, i) => [t, i]));
@@ -25,8 +32,10 @@ export function geoSnippet(product: GeoProduct, bounds: number[], size: [number,
   const rawComment = run ? `            if kind in ("energy", "amount"):
                 var.comment = "Accumulated since forecast_reference_time"
 ` : '';
-  return `# pip install xarray scipy netCDF4
-# Download ${product} regional data from MSC GeoMet to this working directory.
+  const shift = typeof product === 'string' ? 0 : product.offset ?? 0;
+  const readers = typeof product === 'string' ? undefined : product.readers;
+  return `# pip install xarray scipy netCDF4${readers ? ' rasterio' : ''}
+# Download ${geoLabel(product)} regional data from MSC GeoMet to this working directory.
 west, south, east, north = ${JSON.stringify(bounds)}
 width, height = ${JSON.stringify(size)}
 ${run ? 'run = ' + JSON.stringify(run) + '  # UTC forecast initialization\n' : ''}output = "${geoBasename(product)}.nc"
@@ -60,15 +69,17 @@ grid = xr.Dataset(coords={
     "lon": ("lon", centres(west, east, width), {"units": "degrees_east"}),${run ? '\n    "forecast_reference_time": pd.Timestamp(run).tz_convert(None),' : ''}
 })
 grid.time.attrs["timezone"] = "UTC"
-grid.attrs["source"] = "Environment and Climate Change Canada, GeoMet ${product}"
+grid.attrs["source"] = "Environment and Climate Change Canada, GeoMet ${geoLabel(product)}"
 grid.attrs["license"] = "https://eccc-msc.github.io/open-data/licence/readme_en/"
 grid.attrs["grid"] = "EPSG:4326, nearest neighbour"
 
-def read(coverage, valid):
+${readers?.python ?? `def read(coverage, valid):${shift ? `
+    # The WCS request and response use shifted longitudes for this grid.
+    offset = ${shift}` : ''}
     params = dict(SERVICE="WCS", VERSION="2.0.1", REQUEST="GetCoverage",
                   COVERAGEID=coverage, TIME=valid,${run ? ' DIM_REFERENCE_TIME=run,' : ''}
                   SUBSETTINGCRS="EPSG:4326", OUTPUTCRS="EPSG:4326",
-                  SUBSET=[f"x({west},{east})", f"y({south},{north})"],
+                  SUBSET=[f"x(${shift ? '{west + offset},{east + offset}' : '{west},{east}'})", f"y({south},{north})"],
                   SIZE=[f"x({width})", f"y({height})"],
                   INTERPOLATION="NEAREST", FORMAT="image/netcdf")
     url = "https://geo.weather.gc.ca/geomet?" + urlencode(params, doseq=True, safe="(),:/")
@@ -83,10 +94,15 @@ def read(coverage, valid):
         raise ValueError(f"{coverage} at {valid}: {data[:1024].decode(errors='replace')}")
     with xr.open_dataset(BytesIO(data), engine="scipy") as tile:
         for axis in ("lat", "lon"):
+            expected = grid[axis].values${shift ? ' + (offset if axis == "lon" else 0)' : ''}
             if tile.sizes[axis] != grid.sizes[axis] or not np.allclose(
-                    tile[axis], grid[axis], rtol=0, atol=1e-8):
+                    tile[axis], expected, rtol=0, atol=1e-8):
                 raise ValueError(f"Unexpected {axis} grid for {coverage} at {valid}")
-        return tile["Band1"].transpose("lat", "lon").values
+        # Weather grids may provide Band1 or one named field with a singleton time.
+        bands = [v for v in tile.data_vars.values() if {"lat", "lon"} <= set(v.dims)]
+        if len(bands) != 1 or bands[0].size != height * width:
+            raise ValueError(f"Expected one raster for {coverage} at {valid}")
+        return bands[0].transpose("lat", "lon", ...).values.reshape(height, width)`}
 
 # Stream one field and time at a time. Unavailable slots remain NaN.
 with TemporaryDirectory(dir=".") as tmp:

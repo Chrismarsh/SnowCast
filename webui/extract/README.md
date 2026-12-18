@@ -1,13 +1,109 @@
 # SnowCast data access
 
-This static site lets a user draw a WGS84 rectangle, choose fields and inclusive
-UTC dates, and download data as a regional NetCDF using Python or R. The
-optional [NetCDF service and Rocky Linux installation guide](../../netcdf_service/README.md)
-adds a **Download NetCDF** button for small SnowCast and GeoMet selections.
-The page checks `/api/exports` at startup and offers both scripts
-on static-only hosts and for the full HRDPS archive. It shares
-SnowCast's catalogue reader, basemaps and appearance controls. It builds
-independently of the v3 viewer and needs no new model jobs or application server.
+Search by dataset, variable, height or identifier. Each source has its own
+**Temporal coverage** entry. Forecast rows show run dates in UTC and the
+maximum lead. Other rows show observation, analysis, projection or archive
+dates. The bounds are the outer range across fields and may include gaps.
+Use the source controls to check individual fields, stations and cycles.
+
+Choose **Point** for station and location records or **Spatial** for grids,
+areas, tracks and maps. **Spatial resolution** filters by the published
+spacing in metres, kilometres or degrees. Products with several grid sizes
+match any of their sizes. **Grid / type** names the geometry for records
+without a regular grid. **No grid** groups those products. A missing grid
+spacing is labelled **Grid size unknown**.
+
+The selected dataset includes a short description and a link to its
+documentation. Choose **Info** beside any variable, collection or product to
+inspect its source identifier, definition, level, units and dates where
+available. For supported GeoMet forecasts, the panel also explains how
+**Convert accumulations** affects the downloaded values. Opening **Info**
+leaves your selection unchanged.
+
+The map selects a region where a source supports regional downloads or local
+clipping. It does not preview the selected variable. Expand the map for a
+larger drawing area or drag the divider to resize the right side. On a phone
+the region, times and download controls follow the field list.
+
+| Source | Download path |
+| --- | --- |
+| SnowCast | Published project COGs, cropped locally or by the optional NetCDF service |
+| GeoMet Weather and Climate WCS | Python or R to regional NetCDF, plus direct NetCDF for supported land fields |
+| GeoMet API | Direct subset links and scripts for gridded collections and GeoJSON features, including points |
+| HPFX | Regional subsets of supported grids, stations and polygons, native files, or directories for individual stations and issues |
+| Datamart | Existing hourly HRDPS series assembled from consecutive runs |
+
+The static site builds independently of the v3 viewer. The page checks for
+the optional [NetCDF service](../../netcdf_service/README.md) at
+`/api/exports` on startup. Only local SnowCast files and the existing 109
+approved GeoMet fields are eligible for direct NetCDF export.
+The 25 MiB and 60 GeoMet request limits still apply. Additional
+sources use the user's computer for data transfers. **Download NetCDF** stays
+visible with an explanation when a selection or the service is unavailable.
+
+## Connect to QGIS
+
+Choose **QGIS links** beside the dataset description. Copy the URL or path
+into the indicated QGIS connection. Regional GeoMet links use the current
+box and time controls. SnowCast, HPFX and Datamart files retain their full
+extent. The **Convert accumulations** option only applies to downloads.
+Check the dates on any saved links to rolling archives.
+
+- **SnowCast, all projects** — In the [QGIS Browser](https://docs.qgis.org/3.44/en/docs/user_manual/working_with_ogc/ogc_client_support.html#stac-client),
+  right-click **STAC → New STAC Connection**. Paste
+  `https://data.snowcast.ca/api/exports/stac/catalog.json`. Expand a project
+  and variable, then add a UTC snapshot to the map. Use the Browser for
+  this browsable catalogue. It has no STAC API search endpoint. This option
+  appears once the [updated service](../../netcdf_service/README.md#updating-or-disabling)
+  lists the selected project.
+- **SnowCast, one snapshot** — Choose a variable and time within your
+  selection. In **Data Source Manager → Raster → Protocol → HTTP/HTTPS/FTP**,
+  paste the URL into **URI**. This works even on the static site. QGIS
+  reads numerical values from the original cloud-optimized GeoTIFF over
+  HTTP. A saved link expires when the publication drops that snapshot.
+- **GeoMet Weather and Climate** — Add a **WMS/WMTS** connection using the
+  selected layer or the whole service. Choose a time in QGIS. Try
+  `EPSG:4326` if QGIS cannot determine the extent. WMS supplies styled maps.
+  For numerical values, pick a layer and time and use **Regional GeoTIFF**.
+  This issues a single WCS 2.0.1 GetCoverage request with the same box,
+  resolution and run or climate band as the download script. Use the script
+  for OHPS grids that need a longitude shift.
+- **GeoMet API grids** — Choose a file to open the selected field and
+  experiment. Each URL matches the corresponding subset in the sidebar.
+  CanSIPS hindcast uses CoverageJSON and remains a download.
+- **GeoMet API feature collections** — Choose **WFS / OGC API – Features**,
+  set the version to **OGC API – Features**, paste `https://api.weather.gc.ca/`
+  and search for the copied collection ID. For a preview of up to 1,000
+  features from your selection, paste the regional path in **Vector → File**.
+- **Datamart** — Choose a field and valid UTC hour. The URL uses the same
+  HRDPS run and lead as the hourly scripts, including the previous day's
+  18 UTC run for midnight.
+
+For **regional rasters**, paste the full URL in **Raster → File**, click
+**Add** and choose **No** if QGIS offers streaming. GeoMet generates the
+subset on demand and may reject range requests. For large or slow responses,
+save the file locally first. Some longitude/latitude climate files omit the
+CRS. Assign `EPSG:4326` to those layers if prompted.
+
+### HPFX files
+
+Choose an archive directory and forecast lead if your request covers several.
+The page checks one listing on demand through the [Python service](../../netcdf_service/README.md).
+The same filters used by the scripts select files for the chosen variables
+and experiment. Filter long lists by date, field or percentile. If the
+lookup is unavailable, the dialog links to the archive directory directly.
+
+| File | QGIS Data Source Manager |
+| --- | --- |
+| GRIB2 or GeoTIFF | **Raster → Protocol → HTTP/HTTPS/FTP** |
+| NetCDF | **Raster → File** and paste the complete `NETCDF:https://…nc#mode=bytes` URI. This needs [NetCDF byte-range support](https://docs.unidata.ucar.edu/netcdf-c/current/netcdf_byterange.html). If slow or unsupported, download the file first. Assign `EPSG:4326` for CanDCS-U6 if prompted. |
+| GeoJSON or shapefile | **Vector → Protocol → HTTP/HTTPS/FTP**. For HRDPA watershed polygons, the related layer-specific WMS URL also works in WFS 2.0.0. |
+| Weather summary XML | **Vector → File**. Paste the whole path with the coordinate swap option and set the layer CRS to `EPSG:4326`. |
+
+**GeoMet in QGIS** identifies a related service. Check its own fields and
+dates. For instance, the SWOB partners connection supplies station locations.
+NAEFS station XML, Scribe, Meteocode, DPQPE and 24-hour radar GIFs, and
+coastal outlook graphics have no verified QGIS connection.
 
 ## Deploy on the SnowCast Apache host
 
@@ -18,6 +114,7 @@ and SELinux context. From the repository root, build with Node 24 and upload
 only the new site.
 
 ```bash
+python3 scripts/refresh_extract_times.py
 (cd webui && npm ci && npm run build:extract)
 rsync -rt --protect-args webui/dist-extract/ USER@HOST:/var/www/html/snowcast-data/
 ```
@@ -56,16 +153,50 @@ curl -fsS https://data.snowcast.ca/snowcast/data/western-cordillera/catalog.json
 
 Use HTTPS for clipboard support. The map needs access to Esri tile services.
 For GeoMet the browser reads layer metadata directly from
-`https://geo.weather.gc.ca/geomet`. If you set a Content Security Policy, allow
-`https://geo.weather.gc.ca` in `connect-src`. The scripts make the data requests
-from the user's computer. No R installation on the host is required.
+`https://geo.weather.gc.ca` and `https://api.weather.gc.ca`. Allow both in
+`connect-src` if setting a Content Security Policy. No R installation on the
+host is required. Enable HTTP compression for JavaScript, CSS and JSON. The
+search index is bundled locally so typing does not query ECCC.
+
+## Keep the date column current
+
+The deployment includes `coverage.json`. Before a build, the refresh command
+above updates the copy in `webui/extract/public/`. It only needs the Python
+standard library. It streams the Weather WMS capabilities once and reads the
+HPFX root directory. It never fetches weather files or sends the 40 MB
+capabilities document to page visitors. The build also works offline with
+the checked-in index.
+
+For a deployed site, schedule the command below under an account with write
+access to the document root. Adjust the repository and interpreter paths
+for your Rocky host. Run it once manually to verify permissions. An example
+cron entry updates the small file every six hours without a rebuild.
+
+```cron
+17 */6 * * * /usr/bin/python3 /opt/SnowCast/scripts/refresh_extract_times.py --output /var/www/html/snowcast-data/coverage.json
+```
+
+The script replaces the file atomically on success. A build host can run the
+same command and transfer the resulting JSON with rsync if the web server
+has no external network access. Avoid immutable caching on this file.
+After 48 hours the picker uses general labels or approximate window lengths,
+with the last measured range in the details. SnowCast dates always come
+from the published projects. The index does not control which dates the
+download service or the WCS scripts accept.
+
+The field inventory is versioned separately in
+[`src/extract/catalogue`](../src/extract/catalogue). The December 2026 inventory
+contains 6,123 GeoMet Weather coverages, 8,534 Climate coverages, 104 API
+collections and 80 HPFX groups. The API and WCS overlap. Counts are per
+service and do not represent unique scientific products. New products and
+identifier changes require an inventory review and a rebuild.
 
 ## Download data with a script
 
 Choose **SnowCast**, one variable, **Latest day** and a small box. Select
-**Downloads**, then **Python** or **R** under **Download data with a script**.
-Save the script in a fresh directory. Each script includes the selected region,
-variables and UTC times. Switching languages keeps the selection.
+**Downloads**, then choose **Python** or **R** above the code. The preview
+opens by default and updates as you edit the selection. Save the script in
+a fresh directory. Switching languages keeps the region, variables and UTC times.
 
 | Button | Install the packages listed on the first line | Run in the script directory |
 | --- | --- | --- |
@@ -75,8 +206,9 @@ variables and UTC times. Switching languages keeps the selection.
 Both examples write `snowcast.nc` in the working directory. A successful
 rerun can replace the file. Inspect the result with `ncdf4::nc_open("snowcast.nc")`
 in R or `xarray.open_dataset("snowcast.nc")` in Python. **Copy code** copies
-the same script for use in an editor or notebook. GeoMet downloads in R need
-only `ncdf4`. SnowCast and the native archive also use `terra`.
+the same script for use in an editor or notebook. GeoMet Weather WCS downloads in R use
+`ncdf4`. SnowCast, Climate WCS and local GRIB clipping also use `terra`.
+Use **Show code** to collapse or reopen the preview.
 
 ## Data and time conventions
 
@@ -110,10 +242,11 @@ only `ncdf4`. SnowCast and the native archive also use `terra`.
 
 ## GeoMet subsets
 
-Pick a product in the **ECCC GeoMet** group. The sidebar searches by name,
-height, group and WCS coverage ID. Filtering preserves checked fields.
-Use **Downloads** to jump to the download options. Both scripts use the same
-GeoMet times, grid and accumulation settings.
+Select **GeoMet** and choose a product. **Land modelling** contains the
+curated fields below. **All variables** includes the other coverages.
+Search by name, height, group or WCS coverage ID. Filtering preserves
+checked fields. **Selected** shows the fields included in your request.
+**Downloads** jumps to the download controls.
 
 | Product | Published grid | Fields | Output |
 | --- | --- | ---: | --- |
@@ -160,6 +293,55 @@ GeoMet times, grid and accumulation settings.
   precipitation separate from its phase components. Air temperatures remain
   in °C and soil temperatures in K.
 
+## Additional GeoMet and HPFX products
+
+- **Other WCS fields** use the published layer dimensions. A mixed selection
+  produces raw values for every field. Land-only conversion and direct export
+  become available again when the other fields are deselected. Each extended
+  request is limited to 32 fields, 5,000 tiles, and 4 million cells per tile
+  with at most 4,096 pixels on either axis. Climate WCS uses GeoTIFF and
+  named bands for years or months. The timestamp of a fixed-period statistic
+  is the start of its period. See the [GeoMet WCS guide](https://eccc-msc.github.io/open-data/msc-geomet/wcs_en/).
+- **GeoMet API** lets you select collections and then the available grid
+  properties, periods or members. Where a collection offers experiments,
+  check one or more for its chosen field. Each field and experiment pair has
+  a separate download link and filename. The file format depends on the collection.
+  CanSIPS hindcasts use CoverageJSON. Pick a box spanning several grid cells
+  for coarse products. For features, the scripts save paginated GeoJSON,
+  including station and geometry attributes. Dates appear for collections
+  that support a datetime filter.
+- **HPFX** lists surface and near-surface fields through 40 m, including
+  point products. The archive date picker supports up to 60 days per script.
+  These are file archive dates, which can differ from the forecast times.
+  A directory may have only a subset of the listed fields. Use a short
+  period initially. Read the scope shown before running the script.
+- **Climate experiments** in HPFX share the field selection. Each checked
+  experiment lists its matching fields. Unavailable combinations are flagged
+  and omitted. For example, CanDCS-U6 historical files have no anomalies.
+  Monthly DCS has no anomalies and monthly CMIP5 has only temperature
+  anomalies. Review these rules in `hpfx.ts` when refreshing the catalogue.
+  Climate WCS publishes a separate layer per field, period and experiment.
+  Filtering its layers keeps checked layers in **Selected**.
+- **Clip to download area** is on by default for supported HPFX files.
+  For NetCDF, GRIB2 and GeoTIFF, both scripts transfer full source files
+  temporarily, select cell centres within the map box and save regional
+  NetCDF files. Allow enough disk space for a full input file and the
+  outputs. Multi-group GRIBs can produce several files. For NetCDF inputs
+  and mixed-format CAPS, R requires the NetCDF Operators command `ncks`
+  on your PATH. The generated code lists the other dependencies.
+- **HPFX features** use station positions or, for CaSR watersheds, the
+  published representative point. HRDPA watershed polygons and coastal
+  flood polygons are clipped to the box and saved as GeoJSON. Weather
+  summaries retain matching stations in XML. Hydrometric CSVs are selected
+  using each archive day's station list. Scripts report and skip stations
+  missing from that list. AQHI supports regional selection for forecasts
+  alone. Turn off clipping to save native files. Some reports and images
+  lack usable coordinates and offer native downloads only.
+- **Station and issue directories** for NAEFS, SWOB-ML, SWOB partners, city
+  weather, marine weather, climate stations and long-term climate extremes
+  open on HPFX for individual file selection. Use the GeoMet API option for
+  regional station subsets where available.
+
 ## Local development
 
 With the repository's Python dependencies installed, run from the repository root.
@@ -186,12 +368,13 @@ npm run check
 npm test
 npm run build:extract
 npx playwright install chromium
-npm run test:browser -- extract.spec.ts
+npm run test:browser -- e2e/extract
 ```
 
 The offline tests include a range-serving HTTP raster fixture and simulated
-GRIB and WCS responses. Install R with `ncdf4` and `terra` to run the R
-integration tests locally. The native archive requires cfgrib and ecCodes
+GRIB and WCS responses. Install R with `ncdf4`, `terra`, `jsonlite`, `xml2`
+and the external `ncks` command to run the R integration tests locally.
+The native archive requires cfgrib and ecCodes
 in Python or a GDAL build with rotated GRIB2 support in R. For a GeoMet
 smoke test choose a small box,
 a single forecast field and **Latest time**. Run the downloaded script and

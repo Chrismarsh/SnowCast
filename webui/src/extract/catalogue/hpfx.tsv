@@ -1,0 +1,1614 @@
+dataset	id	name	group	level	unit	shortName	coverage
+HPFX:HRDPS	ACPCP_Sfc	Convective precipitation	Precipitation	Surface
+HPFX:HRDPS	ALBDO_Sfc	Albedo	Snow, soil and surface	Surface
+HPFX:HRDPS	APCP-Accum12h_Sfc	Total precipitation · 12 h accumulation	Precipitation	Surface
+HPFX:HRDPS	APCP-Accum1h_Sfc	Total precipitation · 1 h accumulation	Precipitation	Surface
+HPFX:HRDPS	APCP-Accum24h_Sfc	Total precipitation · 24 h accumulation	Precipitation	Surface
+HPFX:HRDPS	APCP-Accum3h_Sfc	Total precipitation · 3 h accumulation	Precipitation	Surface
+HPFX:HRDPS	APCP-Accum6h_Sfc	Total precipitation · 6 h accumulation	Precipitation	Surface
+HPFX:HRDPS	APCP_Sfc	Total precipitation	Precipitation	Surface
+HPFX:HRDPS	CAPE_Sfc	Convective available potential energy	Other surface fields	Surface
+HPFX:HRDPS	DEN_AGL-40m	Air density at 40 m	Atmospheric forcing	40 m
+HPFX:HRDPS	DEPR_AGL-2m	Dew point depression at 2 m	Atmospheric forcing	2 m
+HPFX:HRDPS	DEPR_AGL-40m	Dew point depression at 40 m	Atmospheric forcing	40 m
+HPFX:HRDPS	DLWRF_Sfc	Downward longwave radiation	Energy balance	Surface
+HPFX:HRDPS	DPT_AGL-2m	Dew point at 2 m	Atmospheric forcing	2 m
+HPFX:HRDPS	DPT_AGL-40m	Dew point at 40 m	Atmospheric forcing	40 m
+HPFX:HRDPS	DSWRF_Sfc	Downward shortwave radiation	Energy balance	Surface
+HPFX:HRDPS	GUST-Max_AGL-10m	Wind gust at 10 m · maximum	Wind	10 m
+HPFX:HRDPS	GUST-Min_AGL-10m	Wind gust at 10 m · minimum	Wind	10 m
+HPFX:HRDPS	GUST_AGL-10m	Wind gust at 10 m	Wind	10 m
+HPFX:HRDPS	HGT_Sfc	Geopotential height	Other surface fields	Surface
+HPFX:HRDPS	HLCY_Sfc	Storm relative helicity	Other surface fields	Surface
+HPFX:HRDPS	HPBL_Sfc	Planetary boundary layer height	Other surface fields	Surface
+HPFX:HRDPS	Humidex_Sfc	Humidex	Other surface fields	Surface
+HPFX:HRDPS	ICEC_Sfc	Ice cover	Other surface fields	Surface
+HPFX:HRDPS	LAND_Sfc	Land fraction	Other surface fields	Surface
+HPFX:HRDPS	LHTFL_Sfc	Latent heat flux	Energy balance	Surface
+HPFX:HRDPS	MeanRadiantTemp_Sfc	Mean radiant temperature	Atmospheric forcing	Surface
+HPFX:HRDPS	NLWRS_Sfc	Net longwave radiation	Energy balance	Surface
+HPFX:HRDPS	NSWRS_Sfc	Net shortwave radiation	Energy balance	Surface
+HPFX:HRDPS	PRATE_Sfc	Precipitation rate	Precipitation	Surface
+HPFX:HRDPS	PRES_Sfc	Surface pressure	Atmospheric forcing	Surface
+HPFX:HRDPS	PTYPE_Sfc	Precipitation type	Precipitation	Surface
+HPFX:HRDPS	RH_AGL-2m	Relative humidity at 2 m	Atmospheric forcing	2 m
+HPFX:HRDPS	RH_AGL-40m	Relative humidity at 40 m	Atmospheric forcing	40 m
+HPFX:HRDPS	SDEN_Sfc	Snow density	Snow, soil and surface	Surface
+HPFX:HRDPS	SDWE_Sfc	Snow water equivalent	Snow, soil and surface	Surface
+HPFX:HRDPS	SFCWRO_Sfc	Surface runoff	Other surface fields	Surface
+HPFX:HRDPS	SHTFL_Sfc	Sensible heat flux	Energy balance	Surface
+HPFX:HRDPS	SKINT_Sfc	Skin temperature	Atmospheric forcing	Surface
+HPFX:HRDPS	SNOD_Sfc	Snow depth	Snow, soil and surface	Surface
+HPFX:HRDPS	SOILVIC_Sfc	Soil volumetric ice content	Snow, soil and surface	Surface
+HPFX:HRDPS	SPFH_AGL-2m	Specific humidity at 2 m	Atmospheric forcing	2 m
+HPFX:HRDPS	SPFH_AGL-40m	Specific humidity at 40 m	Atmospheric forcing	40 m
+HPFX:HRDPS	SPFH_Sfc	Specific humidity	Atmospheric forcing	Surface
+HPFX:HRDPS	SWEAT_Sfc	Severe weather threat index	Other surface fields	Surface
+HPFX:HRDPS	TCDC_Sfc	Total cloud cover	Other surface fields	Surface
+HPFX:HRDPS	TMP_AGL-2m	Air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:HRDPS	TMP_AGL-40m	Air temperature at 40 m	Atmospheric forcing	40 m
+HPFX:HRDPS	TSOIL_Sfc	Soil temperature	Snow, soil and surface	Surface
+HPFX:HRDPS	UGRD_AGL-10m	Wind U component at 10 m	Wind	10 m
+HPFX:HRDPS	UGRD_AGL-40m	Wind U component at 40 m	Wind	40 m
+HPFX:HRDPS	UTCI_Sfc	Universal thermal climate index	Energy balance	Surface
+HPFX:HRDPS	UVIndex-Max24h_Sfc	UV index · 24 h maximum	Other surface fields	Surface
+HPFX:HRDPS	UVIndexClearSky-Max24h_Sfc	Clear-sky UV index · 24 h maximum	Other surface fields	Surface
+HPFX:HRDPS	UVIndexClearSky_Sfc	Clear-sky UV index	Other surface fields	Surface
+HPFX:HRDPS	UVIndex_Sfc	UV index	Other surface fields	Surface
+HPFX:HRDPS	VGRD_AGL-10m	Wind V component at 10 m	Wind	10 m
+HPFX:HRDPS	VGRD_AGL-40m	Wind V component at 40 m	Wind	40 m
+HPFX:HRDPS	VI_Sfc	Ventilation index	Other surface fields	Surface
+HPFX:HRDPS	WCHIL_Sfc	Wind chill	Wind	Surface
+HPFX:HRDPS	WDIR_AGL-10m	Wind direction at 10 m	Wind	10 m
+HPFX:HRDPS	WDIR_AGL-40m	Wind direction at 40 m	Wind	40 m
+HPFX:HRDPS	WEAFR-Accum12h_Sfc	Freezing rain water equivalent · 12 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAFR-Accum1h_Sfc	Freezing rain water equivalent · 1 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAFR-Accum24h_Sfc	Freezing rain water equivalent · 24 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAFR-Accum3h_Sfc	Freezing rain water equivalent · 3 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAFR-Accum6h_Sfc	Freezing rain water equivalent · 6 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAFR_Sfc	Freezing rain water equivalent	Precipitation	Surface
+HPFX:HRDPS	WEAPE-Accum12h_Sfc	Ice pellets water equivalent · 12 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAPE-Accum1h_Sfc	Ice pellets water equivalent · 1 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAPE-Accum24h_Sfc	Ice pellets water equivalent · 24 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAPE-Accum3h_Sfc	Ice pellets water equivalent · 3 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAPE-Accum6h_Sfc	Ice pellets water equivalent · 6 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEAPE_Sfc	Ice pellets water equivalent	Precipitation	Surface
+HPFX:HRDPS	WEARN-Accum12h_Sfc	Rain water equivalent · 12 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEARN-Accum1h_Sfc	Rain water equivalent · 1 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEARN-Accum24h_Sfc	Rain water equivalent · 24 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEARN-Accum3h_Sfc	Rain water equivalent · 3 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEARN-Accum6h_Sfc	Rain water equivalent · 6 h accumulation	Precipitation	Surface
+HPFX:HRDPS	WEARN_Sfc	Rain water equivalent	Precipitation	Surface
+HPFX:HRDPS	WEASN-Accum12h_Sfc	Snowfall water equivalent · 12 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS	WEASN-Accum1h_Sfc	Snowfall water equivalent · 1 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS	WEASN-Accum24h_Sfc	Snowfall water equivalent · 24 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS	WEASN-Accum3h_Sfc	Snowfall water equivalent · 3 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS	WEASN-Accum6h_Sfc	Snowfall water equivalent · 6 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS	WEASN_Sfc	Snowfall water equivalent	Snow, soil and surface	Surface
+HPFX:HRDPS	WIND_AGL-10m	Wind speed at 10 m	Wind	10 m
+HPFX:HRDPS	WIND_AGL-40m	Wind speed at 40 m	Wind	40 m
+HPFX:HRDPS	WTMP_Sfc	Water temperature	Atmospheric forcing	Surface
+HPFX:HRDPS	WetBulbGlobeTemp_Sfc	Wet bulb globe temperature	Atmospheric forcing	Surface
+HPFX:RDPS	AirTemp_AGL-2m	Air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:RDPS	AirTemp_AGL-40m	Air temperature at 40 m	Atmospheric forcing	40 m
+HPFX:RDPS	Albedo_Sfc	Albedo	Snow, soil and surface	Surface
+HPFX:RDPS	CAPE_Sfc	Convective available potential energy	Other surface fields	Surface
+HPFX:RDPS	CIN_Sfc	Convective inhibition	Other surface fields	Surface
+HPFX:RDPS	ConvectivePrecip-Accum_Sfc	Convective precipitation · accumulated	Precipitation	Surface
+HPFX:RDPS	DewPointDepression_AGL-2m	Dew point depression at 2 m	Atmospheric forcing	2 m
+HPFX:RDPS	DewPoint_AGL-2m	Dew point at 2 m	Atmospheric forcing	2 m
+HPFX:RDPS	DownwardLongwaveRadiationFlux-Accum_Sfc	Downward longwave radiation flux · accumulated	Energy balance	Surface
+HPFX:RDPS	DownwardShortwaveRadiationFlux-Accum_Sfc	Downward shortwave radiation flux · accumulated	Energy balance	Surface
+HPFX:RDPS	FreezingRain-Accum12h_Sfc	Freezing rain · 12 h accumulation	Precipitation	Surface
+HPFX:RDPS	FreezingRain-Accum1h_Sfc	Freezing rain · 1 h accumulation	Precipitation	Surface
+HPFX:RDPS	FreezingRain-Accum24h_Sfc	Freezing rain · 24 h accumulation	Precipitation	Surface
+HPFX:RDPS	FreezingRain-Accum3h_Sfc	Freezing rain · 3 h accumulation	Precipitation	Surface
+HPFX:RDPS	FreezingRain-Accum6h_Sfc	Freezing rain · 6 h accumulation	Precipitation	Surface
+HPFX:RDPS	FreezingRain-Accum_Sfc	Freezing rain · accumulated	Precipitation	Surface
+HPFX:RDPS	GeopotentialHeight_Sfc	Geopotential height	Other surface fields	Surface
+HPFX:RDPS	Humidex_Sfc	Humidex	Other surface fields	Surface
+HPFX:RDPS	IcePellets-Accum12h_Sfc	Ice pellets · 12 h accumulation	Precipitation	Surface
+HPFX:RDPS	IcePellets-Accum1h_Sfc	Ice pellets · 1 h accumulation	Precipitation	Surface
+HPFX:RDPS	IcePellets-Accum24h_Sfc	Ice pellets · 24 h accumulation	Precipitation	Surface
+HPFX:RDPS	IcePellets-Accum3h_Sfc	Ice pellets · 3 h accumulation	Precipitation	Surface
+HPFX:RDPS	IcePellets-Accum6h_Sfc	Ice pellets · 6 h accumulation	Precipitation	Surface
+HPFX:RDPS	IcePellets-Accum_Sfc	Ice pellets · accumulated	Precipitation	Surface
+HPFX:RDPS	KIndex_Sfc	K index	Other surface fields	Surface
+HPFX:RDPS	LandWaterProportion_Sfc	Land water proportion	Other surface fields	Surface
+HPFX:RDPS	LatentHeatNetFlux_Sfc	Latent heat net flux	Other surface fields	Surface
+HPFX:RDPS	NetLongwaveRadiationFlux-Accum_Sfc	Net longwave radiation flux · accumulated	Energy balance	Surface
+HPFX:RDPS	NetShortwaveRadiationFlux-Accum_Sfc	Net shortwave radiation flux · accumulated	Energy balance	Surface
+HPFX:RDPS	PlanetaryBoundaryLayerHeight_Sfc	Planetary boundary layer height	Other surface fields	Surface
+HPFX:RDPS	Precip-Accum12h_Sfc	Precipitation · 12 h accumulation	Precipitation	Surface
+HPFX:RDPS	Precip-Accum1h_Sfc	Precipitation · 1 h accumulation	Precipitation	Surface
+HPFX:RDPS	Precip-Accum24h_Sfc	Precipitation · 24 h accumulation	Precipitation	Surface
+HPFX:RDPS	Precip-Accum3h_Sfc	Precipitation · 3 h accumulation	Precipitation	Surface
+HPFX:RDPS	Precip-Accum6h_Sfc	Precipitation · 6 h accumulation	Precipitation	Surface
+HPFX:RDPS	Precip-Accum_Sfc	Precipitation · accumulated	Precipitation	Surface
+HPFX:RDPS	PrecipRate_Sfc	Precipitation rate	Precipitation	Surface
+HPFX:RDPS	PrecipType-Instant_Sfc	Precipitation type · instantaneous	Precipitation	Surface
+HPFX:RDPS	Pressure-Trend3h_Sfc	Surface pressure · Trend3h	Atmospheric forcing	Surface
+HPFX:RDPS	Pressure_Sfc	Surface pressure	Atmospheric forcing	Surface
+HPFX:RDPS	RadiativeTemp_Sfc	Radiative temperature	Atmospheric forcing	Surface
+HPFX:RDPS	Rain-Accum12h_Sfc	Rain · 12 h accumulation	Precipitation	Surface
+HPFX:RDPS	Rain-Accum1h_Sfc	Rain · 1 h accumulation	Precipitation	Surface
+HPFX:RDPS	Rain-Accum24h_Sfc	Rain · 24 h accumulation	Precipitation	Surface
+HPFX:RDPS	Rain-Accum3h_Sfc	Rain · 3 h accumulation	Precipitation	Surface
+HPFX:RDPS	Rain-Accum6h_Sfc	Rain · 6 h accumulation	Precipitation	Surface
+HPFX:RDPS	Rain-Accum_Sfc	Rain · accumulated	Precipitation	Surface
+HPFX:RDPS	RelativeHumidity_AGL-2m	Relative humidity at 2 m	Atmospheric forcing	2 m
+HPFX:RDPS	Runoff-Accum_Sfc	Runoff · accumulated	Other surface fields	Surface
+HPFX:RDPS	SWEATIndex_Sfc	Severe weather threat index	Other surface fields	Surface
+HPFX:RDPS	SeaIceFraction_Sfc	Sea ice fraction	Other surface fields	Surface
+HPFX:RDPS	SeaWaterTemp_Sfc	Sea water temperature	Atmospheric forcing	Surface
+HPFX:RDPS	SensibleHeatNetFlux_Sfc	Sensible heat net flux	Other surface fields	Surface
+HPFX:RDPS	Snow-Accum12h_Sfc	Snow · 12 h accumulation	Snow, soil and surface	Surface
+HPFX:RDPS	Snow-Accum1h_Sfc	Snow · 1 h accumulation	Snow, soil and surface	Surface
+HPFX:RDPS	Snow-Accum24h_Sfc	Snow · 24 h accumulation	Snow, soil and surface	Surface
+HPFX:RDPS	Snow-Accum3h_Sfc	Snow · 3 h accumulation	Snow, soil and surface	Surface
+HPFX:RDPS	Snow-Accum6h_Sfc	Snow · 6 h accumulation	Snow, soil and surface	Surface
+HPFX:RDPS	Snow-Accum_Sfc	Snow · accumulated	Snow, soil and surface	Surface
+HPFX:RDPS	SnowDensity_Sfc	Snow density	Snow, soil and surface	Surface
+HPFX:RDPS	SnowDepth_Sfc	Snow depth	Snow, soil and surface	Surface
+HPFX:RDPS	SoilTemp_Sfc	Soil temperature	Snow, soil and surface	Surface
+HPFX:RDPS	SoilVolumetricIceContent_Sfc	Soil volumetric ice content	Snow, soil and surface	Surface
+HPFX:RDPS	SpecificHumidity_AGL-2m	Specific humidity at 2 m	Atmospheric forcing	2 m
+HPFX:RDPS	SpecificHumidity_AGL-40m	Specific humidity at 40 m	Atmospheric forcing	40 m
+HPFX:RDPS	SpecificHumidity_Sfc	Specific humidity	Atmospheric forcing	Surface
+HPFX:RDPS	TotalCloudCover_Sfc	Total cloud cover	Other surface fields	Surface
+HPFX:RDPS	TotalTotalsIndex_Sfc	Total totals index	Other surface fields	Surface
+HPFX:RDPS	UVIndex-ClearSky-Max24h_Sfc	UV index · clear sky · 24 h maximum	Other surface fields	Surface
+HPFX:RDPS	UVIndex-ClearSky_Sfc	UV index · clear sky	Other surface fields	Surface
+HPFX:RDPS	UVIndex-Max24h_Sfc	UV index · 24 h maximum	Other surface fields	Surface
+HPFX:RDPS	UVIndex_Sfc	UV index	Other surface fields	Surface
+HPFX:RDPS	WindChill_Sfc	Wind chill	Wind	Surface
+HPFX:RDPS	WindDir_AGL-10m	Wind direction at 10 m	Wind	10 m
+HPFX:RDPS	WindDir_AGL-40m	Wind direction at 40 m	Wind	40 m
+HPFX:RDPS	WindGust-Max_AGL-10m	Wind gust at 10 m · maximum	Wind	10 m
+HPFX:RDPS	WindGust-Min_AGL-10m	Wind gust at 10 m · minimum	Wind	10 m
+HPFX:RDPS	WindGust_AGL-10m	Wind gust at 10 m	Wind	10 m
+HPFX:RDPS	WindSpeed_AGL-10m	Wind speed at 10 m	Wind	10 m
+HPFX:RDPS	WindSpeed_AGL-40m	Wind speed at 40 m	Wind	40 m
+HPFX:RDPS	WindU_AGL-10m	Wind U component at 10 m	Wind	10 m
+HPFX:RDPS	WindU_AGL-40m	Wind U component at 40 m	Wind	40 m
+HPFX:RDPS	WindV_AGL-10m	Wind V component at 10 m	Wind	10 m
+HPFX:RDPS	WindV_AGL-40m	Wind V component at 40 m	Wind	40 m
+HPFX:GDPS	AirTemp-Max_AGL-2m	Air temperature at 2 m · maximum	Atmospheric forcing	2 m
+HPFX:GDPS	AirTemp-Min_AGL-2m	Air temperature at 2 m · minimum	Atmospheric forcing	2 m
+HPFX:GDPS	AirTemp_AGL-2m	Air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:GDPS	AirTemp_AGL-40m	Air temperature at 40 m	Atmospheric forcing	40 m
+HPFX:GDPS	Albedo_Sfc	Albedo	Snow, soil and surface	Surface
+HPFX:GDPS	CAPE_Sfc	Convective available potential energy	Other surface fields	Surface
+HPFX:GDPS	CIN_Sfc	Convective inhibition	Other surface fields	Surface
+HPFX:GDPS	ConvectivePrecip-Accum_Sfc	Convective precipitation · accumulated	Precipitation	Surface
+HPFX:GDPS	DewPointDepression_AGL-2m	Dew point depression at 2 m	Atmospheric forcing	2 m
+HPFX:GDPS	DewPoint_AGL-2m	Dew point at 2 m	Atmospheric forcing	2 m
+HPFX:GDPS	DownwardLongwaveRadiationFlux-Accum_Sfc	Downward longwave radiation flux · accumulated	Energy balance	Surface
+HPFX:GDPS	DownwardShortwaveRadiationFlux-Accum_Sfc	Downward shortwave radiation flux · accumulated	Energy balance	Surface
+HPFX:GDPS	FreezingRain-Accum12h_Sfc	Freezing rain · 12 h accumulation	Precipitation	Surface
+HPFX:GDPS	FreezingRain-Accum1h_Sfc	Freezing rain · 1 h accumulation	Precipitation	Surface
+HPFX:GDPS	FreezingRain-Accum24h_Sfc	Freezing rain · 24 h accumulation	Precipitation	Surface
+HPFX:GDPS	FreezingRain-Accum3h_Sfc	Freezing rain · 3 h accumulation	Precipitation	Surface
+HPFX:GDPS	FreezingRain-Accum6h_Sfc	Freezing rain · 6 h accumulation	Precipitation	Surface
+HPFX:GDPS	FreezingRain-Accum_Sfc	Freezing rain · accumulated	Precipitation	Surface
+HPFX:GDPS	GeopotentialHeight_Sfc	Geopotential height	Other surface fields	Surface
+HPFX:GDPS	Humidex_Sfc	Humidex	Other surface fields	Surface
+HPFX:GDPS	IcePellets-Accum12h_Sfc	Ice pellets · 12 h accumulation	Precipitation	Surface
+HPFX:GDPS	IcePellets-Accum1h_Sfc	Ice pellets · 1 h accumulation	Precipitation	Surface
+HPFX:GDPS	IcePellets-Accum24h_Sfc	Ice pellets · 24 h accumulation	Precipitation	Surface
+HPFX:GDPS	IcePellets-Accum3h_Sfc	Ice pellets · 3 h accumulation	Precipitation	Surface
+HPFX:GDPS	IcePellets-Accum6h_Sfc	Ice pellets · 6 h accumulation	Precipitation	Surface
+HPFX:GDPS	IcePellets-Accum_Sfc	Ice pellets · accumulated	Precipitation	Surface
+HPFX:GDPS	KIndex_Sfc	K index	Other surface fields	Surface
+HPFX:GDPS	LandWaterProportion_Sfc	Land water proportion	Other surface fields	Surface
+HPFX:GDPS	LatentHeatNetFlux_Sfc	Latent heat net flux	Other surface fields	Surface
+HPFX:GDPS	NetLongwaveRadiationFlux-Accum_Sfc	Net longwave radiation flux · accumulated	Energy balance	Surface
+HPFX:GDPS	NetShortwaveRadiationFlux-Accum_Sfc	Net shortwave radiation flux · accumulated	Energy balance	Surface
+HPFX:GDPS	O3MixingRatio_Sfc	Ozone mixing ratio	Other surface fields	Surface
+HPFX:GDPS	PlanetaryBoundaryLayerHeight_Sfc	Planetary boundary layer height	Other surface fields	Surface
+HPFX:GDPS	Precip-Accum12h_Sfc	Precipitation · 12 h accumulation	Precipitation	Surface
+HPFX:GDPS	Precip-Accum1h_Sfc	Precipitation · 1 h accumulation	Precipitation	Surface
+HPFX:GDPS	Precip-Accum24h_Sfc	Precipitation · 24 h accumulation	Precipitation	Surface
+HPFX:GDPS	Precip-Accum3h_Sfc	Precipitation · 3 h accumulation	Precipitation	Surface
+HPFX:GDPS	Precip-Accum6h_Sfc	Precipitation · 6 h accumulation	Precipitation	Surface
+HPFX:GDPS	Precip-Accum_Sfc	Precipitation · accumulated	Precipitation	Surface
+HPFX:GDPS	PrecipRate_Sfc	Precipitation rate	Precipitation	Surface
+HPFX:GDPS	PrecipType-Instant_Sfc	Precipitation type · instantaneous	Precipitation	Surface
+HPFX:GDPS	Pressure_Sfc	Surface pressure	Atmospheric forcing	Surface
+HPFX:GDPS	RadiativeTemp_Sfc	Radiative temperature	Atmospheric forcing	Surface
+HPFX:GDPS	Rain-Accum12h_Sfc	Rain · 12 h accumulation	Precipitation	Surface
+HPFX:GDPS	Rain-Accum1h_Sfc	Rain · 1 h accumulation	Precipitation	Surface
+HPFX:GDPS	Rain-Accum24h_Sfc	Rain · 24 h accumulation	Precipitation	Surface
+HPFX:GDPS	Rain-Accum3h_Sfc	Rain · 3 h accumulation	Precipitation	Surface
+HPFX:GDPS	Rain-Accum6h_Sfc	Rain · 6 h accumulation	Precipitation	Surface
+HPFX:GDPS	Rain-Accum_Sfc	Rain · accumulated	Precipitation	Surface
+HPFX:GDPS	RelativeHumidity_AGL-2m	Relative humidity at 2 m	Atmospheric forcing	2 m
+HPFX:GDPS	Runoff-Accum_Sfc	Runoff · accumulated	Other surface fields	Surface
+HPFX:GDPS	SeaIceFraction_Sfc	Sea ice fraction	Other surface fields	Surface
+HPFX:GDPS	SeaWaterTemp_Sfc	Sea water temperature	Atmospheric forcing	Surface
+HPFX:GDPS	SensibleHeatNetFlux_Sfc	Sensible heat net flux	Other surface fields	Surface
+HPFX:GDPS	Snow-Accum12h_Sfc	Snow · 12 h accumulation	Snow, soil and surface	Surface
+HPFX:GDPS	Snow-Accum1h_Sfc	Snow · 1 h accumulation	Snow, soil and surface	Surface
+HPFX:GDPS	Snow-Accum24h_Sfc	Snow · 24 h accumulation	Snow, soil and surface	Surface
+HPFX:GDPS	Snow-Accum3h_Sfc	Snow · 3 h accumulation	Snow, soil and surface	Surface
+HPFX:GDPS	Snow-Accum6h_Sfc	Snow · 6 h accumulation	Snow, soil and surface	Surface
+HPFX:GDPS	Snow-Accum_Sfc	Snow · accumulated	Snow, soil and surface	Surface
+HPFX:GDPS	SnowDensity_Sfc	Snow density	Snow, soil and surface	Surface
+HPFX:GDPS	SnowDepth_Sfc	Snow depth	Snow, soil and surface	Surface
+HPFX:GDPS	SoilTemp_Sfc	Soil temperature	Snow, soil and surface	Surface
+HPFX:GDPS	SoilVolumetricIceContent_Sfc	Soil volumetric ice content	Snow, soil and surface	Surface
+HPFX:GDPS	SpecificHumidity_AGL-2m	Specific humidity at 2 m	Atmospheric forcing	2 m
+HPFX:GDPS	SpecificHumidity_AGL-40m	Specific humidity at 40 m	Atmospheric forcing	40 m
+HPFX:GDPS	SpecificHumidity_Sfc	Specific humidity	Atmospheric forcing	Surface
+HPFX:GDPS	TotalCloudCover_Sfc	Total cloud cover	Other surface fields	Surface
+HPFX:GDPS	TotalTotalsIndex_Sfc	Total totals index	Other surface fields	Surface
+HPFX:GDPS	UVIndex-ClearSky-Max24h_Sfc	UV index · clear sky · 24 h maximum	Other surface fields	Surface
+HPFX:GDPS	UVIndex-ClearSky_Sfc	UV index · clear sky	Other surface fields	Surface
+HPFX:GDPS	UVIndex-Max24h_Sfc	UV index · 24 h maximum	Other surface fields	Surface
+HPFX:GDPS	UVIndex_Sfc	UV index	Other surface fields	Surface
+HPFX:GDPS	WindChill_Sfc	Wind chill	Wind	Surface
+HPFX:GDPS	WindDir_AGL-10m	Wind direction at 10 m	Wind	10 m
+HPFX:GDPS	WindDir_AGL-40m	Wind direction at 40 m	Wind	40 m
+HPFX:GDPS	WindGust-Max_AGL-10m	Wind gust at 10 m · maximum	Wind	10 m
+HPFX:GDPS	WindGust-Min_AGL-10m	Wind gust at 10 m · minimum	Wind	10 m
+HPFX:GDPS	WindGust_AGL-10m	Wind gust at 10 m	Wind	10 m
+HPFX:GDPS	WindSpeed_AGL-10m	Wind speed at 10 m	Wind	10 m
+HPFX:GDPS	WindSpeed_AGL-40m	Wind speed at 40 m	Wind	40 m
+HPFX:GDPS	WindU_AGL-10m	Wind U component at 10 m	Wind	10 m
+HPFX:GDPS	WindU_AGL-40m	Wind U component at 40 m	Wind	40 m
+HPFX:GDPS	WindV_AGL-10m	Wind V component at 10 m	Wind	10 m
+HPFX:GDPS	WindV_AGL-40m	Wind V component at 40 m	Wind	40 m
+HPFX:CAPS	AirDensity_AGL-40m	Air density at 40 m	Atmospheric forcing	40 m
+HPFX:CAPS	AirTemp_AGL-2m	Air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:CAPS	AirTemp_AGL-40m	Air temperature at 40 m	Atmospheric forcing	40 m
+HPFX:CAPS	Albedo_Sfc	Albedo	Snow, soil and surface	Surface
+HPFX:CAPS	CAPE_Sfc	Convective available potential energy	Other surface fields	Surface
+HPFX:CAPS	ConvectivePrecip-Accum_Sfc	Convective precipitation · accumulated	Precipitation	Surface
+HPFX:CAPS	DewPointDepression_AGL-2m	Dew point depression at 2 m	Atmospheric forcing	2 m
+HPFX:CAPS	DewPointDepression_AGL-40m	Dew point depression at 40 m	Atmospheric forcing	40 m
+HPFX:CAPS	DewPoint_AGL-2m	Dew point at 2 m	Atmospheric forcing	2 m
+HPFX:CAPS	DewPoint_AGL-40m	Dew point at 40 m	Atmospheric forcing	40 m
+HPFX:CAPS	DownwardLongwaveRadiationFlux-Accum_Sfc	Downward longwave radiation flux · accumulated	Energy balance	Surface
+HPFX:CAPS	DownwardShortwaveRadiationFlux-Accum_Sfc	Downward shortwave radiation flux · accumulated	Energy balance	Surface
+HPFX:CAPS	FreezingRain-Accum_Sfc	Freezing rain · accumulated	Precipitation	Surface
+HPFX:CAPS	GeopotentialHeight_Sfc	Geopotential height	Other surface fields	Surface
+HPFX:CAPS	IcePellets-Accum_Sfc	Ice pellets · accumulated	Precipitation	Surface
+HPFX:CAPS	LandWaterProportion_Sfc	Land water proportion	Other surface fields	Surface
+HPFX:CAPS	LatentHeatNetFlux_Sfc	Latent heat net flux	Other surface fields	Surface
+HPFX:CAPS	MixedLayerThickness_Sfc	Mixed layer thickness	Other surface fields	Surface
+HPFX:CAPS	NetLongwaveRadiationFlux-Accum_Sfc	Net longwave radiation flux · accumulated	Energy balance	Surface
+HPFX:CAPS	NetShortwaveRadiationFlux-Accum_Sfc	Net shortwave radiation flux · accumulated	Energy balance	Surface
+HPFX:CAPS	PlanetaryBoundaryLayerHeight_Sfc	Planetary boundary layer height	Other surface fields	Surface
+HPFX:CAPS	Precip-Accum_Sfc	Precipitation · accumulated	Precipitation	Surface
+HPFX:CAPS	PrecipRate_Sfc	Precipitation rate	Precipitation	Surface
+HPFX:CAPS	PrecipType-Instant_Sfc	Precipitation type · instantaneous	Precipitation	Surface
+HPFX:CAPS	Pressure_Sfc	Surface pressure	Atmospheric forcing	Surface
+HPFX:CAPS	RadiativeTemp_Sfc	Radiative temperature	Atmospheric forcing	Surface
+HPFX:CAPS	Rain-Accum_Sfc	Rain · accumulated	Precipitation	Surface
+HPFX:CAPS	RelativeHumidity_AGL-2m	Relative humidity at 2 m	Atmospheric forcing	2 m
+HPFX:CAPS	RelativeHumidity_AGL-40m	Relative humidity at 40 m	Atmospheric forcing	40 m
+HPFX:CAPS	Runoff-Accum_Sfc	Runoff · accumulated	Other surface fields	Surface
+HPFX:CAPS	SeaIceAreaFraction_Sfc	Sea ice area fraction	Other surface fields	Surface
+HPFX:CAPS	SeaIceCompressiveStrength_Sfc	Sea ice compressive strength	Other surface fields	Surface
+HPFX:CAPS	SeaIceDivergence_Sfc	Sea ice divergence	Other surface fields	Surface
+HPFX:CAPS	SeaIceFraction_Sfc	Sea ice fraction	Other surface fields	Surface
+HPFX:CAPS	SeaIceInternalPressure_Sfc	Sea ice internal pressure	Atmospheric forcing	Surface
+HPFX:CAPS	SeaIceShear_Sfc	Sea ice shear	Other surface fields	Surface
+HPFX:CAPS	SeaIceSnowTemp_Sfc	Sea ice snow temperature	Snow, soil and surface	Surface
+HPFX:CAPS	SeaIceSnowVolume_Sfc	Sea ice snow volume	Snow, soil and surface	Surface
+HPFX:CAPS	SeaIceVelocityX_Sfc	Sea ice velocity X	Other surface fields	Surface
+HPFX:CAPS	SeaIceVelocityY_Sfc	Sea ice velocity Y	Other surface fields	Surface
+HPFX:CAPS	SeaIceVolume_Sfc	Sea ice volume	Other surface fields	Surface
+HPFX:CAPS	SeaSurfaceHeight_Sfc	Sea surface height	Other surface fields	Surface
+HPFX:CAPS	SeaWaterTemp_Sfc	Sea water temperature	Atmospheric forcing	Surface
+HPFX:CAPS	SensibleHeatNetFlux_Sfc	Sensible heat net flux	Other surface fields	Surface
+HPFX:CAPS	Snow-Accum_Sfc	Snow · accumulated	Snow, soil and surface	Surface
+HPFX:CAPS	SnowDensity_Sfc	Snow density	Snow, soil and surface	Surface
+HPFX:CAPS	SnowDepthWaterEquivalent_Sfc	Snow water equivalent	Snow, soil and surface	Surface
+HPFX:CAPS	SnowDepth_Sfc	Snow depth	Snow, soil and surface	Surface
+HPFX:CAPS	SoilTemp_Sfc	Soil temperature	Snow, soil and surface	Surface
+HPFX:CAPS	SoilVolumetricIceContent_Sfc	Soil volumetric ice content	Snow, soil and surface	Surface
+HPFX:CAPS	SpecificHumidity_AGL-2m	Specific humidity at 2 m	Atmospheric forcing	2 m
+HPFX:CAPS	SpecificHumidity_AGL-40m	Specific humidity at 40 m	Atmospheric forcing	40 m
+HPFX:CAPS	SpecificHumidity_Sfc	Specific humidity	Atmospheric forcing	Surface
+HPFX:CAPS	StormRelativeHelicity_Sfc	Storm relative helicity	Other surface fields	Surface
+HPFX:CAPS	TotalCloudCover_Sfc	Total cloud cover	Other surface fields	Surface
+HPFX:CAPS	TurboclineDepth_Sfc	Turbocline depth	Other surface fields	Surface
+HPFX:CAPS	WindDir_AGL-10m	Wind direction at 10 m	Wind	10 m
+HPFX:CAPS	WindDir_AGL-40m	Wind direction at 40 m	Wind	40 m
+HPFX:CAPS	WindGust-Max_AGL-10m	Wind gust at 10 m · maximum	Wind	10 m
+HPFX:CAPS	WindGust-Min_AGL-10m	Wind gust at 10 m · minimum	Wind	10 m
+HPFX:CAPS	WindGust_AGL-10m	Wind gust at 10 m	Wind	10 m
+HPFX:CAPS	WindSpeed_AGL-10m	Wind speed at 10 m	Wind	10 m
+HPFX:CAPS	WindSpeed_AGL-40m	Wind speed at 40 m	Wind	40 m
+HPFX:CAPS	WindU_AGL-10m	Wind U component at 10 m	Wind	10 m
+HPFX:CAPS	WindU_AGL-40m	Wind U component at 40 m	Wind	40 m
+HPFX:CAPS	WindV_AGL-10m	Wind V component at 10 m	Wind	10 m
+HPFX:CAPS	WindV_AGL-40m	Wind V component at 40 m	Wind	40 m
+HPFX:GDPS-GEML	AirTemp_AGL-2m	Air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:GDPS-GEML	WindU_AGL-10m	Wind U component at 10 m	Wind	10 m
+HPFX:GDPS-GEML	WindV_AGL-10m	Wind V component at 10 m	Wind	10 m
+HPFX:HRDPS-WEonG	APCP-Accum12h_Sfc	Total precipitation · 12 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	APCP-Accum1h_Sfc	Total precipitation · 1 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	APCP-Accum24h_Sfc	Total precipitation · 24 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	APCP-Accum3h_Sfc	Total precipitation · 3 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	APCP-Accum6h_Sfc	Total precipitation · 6 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	APCP_Sfc	Total precipitation	Precipitation	Surface
+HPFX:HRDPS-WEonG	BLSN_Sfc	Blowing snow	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	CHARPCPN_Sfc	Precipitation character	Precipitation	Surface
+HPFX:HRDPS-WEonG	CONDAFZPCPN_Sfc	Conditional freezing precipitation amount	Precipitation	Surface
+HPFX:HRDPS-WEonG	CONDALPCPN_Sfc	Conditional liquid precipitation amount	Precipitation	Surface
+HPFX:HRDPS-WEonG	CONDAPCPN_Sfc	Conditional precipitation amount	Precipitation	Surface
+HPFX:HRDPS-WEonG	CONDAPL_Sfc	Conditional ice pellet amount	Other surface fields	Surface
+HPFX:HRDPS-WEonG	CONDASSN_Sfc	Conditional snow amount	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	DMNTPCPNTYPE_Sfc	Dominant precipitation type	Precipitation	Surface
+HPFX:HRDPS-WEonG	DPT_Sfc	Dew point	Atmospheric forcing	Surface
+HPFX:HRDPS-WEonG	GUST_Sfc	Wind gust	Wind	Surface
+HPFX:HRDPS-WEonG	HGTSNLVL_Sfc	Snow level height	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	ORGPHY_Sfc	Orography	Other surface fields	Surface
+HPFX:HRDPS-WEonG	PCPNTYPE_Sfc	Precipitation type	Precipitation	Surface
+HPFX:HRDPS-WEonG	PROBBLSN_Sfc	Blowing snow probability	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	PROBDZ_Sfc	Drizzle probability	Other surface fields	Surface
+HPFX:HRDPS-WEonG	PROBFZDZ_Sfc	Freezing drizzle probability	Other surface fields	Surface
+HPFX:HRDPS-WEonG	PROBFZPCPN_Sfc	Freezing precipitation probability	Precipitation	Surface
+HPFX:HRDPS-WEonG	PROBFZRA_Sfc	Freezing rain probability	Precipitation	Surface
+HPFX:HRDPS-WEonG	PROBLPCPN_Sfc	Liquid precipitation probability	Precipitation	Surface
+HPFX:HRDPS-WEonG	PROBPCPN_Sfc	Precipitation probability	Precipitation	Surface
+HPFX:HRDPS-WEonG	PROBPL_Sfc	Ice pellet probability	Other surface fields	Surface
+HPFX:HRDPS-WEonG	PROBRA_Sfc	Rain probability	Precipitation	Surface
+HPFX:HRDPS-WEonG	PROBSNSQ_Sfc	Snow squall probability	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	PROBSN_Sfc	Snow probability	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	PROBTSOCRNC_Sfc	Thunderstorm probability	Other surface fields	Surface
+HPFX:HRDPS-WEonG	SCNDPCPNTYPE_Sfc	Secondary precipitation type	Precipitation	Surface
+HPFX:HRDPS-WEonG	SKSTATE_Sfc	Sky state	Other surface fields	Surface
+HPFX:HRDPS-WEonG	TMP_Sfc	Air temperature	Atmospheric forcing	Surface
+HPFX:HRDPS-WEonG	TPCPNINTSTI_Sfc	Total precipitation intensity	Precipitation	Surface
+HPFX:HRDPS-WEonG	VISIFG_Sfc	Visibility in fog	Other surface fields	Surface
+HPFX:HRDPS-WEonG	VISLFG_Sfc	Low visibility in fog	Other surface fields	Surface
+HPFX:HRDPS-WEonG	WDIR_Sfc	Wind direction	Wind	Surface
+HPFX:HRDPS-WEonG	WEAFR-Accum12h_Sfc	Freezing rain water equivalent · 12 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAFR-Accum1h_Sfc	Freezing rain water equivalent · 1 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAFR-Accum24h_Sfc	Freezing rain water equivalent · 24 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAFR-Accum3h_Sfc	Freezing rain water equivalent · 3 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAFR-Accum6h_Sfc	Freezing rain water equivalent · 6 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAFR_Sfc	Freezing rain water equivalent	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAPE-Accum12h_Sfc	Ice pellets water equivalent · 12 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAPE-Accum1h_Sfc	Ice pellets water equivalent · 1 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAPE-Accum24h_Sfc	Ice pellets water equivalent · 24 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAPE-Accum3h_Sfc	Ice pellets water equivalent · 3 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAPE-Accum6h_Sfc	Ice pellets water equivalent · 6 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEAPE_Sfc	Ice pellets water equivalent	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEARN-Accum12h_Sfc	Rain water equivalent · 12 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEARN-Accum1h_Sfc	Rain water equivalent · 1 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEARN-Accum24h_Sfc	Rain water equivalent · 24 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEARN-Accum3h_Sfc	Rain water equivalent · 3 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEARN-Accum6h_Sfc	Rain water equivalent · 6 h accumulation	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEARN_Sfc	Rain water equivalent	Precipitation	Surface
+HPFX:HRDPS-WEonG	WEASN-Accum12h_Sfc	Snowfall water equivalent · 12 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	WEASN-Accum1h_Sfc	Snowfall water equivalent · 1 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	WEASN-Accum24h_Sfc	Snowfall water equivalent · 24 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	WEASN-Accum3h_Sfc	Snowfall water equivalent · 3 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	WEASN-Accum6h_Sfc	Snowfall water equivalent · 6 h accumulation	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	WEASN_Sfc	Snowfall water equivalent	Snow, soil and surface	Surface
+HPFX:HRDPS-WEonG	WSPD_Sfc	Wind speed	Wind	Surface
+HPFX:HRDPS-WEonG	WTRLANMASK_Sfc	Water and land mask	Other surface fields	Surface
+HPFX:HRDPS PROGNOS	HRDPS-PROGNOS-MLR_AirTemp_AGL-1.5m	Air temperature at 1.5 m · MLR	Atmospheric forcing	1.5 m
+HPFX:RDPS PROGNOS	RDPS-PROGNOS-LightGBM_WindSpeed_AGL-10m	Wind speed at 10 m · LightGBM	Wind	10 m
+HPFX:RDPS PROGNOS	RDPS-PROGNOS-MLR_AirTemp_AGL-1.5m	Air temperature at 1.5 m · MLR	Atmospheric forcing	1.5 m
+HPFX:RDPS PROGNOS	RDPS-PROGNOS-MLR_DewPoint_AGL-1.5m	Dew point at 1.5 m · MLR	Atmospheric forcing	1.5 m
+HPFX:RDPS PROGNOS	RDPS-PROGNOS-WDLASSO2_WindDir_AGL-10m	Wind direction at 10 m · WDLASSO2	Wind	10 m
+HPFX:GDPS PROGNOS	GDPS-PROGNOS-MLR_AirTemp_AGL-1.5m	Air temperature at 1.5 m · MLR	Atmospheric forcing	1.5 m
+HPFX:REPS	AFRAIN_SFC	Freezing rain	Precipitation	Surface
+HPFX:REPS	AICEP_SFC	Ice pellets	Precipitation	Surface
+HPFX:REPS	APCP_SFC	Total precipitation	Precipitation	Surface
+HPFX:REPS	ARAIN_SFC	Rainfall	Precipitation	Surface
+HPFX:REPS	ASNOW_SFC	Snowfall	Snow, soil and surface	Surface
+HPFX:REPS	DLWRF_SFC	Downward longwave radiation	Energy balance	Surface
+HPFX:REPS	DSWRF_SFC	Downward shortwave radiation	Energy balance	Surface
+HPFX:REPS	FPRATE-Accum12h-Prob_SFC	Freezing rain · 12 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	FPRATE-Accum24h-Prob_SFC	Freezing rain · 24 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	FPRATE-Accum6h-Prob_SFC	Freezing rain · 6 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	HEATX-Max24h-Prob_AGL-2m	Heat index at 2 m · 24 h maximum · probability	Other fields · 2 m	2 m
+HPFX:REPS	HEATX-Prob_AGL-2m	Heat index at 2 m · probability	Other fields · 2 m	2 m
+HPFX:REPS	HGT_SFC	Geopotential height	Other surface fields	Surface
+HPFX:REPS	IPRATE-Accum12h-Prob_SFC	Ice pellets · 12 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	IPRATE-Accum24h-Prob_SFC	Ice pellets · 24 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	IPRATE-Accum6h-Prob_SFC	Ice pellets · 6 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	LHTFL_SFC	Latent heat flux	Energy balance	Surface
+HPFX:REPS	PRES_SFC	Surface pressure	Atmospheric forcing	Surface
+HPFX:REPS	RH_AGL-2m	Relative humidity at 2 m	Atmospheric forcing	2 m
+HPFX:REPS	RPRATE-Accum12h-Prob_SFC	Rainfall · 12 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	RPRATE-Accum24h-Prob_SFC	Rainfall · 24 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	RPRATE-Accum6h-Prob_SFC	Rainfall · 6 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	SFCWRO_SFC	Surface runoff	Other surface fields	Surface
+HPFX:REPS	SHTFL_SFC	Sensible heat flux	Energy balance	Surface
+HPFX:REPS	SNOD_SFC	Snow depth	Snow, soil and surface	Surface
+HPFX:REPS	SPFH_AGL-2m	Specific humidity at 2 m	Atmospheric forcing	2 m
+HPFX:REPS	SPFH_AGL-40m	Specific humidity at 40 m	Atmospheric forcing	40 m
+HPFX:REPS	SPRATE-Accum12h-Prob_SFC	Snowfall · 12 h accumulation · probability	Snow, soil and surface	Surface
+HPFX:REPS	SPRATE-Accum24h-Prob_SFC	Snowfall · 24 h accumulation · probability	Snow, soil and surface	Surface
+HPFX:REPS	SPRATE-Accum6h-Prob_SFC	Snowfall · 6 h accumulation · probability	Snow, soil and surface	Surface
+HPFX:REPS	TCDC_SFC	Total cloud cover	Other surface fields	Surface
+HPFX:REPS	TMP-Max24h-Prob_AGL-2m	Air temperature at 2 m · 24 h maximum · probability	Atmospheric forcing	2 m
+HPFX:REPS	TMP-Min24h-Prob_AGL-2m	Air temperature at 2 m · 24 h minimum · probability	Atmospheric forcing	2 m
+HPFX:REPS	TMP-Prob_AGL-2m	Air temperature at 2 m · probability	Atmospheric forcing	2 m
+HPFX:REPS	TMP_AGL-2m	Air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:REPS	TMP_AGL-40m	Air temperature at 40 m	Atmospheric forcing	40 m
+HPFX:REPS	TPRATE-Accum12h-Prob_SFC	Total precipitation · 12 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	TPRATE-Accum24h-Prob_SFC	Total precipitation · 24 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	TPRATE-Accum3h-Prob_SFC	Total precipitation · 3 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	TPRATE-Accum48h-Prob_SFC	Total precipitation · 48 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	TPRATE-Accum6h-Prob_SFC	Total precipitation · 6 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	TPRATE-Accum72h-Prob_SFC	Total precipitation · 72 h accumulation · probability	Precipitation	Surface
+HPFX:REPS	UGRD_AGL-10m	Wind U component at 10 m	Wind	10 m
+HPFX:REPS	VGRD_AGL-10m	Wind V component at 10 m	Wind	10 m
+HPFX:REPS	WCF-Min24h-Prob_AGL-2m	Wind chill at 2 m · 24 h minimum · probability	Wind	2 m
+HPFX:REPS	WCF-Prob_AGL-2m	Wind chill at 2 m · probability	Wind	2 m
+HPFX:REPS	WEASD_SFC	Snow water equivalent	Snow, soil and surface	Surface
+HPFX:REPS	WIND-Max12h-Prob_AGL-10m	Wind speed at 10 m · 12 h maximum · probability	Wind	10 m
+HPFX:REPS	WIND-Prob_AGL-10m	Wind speed at 10 m · probability	Wind	10 m
+HPFX:REPS	WIND_AGL-10m	Wind speed at 10 m	Wind	10 m
+HPFX:REPS	WIND_AGL-40m	Wind speed at 40 m	Wind	40 m
+HPFX:GEPS:Global ensemble members	AFRAIN_SFC_0	Freezing rain	Precipitation	Surface
+HPFX:GEPS:Global ensemble members	AICEP_SFC_0	Ice pellets	Precipitation	Surface
+HPFX:GEPS:Global ensemble members	APCP_SFC_0	Total precipitation	Precipitation	Surface
+HPFX:GEPS:Global ensemble members	ARAIN_SFC_0	Rainfall	Precipitation	Surface
+HPFX:GEPS:Global ensemble members	ASNOW_SFC_0	Snowfall	Snow, soil and surface	Surface
+HPFX:GEPS:Global ensemble members	CAPE_SFC_0	Convective available potential energy	Other surface fields	Surface
+HPFX:GEPS:Global ensemble members	CIN_SFC_0	Convective inhibition	Other surface fields	Surface
+HPFX:GEPS:Global ensemble members	DLWRF_SFC_0	Downward longwave radiation	Energy balance	Surface
+HPFX:GEPS:Global ensemble members	DSWRF_SFC_0	Downward shortwave radiation	Energy balance	Surface
+HPFX:GEPS:Global ensemble members	HGT_SFC_0	Geopotential height	Other surface fields	Surface
+HPFX:GEPS:Global ensemble members	ICETK_SFC_0	Ice thickness	Other surface fields	Surface
+HPFX:GEPS:Global ensemble members	LHTFL_SFC_0	Latent heat flux	Energy balance	Surface
+HPFX:GEPS:Global ensemble members	PRES_SFC_0	Surface pressure	Atmospheric forcing	Surface
+HPFX:GEPS:Global ensemble members	RH_TGL_2m	Relative humidity at 2 m	Atmospheric forcing	2 m
+HPFX:GEPS:Global ensemble members	SFCWRO_SFC_0	Surface runoff	Other surface fields	Surface
+HPFX:GEPS:Global ensemble members	SHTFL_SFC_0	Sensible heat flux	Energy balance	Surface
+HPFX:GEPS:Global ensemble members	SNOD_SFC_0	Snow depth	Snow, soil and surface	Surface
+HPFX:GEPS:Global ensemble members	SPFH_TGL_2	Specific humidity at 2 m	Atmospheric forcing	2 m
+HPFX:GEPS:Global ensemble members	SPFH_TGL_40	Specific humidity at 40 m	Atmospheric forcing	40 m
+HPFX:GEPS:Global ensemble members	TCDC_SFC_0	Total cloud cover	Other surface fields	Surface
+HPFX:GEPS:Global ensemble members	TMAX_TGL_2m	Maximum air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:GEPS:Global ensemble members	TMIN_TGL_2m	Minimum air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:GEPS:Global ensemble members	TMP_TGL_2m	Air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:GEPS:Global ensemble members	TMP_TGL_40	Air temperature at 40 m	Atmospheric forcing	40 m
+HPFX:GEPS:Global ensemble members	UGRD_TGL_10m	Wind U component at 10 m	Wind	10 m
+HPFX:GEPS:Global ensemble members	ULWRF_SFC_0	Upward longwave radiation	Energy balance	Surface
+HPFX:GEPS:Global ensemble members	USWRF_SFC_0	Upward shortwave radiation	Energy balance	Surface
+HPFX:GEPS:Global ensemble members	VGRD_TGL_10m	Wind V component at 10 m	Wind	10 m
+HPFX:GEPS:Global ensemble members	WEASD_SFC_0	Snow water equivalent	Snow, soil and surface	Surface
+HPFX:GEPS:Global ensemble members	WIND_TGL_10	Wind speed at 10 m	Wind	10 m
+HPFX:GEPS:Global ensemble members	WIND_TGL_40	Wind speed at 40 m	Wind	40 m
+HPFX:GEPS:Global ensemble probabilities	FPRATE-Accum-12h_SFC_0	Freezing rain · accumulated · 12 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	FPRATE-Accum-24h_SFC_0	Freezing rain · accumulated · 24 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	GUST-Max-12h_TGL_10m	Wind gust at 10 m · maximum · 12 h	Wind	10 m
+HPFX:GEPS:Global ensemble probabilities	GUST-Max-3h_TGL_10m	Wind gust at 10 m · maximum · 3 h	Wind	10 m
+HPFX:GEPS:Global ensemble probabilities	GUST-Max-6h_TGL_10m	Wind gust at 10 m · maximum · 6 h	Wind	10 m
+HPFX:GEPS:Global ensemble probabilities	HEATX-Max-24h_TGL_2m	Heat index at 2 m · maximum · 24 h	Other fields · 2 m	2 m
+HPFX:GEPS:Global ensemble probabilities	HEATX_TGL_2m	Heat index at 2 m	Other fields · 2 m	2 m
+HPFX:GEPS:Global ensemble probabilities	IPRATE-Accum-12h_SFC_0	Ice pellets · accumulated · 12 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	IPRATE-Accum-24h_SFC_0	Ice pellets · accumulated · 24 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	IPRATE-Accum-6h_SFC_0	Ice pellets · accumulated · 6 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	MUCAPE_SFC_0	Most unstable CAPE	Other surface fields	Surface
+HPFX:GEPS:Global ensemble probabilities	RPRATE-Accum-12h_SFC_0	Rainfall · accumulated · 12 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	RPRATE-Accum-24h_SFC_0	Rainfall · accumulated · 24 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	SPRATE-Accum-12h_SFC_0	Snowfall · accumulated · 12 h	Snow, soil and surface	Surface
+HPFX:GEPS:Global ensemble probabilities	SPRATE-Accum-24h_SFC_0	Snowfall · accumulated · 24 h	Snow, soil and surface	Surface
+HPFX:GEPS:Global ensemble probabilities	SPRATE-Accum-6h_SFC_0	Snowfall · accumulated · 6 h	Snow, soil and surface	Surface
+HPFX:GEPS:Global ensemble probabilities	TCDC_SFC_0	Total cloud cover	Other surface fields	Surface
+HPFX:GEPS:Global ensemble probabilities	TEMP-Max-24h_TGL_2m	Air temperature at 2 m · maximum · 24 h	Atmospheric forcing	2 m
+HPFX:GEPS:Global ensemble probabilities	TEMP-Min-24h_TGL_2m	Air temperature at 2 m · minimum · 24 h	Atmospheric forcing	2 m
+HPFX:GEPS:Global ensemble probabilities	TEMP_TGL_2m	Air temperature at 2 m	Atmospheric forcing	2 m
+HPFX:GEPS:Global ensemble probabilities	TPRATE-Accum-120h_SFC_0	Total precipitation · accumulated · 120 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	TPRATE-Accum-12h_SFC_0	Total precipitation · accumulated · 12 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	TPRATE-Accum-24h_SFC_0	Total precipitation · accumulated · 24 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	TPRATE-Accum-48h_SFC_0	Total precipitation · accumulated · 48 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	TPRATE-Accum-6h_SFC_0	Total precipitation · accumulated · 6 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	TPRATE-Accum-72h_SFC_0	Total precipitation · accumulated · 72 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	TPRATE-Accum-96h_SFC_0	Total precipitation · accumulated · 96 h	Precipitation	Surface
+HPFX:GEPS:Global ensemble probabilities	WCF-Min-24h_TGL_2m	Wind chill at 2 m · minimum · 24 h	Wind	2 m
+HPFX:GEPS:Global ensemble probabilities	WCF_TGL_2m	Wind chill at 2 m	Wind	2 m
+HPFX:GEPS:Global ensemble probabilities	WIND-Max-12h_TGL_10m	Wind speed at 10 m · maximum · 12 h	Wind	10 m
+HPFX:GEPS:Global ensemble probabilities	WIND-Max-3h_TGL_10m	Wind speed at 10 m · maximum · 3 h	Wind	10 m
+HPFX:GEPS:Global ensemble probabilities	WIND-Max-6h_TGL_10m	Wind speed at 10 m · maximum · 6 h	Wind	10 m
+HPFX:GEPS:Global ensemble probabilities	WIND_TGL_10m	Wind speed at 10 m	Wind	10 m
+HPFX:NAEFS	APCP-SFC	Total precipitation	Precipitation	Surface
+HPFX:NAEFS	RELH-SFC	Relative humidity	Atmospheric forcing	Surface
+HPFX:NAEFS	TMP-SFC	Air temperature	Atmospheric forcing	Surface
+HPFX:NAEFS	WDIR-SFC	Wind direction	Wind	Surface
+HPFX:NAEFS	WIND-SFC	Wind speed	Wind	Surface
+HPFX:HRDLPS	AirTemp_AGL-1.5m	Air temperature at 1.5 m	Atmospheric forcing	1.5 m
+HPFX:HRDLPS	AreaFraction_Sfc	Area fraction	Other surface fields	Surface
+HPFX:HRDLPS	DewPoint_AGL-1.5m	Dew point at 1.5 m	Atmospheric forcing	1.5 m
+HPFX:HRDLPS	LandEvap-Accum_Sfc	Land evaporation · accumulated	Other surface fields	Surface
+HPFX:HRDLPS	Orography_Sfc	Orography	Other surface fields	Surface
+HPFX:HRDLPS	RadiativeTemp_Sfc	Radiative temperature	Atmospheric forcing	Surface
+HPFX:HRDLPS	Runoff-Accum_Sfc	Runoff · accumulated	Other surface fields	Surface
+HPFX:CaLDAS-NSRPS	AirTemp_AGL-1.5m	Air temperature at 1.5 m	Atmospheric forcing	1.5 m
+HPFX:CaLDAS-NSRPS	DewPoint_AGL-1.5m	Dew point at 1.5 m	Atmospheric forcing	1.5 m
+HPFX:CaLDAS-NSRPS	RadiativeTemp_Sfc	Radiative temperature	Atmospheric forcing	Surface
+HPFX:CaLDAS-NSRPS	SnowDepth_Sfc	Snow depth	Snow, soil and surface	Surface
+HPFX:CaLDAS-NSRPS	SnowWaterEquiv_Sfc	Snow water equivalent	Snow, soil and surface	Surface
+HPFX:HRDPA	HRDPA-Prelim_APCP-Accum24h_Sfc_T06Z	Total precipitation · 24 h accumulation · preliminary ending 06 UTC	Surface fields	Surface
+HPFX:HRDPA	HRDPA-Prelim_APCP-Accum24h_Sfc_T12Z	Total precipitation · 24 h accumulation · preliminary ending 12 UTC	Surface fields	Surface
+HPFX:HRDPA	HRDPA-Prelim_APCP-Accum6h_Sfc	Total precipitation · 6 h accumulation · preliminary	Surface fields	Surface
+HPFX:HRDPA	HRDPA_APCP-Accum24h_Sfc_T06Z	Total precipitation · 24 h accumulation · final ending 06 UTC	Surface fields	Surface
+HPFX:HRDPA	HRDPA_APCP-Accum24h_Sfc_T12Z	Total precipitation · 24 h accumulation · final ending 12 UTC	Surface fields	Surface
+HPFX:HRDPA	HRDPA_APCP-Accum6h_Sfc	Total precipitation · 6 h accumulation · final	Surface fields	Surface
+HPFX:HREPA	Precip-Accum06h-Pct25_Sfc	Precipitation · 6 h accumulation · 25th percentile	Surface fields	Surface
+HPFX:HREPA	Precip-Accum06h-Pct75_Sfc	Precipitation · 6 h accumulation · 75th percentile	Surface fields	Surface
+HPFX:HREPA	Precip-Accum06h_Sfc	Precipitation · 6 h accumulation	Surface fields	Surface
+HPFX:RDPA	RDPA-Prelim_APCP-Accum24h_Sfc_T06Z	Total precipitation · 24 h accumulation · preliminary ending 06 UTC	Surface fields	Surface
+HPFX:RDPA	RDPA-Prelim_APCP-Accum24h_Sfc_T12Z	Total precipitation · 24 h accumulation · preliminary ending 12 UTC	Surface fields	Surface
+HPFX:RDPA	RDPA-Prelim_APCP-Accum6h_Sfc	Total precipitation · 6 h accumulation · preliminary	Surface fields	Surface
+HPFX:RDPA	RDPA_APCP-Accum24h_Sfc_T06Z	Total precipitation · 24 h accumulation · final ending 06 UTC	Surface fields	Surface
+HPFX:RDPA	RDPA_APCP-Accum24h_Sfc_T12Z	Total precipitation · 24 h accumulation · final ending 12 UTC	Surface fields	Surface
+HPFX:RDPA	RDPA_APCP-Accum6h_Sfc	Total precipitation · 6 h accumulation · final	Surface fields	Surface
+HPFX:HRDPA watersheds	WATERSHED-06	Precipitation · 6 h	Surface fields	Surface
+HPFX:HRDPA watersheds	WATERSHED-24	Precipitation · 24 h	Surface fields	Surface
+HPFX:RAQDPS	NO2_Sfc	Nitrogen dioxide (NO₂)	Surface fields	Surface
+HPFX:RAQDPS	NO_Sfc	Nitric oxide (NO)	Surface fields	Surface
+HPFX:RAQDPS	O3_Sfc	Ozone (O₃)	Surface fields	Surface
+HPFX:RAQDPS	PM10-WildfireSmokePlume_Sfc	Particulate matter (PM10) · wildfire smoke plume	Surface fields	Surface
+HPFX:RAQDPS	PM10_Sfc	Particulate matter (PM10)	Surface fields	Surface
+HPFX:RAQDPS	PM2.5-WildfireSmokePlume-DAvg_AGL-2m	Fine particulate matter (PM2.5) at 2 m · wildfire smoke plume · daily mean	Height · 2 m	2 m
+HPFX:RAQDPS	PM2.5-WildfireSmokePlume-DMax_AGL-2m	Fine particulate matter (PM2.5) at 2 m · wildfire smoke plume · daily maximum	Height · 2 m	2 m
+HPFX:RAQDPS	PM2.5-WildfireSmokePlume_Sfc	Fine particulate matter (PM2.5) · wildfire smoke plume	Surface fields	Surface
+HPFX:RAQDPS	PM2.5_Sfc	Fine particulate matter (PM2.5)	Surface fields	Surface
+HPFX:RAQDPS	SO2_Sfc	Sulphur dioxide (SO₂)	Surface fields	Surface
+HPFX:RDAQA	NO2_Sfc	Nitrogen dioxide (NO₂)	Surface fields	Surface
+HPFX:RDAQA	NO_Sfc	Nitric oxide (NO)	Surface fields	Surface
+HPFX:RDAQA	O3_Sfc	Ozone (O₃)	Surface fields	Surface
+HPFX:RDAQA	PM10_Sfc	Particulate matter (PM10)	Surface fields	Surface
+HPFX:RDAQA	PM2.5_Sfc	Fine particulate matter (PM2.5)	Surface fields	Surface
+HPFX:RDAQA	SO2_Sfc	Sulphur dioxide (SO₂)	Surface fields	Surface
+HPFX:RDAQA-Prelim	NO2_Sfc	Nitrogen dioxide (NO₂)	Surface fields	Surface
+HPFX:RDAQA-Prelim	NO_Sfc	Nitric oxide (NO)	Surface fields	Surface
+HPFX:RDAQA-Prelim	O3_Sfc	Ozone (O₃)	Surface fields	Surface
+HPFX:RDAQA-Prelim	PM10_Sfc	Particulate matter (PM10)	Surface fields	Surface
+HPFX:RDAQA-Prelim	PM2.5_Sfc	Fine particulate matter (PM2.5)	Surface fields	Surface
+HPFX:RDAQA-Prelim	SO2_Sfc	Sulphur dioxide (SO₂)	Surface fields	Surface
+HPFX:RDAQA-FW	PM10_Sfc	Particulate matter (PM10)	Surface fields	Surface
+HPFX:RDAQA-FW	PM2.5_Sfc	Fine particulate matter (PM2.5)	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbAboveNormal_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbBelowNormal_AGL-2m	Air temperature at 2 m · 24 h maximum · probability below normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT10Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 10th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT20Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 20th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT30Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 30th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT40Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 40th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT50Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 50th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT60Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 60th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT70Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 70th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT80Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 80th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbGT90Pct_AGL-2m	Air temperature at 2 m · 24 h maximum · probability above 90th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Max24h-ProbNearNormal_AGL-2m	Air temperature at 2 m · 24 h maximum · probability near normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbAboveNormal_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbBelowNormal_AGL-2m	Air temperature at 2 m · 24 h minimum · probability below normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT10Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 10th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT20Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 20th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT30Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 30th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT40Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 40th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT50Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 50th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT60Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 60th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT70Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 70th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT80Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 80th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbGT90Pct_AGL-2m	Air temperature at 2 m · 24 h minimum · probability above 90th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-Min24h-ProbNearNormal_AGL-2m	Air temperature at 2 m · 24 h minimum · probability near normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbAboveNormal_AGL-2m	Air temperature at 2 m · probability above normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbBelowNormal_AGL-2m	Air temperature at 2 m · probability below normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT10Pct_AGL-2m	Air temperature at 2 m · probability above 10th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT20Pct_AGL-2m	Air temperature at 2 m · probability above 20th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT30Pct_AGL-2m	Air temperature at 2 m · probability above 30th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT40Pct_AGL-2m	Air temperature at 2 m · probability above 40th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT50Pct_AGL-2m	Air temperature at 2 m · probability above 50th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT60Pct_AGL-2m	Air temperature at 2 m · probability above 60th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT70Pct_AGL-2m	Air temperature at 2 m · probability above 70th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT80Pct_AGL-2m	Air temperature at 2 m · probability above 80th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbGT90Pct_AGL-2m	Air temperature at 2 m · probability above 90th percentile	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp-ProbNearNormal_AGL-2m	Air temperature at 2 m · probability near normal	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	AirTemp_AGL-2m	Air temperature at 2 m	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbAboveNormal_Sfc	Accumulated precipitation · probability above normal	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbBelowNormal_Sfc	Accumulated precipitation · probability below normal	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT10Pct_Sfc	Accumulated precipitation · probability above 10th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT20Pct_Sfc	Accumulated precipitation · probability above 20th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT30Pct_Sfc	Accumulated precipitation · probability above 30th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT40Pct_Sfc	Accumulated precipitation · probability above 40th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT50Pct_Sfc	Accumulated precipitation · probability above 50th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT60Pct_Sfc	Accumulated precipitation · probability above 60th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT70Pct_Sfc	Accumulated precipitation · probability above 70th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT80Pct_Sfc	Accumulated precipitation · probability above 80th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbGT90Pct_Sfc	Accumulated precipitation · probability above 90th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipAccum-ProbNearNormal_Sfc	Accumulated precipitation · probability near normal	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	PrecipRate_Sfc	Precipitation rate	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SeaSfcHeight-Geoid	Sea surface height above geoid	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbAboveNormal_Sfc	Snow water equivalent · probability above normal	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbBelowNormal_Sfc	Snow water equivalent · probability below normal	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT10Pct_Sfc	Snow water equivalent · probability above 10th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT20Pct_Sfc	Snow water equivalent · probability above 20th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT30Pct_Sfc	Snow water equivalent · probability above 30th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT40Pct_Sfc	Snow water equivalent · probability above 40th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT50Pct_Sfc	Snow water equivalent · probability above 50th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT60Pct_Sfc	Snow water equivalent · probability above 60th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT70Pct_Sfc	Snow water equivalent · probability above 70th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT80Pct_Sfc	Snow water equivalent · probability above 80th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbGT90Pct_Sfc	Snow water equivalent · probability above 90th percentile	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	SnowWaterEquiv-ProbNearNormal_Sfc	Snow water equivalent · probability near normal	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecasts	WaterTemp_Sfc	Water temperature	Surface fields	Surface
+HPFX:CanSIPS:Seasonal hindcasts	AirTemp_AGL-2m	Air temperature at 2 m	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal hindcasts	PrecipRate_Sfc	Precipitation rate	Surface fields	Surface
+HPFX:CanSIPS:Seasonal hindcasts	SeaSfcHeight-Geoid	Sea surface height above geoid	Surface fields	Surface
+HPFX:CanSIPS:Seasonal hindcasts	WaterTemp_Sfc	Water temperature	Surface fields	Surface
+HPFX:CanSIPS:Seasonal forecast verification	AirTempAnomaly-ERA5_AGL-2m	Air temperature anomaly at 2 m · ERA5	Height · 2 m	2 m
+HPFX:CanSIPS:Seasonal forecast verification	PrecipAccumAnomaly-ERA5_Sfc	Accumulated precipitation anomaly · ERA5	Surface fields	Surface
+HPFX:GDPS analysis	IICECONC_SFC	Sea ice concentration	Surface fields	Surface
+HPFX:CIOPS-East	MixedLayerThickness_Sfc	Mixed layer thickness	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceAreaFraction_Sfc	Sea ice area fraction	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceCompressiveStrength_Sfc	Sea ice compressive strength	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceDivergence_Sfc	Sea ice divergence	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceInternalPressure_Sfc	Sea ice internal pressure	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceShear_Sfc	Sea ice shear	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceSnowTemp_Sfc	Sea ice snow temperature	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceSnowVol_Sfc	Sea ice snow volume	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceVelocityX_Sfc	Sea ice velocity X	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceVelocityY_Sfc	Sea ice velocity Y	Surface fields	Surface
+HPFX:CIOPS-East	SeaIceVol_Sfc	Sea ice volume	Surface fields	Surface
+HPFX:CIOPS-East	SeaSfcHeight_Sfc	Sea surface height	Surface fields	Surface
+HPFX:CIOPS-East	TurboclineDepth_Sfc	Turbocline depth	Surface fields	Surface
+HPFX:CIOPS-West	MixedLayerThickness_Sfc	Mixed layer thickness	Surface fields	Surface
+HPFX:CIOPS-West	SeaSfcHeight_Sfc	Sea surface height	Surface fields	Surface
+HPFX:CIOPS-West	TurboclineDepth_Sfc	Turbocline depth	Surface fields	Surface
+HPFX:CIOPS-SalishSea	MixedLayerThickness_Sfc	Mixed layer thickness	Surface fields	Surface
+HPFX:CIOPS-SalishSea	SeaSfcHeight_Sfc	Sea surface height	Surface fields	Surface
+HPFX:CIOPS-SalishSea	TurboclineDepth_Sfc	Turbocline depth	Surface fields	Surface
+HPFX:RIOPS	IICECONC_SFC	Sea ice concentration	Surface fields	Surface
+HPFX:RIOPS	IICEDIVERGENCE_SFC	Sea ice divergence	Surface fields	Surface
+HPFX:RIOPS	IICEPRESSURE_SFC	Sea ice pressure	Surface fields	Surface
+HPFX:RIOPS	IICESHEAR_SFC	Sea ice shear	Surface fields	Surface
+HPFX:RIOPS	IICESTRENGTH_SFC	Sea ice strength	Surface fields	Surface
+HPFX:RIOPS	IICESURFTEMP_SFC	Sea ice surface temperature	Surface fields	Surface
+HPFX:RIOPS	IICEVOL_SFC	Sea ice volume	Surface fields	Surface
+HPFX:RIOPS	ISNOWVOL_SFC	Snow volume on sea ice	Surface fields	Surface
+HPFX:RIOPS	ITMECRTY_SFC	Ice velocity Y	Surface fields	Surface
+HPFX:RIOPS	ITZOCRTX_SFC	Ice velocity X	Surface fields	Surface
+HPFX:RIOPS	SOKARAML_SFC	Turbocline depth	Surface fields	Surface
+HPFX:RIOPS	SOMIXHGT_SFC	Mixed layer thickness	Surface fields	Surface
+HPFX:RIOPS	SOSSHEIG_SFC	Sea surface height	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	iiceconc_sfc_0	Sea ice concentration	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	iicedivergence_sfc_0	Sea ice divergence	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	iicepressure_sfc_0	Sea ice pressure	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	iiceshear_sfc_0	Sea ice shear	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	iicestrength_sfc_0	Sea ice strength	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	iicesurftemp_sfc_0	Sea ice surface temperature	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	iicevol_sfc_0	Sea ice volume	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	isnowvol_sfc_0	Snow volume on sea ice	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	itmecrty_sfc_0	Ice velocity Y	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	itzocrtx_sfc_0	Ice velocity X	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	sokaraml_sfc_0	Turbocline depth	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	somixhgt_sfc_0	Mixed layer thickness	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · latitude/longitude	sossheig_sfc_0	Sea surface height	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	iiceconc_sfc_0	Sea ice concentration	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	iicedivergence_sfc_0	Sea ice divergence	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	iicepressure_sfc_0	Sea ice pressure	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	iiceshear_sfc_0	Sea ice shear	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	iicestrength_sfc_0	Sea ice strength	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	iicesurftemp_sfc_0	Sea ice surface temperature	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	iicevol_sfc_0	Sea ice volume	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	isnowvol_sfc_0	Snow volume on sea ice	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	itmecrty_sfc_0	Ice velocity Y	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	itzocrtx_sfc_0	Ice velocity X	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	sokaraml_sfc_0	Turbocline depth	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	somixhgt_sfc_0	Mixed layer thickness	Surface fields	Surface
+HPFX:GIOPS:Global ice and ocean · polar grid	sossheig_sfc_0	Sea surface height	Surface fields	Surface
+HPFX:GDWPS	HTSGW_Sfc	Significant wave height	Surface fields	Surface
+HPFX:GDWPS	ICEC_Sfc	Ice cover	Surface fields	Surface
+HPFX:GDWPS	MWDFSWEL_Sfc	Mean direction of first swell	Surface fields	Surface
+HPFX:GDWPS	MWDSSWEL_Sfc	Mean direction of second swell	Surface fields	Surface
+HPFX:GDWPS	MZWPER_Sfc	Mean zero-crossing wave period	Surface fields	Surface
+HPFX:GDWPS	PPERWW_Sfc	Peak period of wind waves	Surface fields	Surface
+HPFX:GDWPS	PWAVEDIR_Sfc	Primary wave direction	Surface fields	Surface
+HPFX:GDWPS	PWPER_Sfc	Primary wave period	Surface fields	Surface
+HPFX:GDWPS	PWPFSWEL_Sfc	Peak period of first swell	Surface fields	Surface
+HPFX:GDWPS	PWPSSWEL_Sfc	Peak period of second swell	Surface fields	Surface
+HPFX:GDWPS	SWHFSWEL_Sfc	Significant height of first swell	Surface fields	Surface
+HPFX:GDWPS	SWHSSWEL_Sfc	Significant height of second swell	Surface fields	Surface
+HPFX:GDWPS	UGRD_AGL-10m	Wind U component at 10 m	Height · 10 m	10 m
+HPFX:GDWPS	USSD_Sfc	Stokes drift U component	Surface fields	Surface
+HPFX:GDWPS	VGRD_AGL-10m	Wind V component at 10 m	Height · 10 m	10 m
+HPFX:GDWPS	VSSD_Sfc	Stokes drift V component	Surface fields	Surface
+HPFX:GDWPS	WVDIR_Sfc	Wind wave direction	Surface fields	Surface
+HPFX:GDWPS	WVHGT_Sfc	Wind wave height	Surface fields	Surface
+HPFX:GDWPS	WWSDIR_Sfc	Wind wave spectral direction	Surface fields	Surface
+HPFX:GEWPS	HTSGW_Sfc	Significant wave height	Surface fields	Surface
+HPFX:GEWPS	MWDFSWEL_Sfc	Mean direction of first swell	Surface fields	Surface
+HPFX:GEWPS	MWDSSWEL_Sfc	Mean direction of second swell	Surface fields	Surface
+HPFX:GEWPS	MZWPER_Sfc	Mean zero-crossing wave period	Surface fields	Surface
+HPFX:GEWPS	PPERWW_Sfc	Peak period of wind waves	Surface fields	Surface
+HPFX:GEWPS	PWAVEDIR_Sfc	Primary wave direction	Surface fields	Surface
+HPFX:GEWPS	PWPER_Sfc	Primary wave period	Surface fields	Surface
+HPFX:GEWPS	PWPFSWEL_Sfc	Peak period of first swell	Surface fields	Surface
+HPFX:GEWPS	PWPSSWEL_Sfc	Peak period of second swell	Surface fields	Surface
+HPFX:GEWPS	SWHFSWEL_Sfc	Significant height of first swell	Surface fields	Surface
+HPFX:GEWPS	SWHSSWEL_Sfc	Significant height of second swell	Surface fields	Surface
+HPFX:GEWPS	USSD_Sfc	Stokes drift U component	Surface fields	Surface
+HPFX:GEWPS	VSSD_Sfc	Stokes drift V component	Surface fields	Surface
+HPFX:GEWPS	WVDIR_Sfc	Wind wave direction	Surface fields	Surface
+HPFX:GEWPS	WVHGT_Sfc	Wind wave height	Surface fields	Surface
+HPFX:GEWPS	WWSDIR_Sfc	Wind wave spectral direction	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	HTSGW_Sfc	Significant wave height	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	ICEC_Sfc	Ice cover	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	MWDFSWEL_Sfc	Mean direction of first swell	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	MWDSSWEL_Sfc	Mean direction of second swell	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	MZWPER_Sfc	Mean zero-crossing wave period	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	PPERWW_Sfc	Peak period of wind waves	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	PWAVEDIR_Sfc	Primary wave direction	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	PWPER_Sfc	Primary wave period	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	PWPFSWEL_Sfc	Peak period of first swell	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	PWPSSWEL_Sfc	Peak period of second swell	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	SWHFSWEL_Sfc	Significant height of first swell	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	SWHSSWEL_Sfc	Significant height of second swell	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	UGRD_AGL-10m	Wind U component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:National wave forecast	USSD_Sfc	Stokes drift U component	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	VGRD_AGL-10m	Wind V component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:National wave forecast	VSSD_Sfc	Stokes drift V component	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	WVDIR_Sfc	Wind wave direction	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	WVHGT_Sfc	Wind wave height	Surface fields	Surface
+HPFX:RDWPS:National wave forecast	WWSDIR_Sfc	Wind wave spectral direction	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	HTSGW_Sfc	Significant wave height	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	ICEC_Sfc	Ice cover	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	MWDFSWEL_Sfc	Mean direction of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	MWDSSWEL_Sfc	Mean direction of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	MZWPER_Sfc	Mean zero-crossing wave period	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	PPERWW_Sfc	Peak period of wind waves	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	PWAVEDIR_Sfc	Primary wave direction	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	PWPER_Sfc	Primary wave period	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	PWPFSWEL_Sfc	Peak period of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	PWPSSWEL_Sfc	Peak period of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	SWHFSWEL_Sfc	Significant height of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	SWHSSWEL_Sfc	Significant height of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	UGRD_AGL-10m	Wind U component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:Lake Erie wave forecast	USSD_Sfc	Stokes drift U component	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	VGRD_AGL-10m	Wind V component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:Lake Erie wave forecast	VSSD_Sfc	Stokes drift V component	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	WVDIR_Sfc	Wind wave direction	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	WVHGT_Sfc	Wind wave height	Surface fields	Surface
+HPFX:RDWPS:Lake Erie wave forecast	WWSDIR_Sfc	Wind wave spectral direction	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	HTSGW_Sfc	Significant wave height	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	ICEC_Sfc	Ice cover	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	MWDFSWEL_Sfc	Mean direction of first swell	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	MWDSSWEL_Sfc	Mean direction of second swell	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	MZWPER_Sfc	Mean zero-crossing wave period	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	PPERWW_Sfc	Peak period of wind waves	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	PWAVEDIR_Sfc	Primary wave direction	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	PWPER_Sfc	Primary wave period	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	PWPFSWEL_Sfc	Peak period of first swell	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	PWPSSWEL_Sfc	Peak period of second swell	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	SWHFSWEL_Sfc	Significant height of first swell	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	SWHSSWEL_Sfc	Significant height of second swell	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	UGRD_AGL-10m	Wind U component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	USSD_Sfc	Stokes drift U component	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	VGRD_AGL-10m	Wind V component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	VSSD_Sfc	Stokes drift V component	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	WVDIR_Sfc	Wind wave direction	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	WVHGT_Sfc	Wind wave height	Surface fields	Surface
+HPFX:RDWPS:Lakes Huron and Michigan wave forecast	WWSDIR_Sfc	Wind wave spectral direction	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	HTSGW_Sfc	Significant wave height	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	ICEC_Sfc	Ice cover	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	MWDFSWEL_Sfc	Mean direction of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	MWDSSWEL_Sfc	Mean direction of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	MZWPER_Sfc	Mean zero-crossing wave period	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	PPERWW_Sfc	Peak period of wind waves	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	PWAVEDIR_Sfc	Primary wave direction	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	PWPER_Sfc	Primary wave period	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	PWPFSWEL_Sfc	Peak period of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	PWPSSWEL_Sfc	Peak period of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	SWHFSWEL_Sfc	Significant height of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	SWHSSWEL_Sfc	Significant height of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	UGRD_AGL-10m	Wind U component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:Lake Ontario wave forecast	USSD_Sfc	Stokes drift U component	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	VGRD_AGL-10m	Wind V component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:Lake Ontario wave forecast	VSSD_Sfc	Stokes drift V component	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	WVDIR_Sfc	Wind wave direction	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	WVHGT_Sfc	Wind wave height	Surface fields	Surface
+HPFX:RDWPS:Lake Ontario wave forecast	WWSDIR_Sfc	Wind wave spectral direction	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	HTSGW_Sfc	Significant wave height	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	ICEC_Sfc	Ice cover	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	MWDFSWEL_Sfc	Mean direction of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	MWDSSWEL_Sfc	Mean direction of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	MZWPER_Sfc	Mean zero-crossing wave period	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	PPERWW_Sfc	Peak period of wind waves	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	PWAVEDIR_Sfc	Primary wave direction	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	PWPER_Sfc	Primary wave period	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	PWPFSWEL_Sfc	Peak period of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	PWPSSWEL_Sfc	Peak period of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	SWHFSWEL_Sfc	Significant height of first swell	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	SWHSSWEL_Sfc	Significant height of second swell	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	UGRD_AGL-10m	Wind U component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:Lake Superior wave forecast	USSD_Sfc	Stokes drift U component	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	VGRD_AGL-10m	Wind V component at 10 m	Height · 10 m	10 m
+HPFX:RDWPS:Lake Superior wave forecast	VSSD_Sfc	Stokes drift V component	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	WVDIR_Sfc	Wind wave direction	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	WVHGT_Sfc	Wind wave height	Surface fields	Surface
+HPFX:RDWPS:Lake Superior wave forecast	WWSDIR_Sfc	Wind wave spectral direction	Surface fields	Surface
+HPFX:REWPS	HTSGW_Sfc	Significant wave height	Surface fields	Surface
+HPFX:REWPS	MWDFSWEL_Sfc	Mean direction of first swell	Surface fields	Surface
+HPFX:REWPS	MWDSSWEL_Sfc	Mean direction of second swell	Surface fields	Surface
+HPFX:REWPS	MZWPER_Sfc	Mean zero-crossing wave period	Surface fields	Surface
+HPFX:REWPS	PPERWW_Sfc	Peak period of wind waves	Surface fields	Surface
+HPFX:REWPS	PWAVEDIR_Sfc	Primary wave direction	Surface fields	Surface
+HPFX:REWPS	PWPER_Sfc	Primary wave period	Surface fields	Surface
+HPFX:REWPS	PWPFSWEL_Sfc	Peak period of first swell	Surface fields	Surface
+HPFX:REWPS	PWPSSWEL_Sfc	Peak period of second swell	Surface fields	Surface
+HPFX:REWPS	SWHFSWEL_Sfc	Significant height of first swell	Surface fields	Surface
+HPFX:REWPS	SWHSSWEL_Sfc	Significant height of second swell	Surface fields	Surface
+HPFX:REWPS	WVDIR_Sfc	Wind wave direction	Surface fields	Surface
+HPFX:REWPS	WVHGT_Sfc	Wind wave height	Surface fields	Surface
+HPFX:GDSPS	ETAS_Sfc	Storm surge	Surface fields	Surface
+HPFX:GDSPS	SSH_Sfc	Sea surface height	Surface fields	Surface
+HPFX:RESPS	ETAS_Sfc	Storm surge	Surface fields	Surface
+HPFX:RESPS	SSH_Sfc	Sea surface height	Surface fields	Surface
+HPFX:WCPS	AirTemp_AGL-1.5m	Air temperature at 1.5 m	Atmospheric forcing	1.5 m
+HPFX:WCPS	MixedLayerThickness_Sfc	Mixed layer thickness	Other surface fields	Surface
+HPFX:WCPS	PrecipAccum_Sfc	Accumulated precipitation	Precipitation	Surface
+HPFX:WCPS	PrecipRate_Sfc	Precipitation rate	Precipitation	Surface
+HPFX:WCPS	RainAccum_Sfc	Accumulated rainfall	Precipitation	Surface
+HPFX:WCPS	Runoff_Sfc	Runoff	Other surface fields	Surface
+HPFX:WCPS	SeaIceAreaFraction_Sfc	Sea ice area fraction	Other surface fields	Surface
+HPFX:WCPS	SeaIceCompressiveStrength_Sfc	Sea ice compressive strength	Other surface fields	Surface
+HPFX:WCPS	SeaIceDivergence_Sfc	Sea ice divergence	Other surface fields	Surface
+HPFX:WCPS	SeaIceInternalPressure_Sfc	Sea ice internal pressure	Atmospheric forcing	Surface
+HPFX:WCPS	SeaIceShear_Sfc	Sea ice shear	Other surface fields	Surface
+HPFX:WCPS	SeaIceSnowTemp_Sfc	Sea ice snow temperature	Snow, soil and surface	Surface
+HPFX:WCPS	SeaIceSnowVol_Sfc	Sea ice snow volume	Snow, soil and surface	Surface
+HPFX:WCPS	SeaIceVelocityX_Sfc	Sea ice velocity X	Other surface fields	Surface
+HPFX:WCPS	SeaIceVelocityY_Sfc	Sea ice velocity Y	Other surface fields	Surface
+HPFX:WCPS	SeaIceVol_Sfc	Sea ice volume	Other surface fields	Surface
+HPFX:WCPS	SeaSfcHeight_Sfc	Sea surface height	Other surface fields	Surface
+HPFX:WCPS	SnowfallAccum_Sfc	Accumulated snowfall	Snow, soil and surface	Surface
+HPFX:WCPS	TurboclineDepth_Sfc	Turbocline depth	Other surface fields	Surface
+HPFX:WCPS	WindU_AGL-10m	Wind U component at 10 m	Wind	10 m
+HPFX:WCPS	WindV_AGL-10m	Wind V component at 10 m	Wind	10 m
+HPFX:OHPS	WaterLvlRiver_Sfc	River water level	Other surface fields	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2-Analysis_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Gridded reanalysis	CaSR-v3.2_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2-Analysis_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHN	CaSR-v3.2_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum · analysis	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2-Analysis_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v3.2:Watershed reanalysis · NHS	CaSR-v3.2_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1-Analysis_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Gridded reanalysis	CaSR-v2.1_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1-Analysis_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHN	CaSR-v2.1_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1-Analysis_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum · analysis	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum12h-MMax_Sfc	Precipitation · 12 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum12h-YMax_Sfc	Precipitation · 12 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum1h-MAvg_Sfc	Precipitation · 1 h accumulation · monthly mean	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum1h-MMax_Sfc	Precipitation · 1 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum1h-YAvg_Sfc	Precipitation · 1 h accumulation · annual mean	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum1h-YMax_Sfc	Precipitation · 1 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum24h-MMax_Sfc	Precipitation · 24 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum24h-YMax_Sfc	Precipitation · 24 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum2h-MMax_Sfc	Precipitation · 2 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum2h-YMax_Sfc	Precipitation · 2 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum6h-MMax_Sfc	Precipitation · 6 h accumulation · monthly maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_Precip-Accum6h-YMax_Sfc	Precipitation · 6 h accumulation · annual maximum	Precipitation	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR v2.1:Watershed reanalysis · NHS	CaSR-v2.1_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-MMax_Sfc	Quick response flux · 12 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-MMin_Sfc	Quick response flux · 12 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-YMax_Sfc	Quick response flux · 12 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-YMin_Sfc	Quick response flux · 12 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MAvg_Sfc	Quick response flux · 1 h accumulation · monthly mean	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MMax_Sfc	Quick response flux · 1 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MMin_Sfc	Quick response flux · 1 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YAvg_Sfc	Quick response flux · 1 h accumulation · annual mean	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YMax_Sfc	Quick response flux · 1 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YMin_Sfc	Quick response flux · 1 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-MMax_Sfc	Quick response flux · 24 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-MMin_Sfc	Quick response flux · 24 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-YMax_Sfc	Quick response flux · 24 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-YMin_Sfc	Quick response flux · 24 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-MMax_Sfc	Quick response flux · 2 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-MMin_Sfc	Quick response flux · 2 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-YMax_Sfc	Quick response flux · 2 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-YMin_Sfc	Quick response flux · 2 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-MMax_Sfc	Quick response flux · 6 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-MMin_Sfc	Quick response flux · 6 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-YMax_Sfc	Quick response flux · 6 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-YMin_Sfc	Quick response flux · 6 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Gridded reanalysis	CaSR-Land-v3.2_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-MMax_Sfc	Quick response flux · 12 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-MMin_Sfc	Quick response flux · 12 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-YMax_Sfc	Quick response flux · 12 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-YMin_Sfc	Quick response flux · 12 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MAvg_Sfc	Quick response flux · 1 h accumulation · monthly mean	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MMax_Sfc	Quick response flux · 1 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MMin_Sfc	Quick response flux · 1 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YAvg_Sfc	Quick response flux · 1 h accumulation · annual mean	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YMax_Sfc	Quick response flux · 1 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YMin_Sfc	Quick response flux · 1 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-MMax_Sfc	Quick response flux · 24 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-MMin_Sfc	Quick response flux · 24 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-YMax_Sfc	Quick response flux · 24 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-YMin_Sfc	Quick response flux · 24 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-MMax_Sfc	Quick response flux · 2 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-MMin_Sfc	Quick response flux · 2 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-YMax_Sfc	Quick response flux · 2 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-YMin_Sfc	Quick response flux · 2 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-MMax_Sfc	Quick response flux · 6 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-MMin_Sfc	Quick response flux · 6 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-YMax_Sfc	Quick response flux · 6 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-YMin_Sfc	Quick response flux · 6 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHN	CaSR-Land-v3.2_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-MMax_Sfc	Quick response flux · 12 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-MMin_Sfc	Quick response flux · 12 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-YMax_Sfc	Quick response flux · 12 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum12h-YMin_Sfc	Quick response flux · 12 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MAvg_Sfc	Quick response flux · 1 h accumulation · monthly mean	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MMax_Sfc	Quick response flux · 1 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-MMin_Sfc	Quick response flux · 1 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YAvg_Sfc	Quick response flux · 1 h accumulation · annual mean	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YMax_Sfc	Quick response flux · 1 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum1h-YMin_Sfc	Quick response flux · 1 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-MMax_Sfc	Quick response flux · 24 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-MMin_Sfc	Quick response flux · 24 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-YMax_Sfc	Quick response flux · 24 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum24h-YMin_Sfc	Quick response flux · 24 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-MMax_Sfc	Quick response flux · 2 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-MMin_Sfc	Quick response flux · 2 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-YMax_Sfc	Quick response flux · 2 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum2h-YMin_Sfc	Quick response flux · 2 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-MMax_Sfc	Quick response flux · 6 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-MMin_Sfc	Quick response flux · 6 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-YMax_Sfc	Quick response flux · 6 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_QuickResponseFlux-Accum6h-YMin_Sfc	Quick response flux · 6 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v3.2:Watershed reanalysis · NHS	CaSR-Land-v3.2_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-MMax_Sfc	Quick response flux · 12 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-MMin_Sfc	Quick response flux · 12 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-YMax_Sfc	Quick response flux · 12 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-YMin_Sfc	Quick response flux · 12 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MAvg_Sfc	Quick response flux · 1 h accumulation · monthly mean	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MMax_Sfc	Quick response flux · 1 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MMin_Sfc	Quick response flux · 1 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YAvg_Sfc	Quick response flux · 1 h accumulation · annual mean	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YMax_Sfc	Quick response flux · 1 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YMin_Sfc	Quick response flux · 1 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-MMax_Sfc	Quick response flux · 24 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-MMin_Sfc	Quick response flux · 24 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-YMax_Sfc	Quick response flux · 24 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-YMin_Sfc	Quick response flux · 24 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-MMax_Sfc	Quick response flux · 2 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-MMin_Sfc	Quick response flux · 2 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-YMax_Sfc	Quick response flux · 2 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-YMin_Sfc	Quick response flux · 2 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-MMax_Sfc	Quick response flux · 6 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-MMin_Sfc	Quick response flux · 6 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-YMax_Sfc	Quick response flux · 6 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-YMin_Sfc	Quick response flux · 6 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Gridded reanalysis	CaSR-Land-v2.1_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-MMax_Sfc	Quick response flux · 12 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-MMin_Sfc	Quick response flux · 12 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-YMax_Sfc	Quick response flux · 12 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-YMin_Sfc	Quick response flux · 12 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MAvg_Sfc	Quick response flux · 1 h accumulation · monthly mean	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MMax_Sfc	Quick response flux · 1 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MMin_Sfc	Quick response flux · 1 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YAvg_Sfc	Quick response flux · 1 h accumulation · annual mean	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YMax_Sfc	Quick response flux · 1 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YMin_Sfc	Quick response flux · 1 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-MMax_Sfc	Quick response flux · 24 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-MMin_Sfc	Quick response flux · 24 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-YMax_Sfc	Quick response flux · 24 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-YMin_Sfc	Quick response flux · 24 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-MMax_Sfc	Quick response flux · 2 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-MMin_Sfc	Quick response flux · 2 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-YMax_Sfc	Quick response flux · 2 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-YMin_Sfc	Quick response flux · 2 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-MMax_Sfc	Quick response flux · 6 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-MMin_Sfc	Quick response flux · 6 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-YMax_Sfc	Quick response flux · 6 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-YMin_Sfc	Quick response flux · 6 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHN	CaSR-Land-v2.1_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_AirTemp-MAvg_AGL-1.5m	Air temperature at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_AirTemp-MMax_AGL-1.5m	Air temperature at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_AirTemp-MMin_AGL-1.5m	Air temperature at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_AirTemp-YAvg_AGL-1.5m	Air temperature at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_AirTemp-YMax_AGL-1.5m	Air temperature at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_AirTemp-YMin_AGL-1.5m	Air temperature at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_DewPoint-MAvg_AGL-1.5m	Dew point at 1.5 m · monthly mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_DewPoint-MMax_AGL-1.5m	Dew point at 1.5 m · monthly maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_DewPoint-MMin_AGL-1.5m	Dew point at 1.5 m · monthly minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_DewPoint-YAvg_AGL-1.5m	Dew point at 1.5 m · annual mean	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_DewPoint-YMax_AGL-1.5m	Dew point at 1.5 m · annual maximum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_DewPoint-YMin_AGL-1.5m	Dew point at 1.5 m · annual minimum	Atmospheric forcing	1.5 m
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-MMax_Sfc	Quick response flux · 12 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-MMin_Sfc	Quick response flux · 12 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-YMax_Sfc	Quick response flux · 12 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum12h-YMin_Sfc	Quick response flux · 12 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MAvg_Sfc	Quick response flux · 1 h accumulation · monthly mean	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MMax_Sfc	Quick response flux · 1 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-MMin_Sfc	Quick response flux · 1 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YAvg_Sfc	Quick response flux · 1 h accumulation · annual mean	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YMax_Sfc	Quick response flux · 1 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum1h-YMin_Sfc	Quick response flux · 1 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-MMax_Sfc	Quick response flux · 24 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-MMin_Sfc	Quick response flux · 24 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-YMax_Sfc	Quick response flux · 24 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum24h-YMin_Sfc	Quick response flux · 24 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-MMax_Sfc	Quick response flux · 2 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-MMin_Sfc	Quick response flux · 2 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-YMax_Sfc	Quick response flux · 2 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum2h-YMin_Sfc	Quick response flux · 2 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-MMax_Sfc	Quick response flux · 6 h accumulation · monthly maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-MMin_Sfc	Quick response flux · 6 h accumulation · monthly minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-YMax_Sfc	Quick response flux · 6 h accumulation · annual maximum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_QuickResponseFlux-Accum6h-YMin_Sfc	Quick response flux · 6 h accumulation · annual minimum	Other surface fields	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowDepth-MAvg_Sfc	Snow depth · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowDepth-MMax_Sfc	Snow depth · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowDepth-MMin_Sfc	Snow depth · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowDepth-YAvg_Sfc	Snow depth · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowDepth-YMax_Sfc	Snow depth · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowDepth-YMin_Sfc	Snow depth · annual minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowWaterEquiv-MAvg_Sfc	Snow water equivalent · monthly mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowWaterEquiv-MMax_Sfc	Snow water equivalent · monthly maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowWaterEquiv-MMin_Sfc	Snow water equivalent · monthly minimum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowWaterEquiv-YAvg_Sfc	Snow water equivalent · annual mean	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowWaterEquiv-YMax_Sfc	Snow water equivalent · annual maximum	Snow, soil and surface	Surface
+HPFX:CaSR-Land v2.1:Watershed reanalysis · NHS	CaSR-Land-v2.1_SnowWaterEquiv-YMin_Sfc	Snow water equivalent · annual minimum	Snow, soil and surface	Surface
+HPFX:SWOB-ML	swob-ml	Land station observations	Available products	surface
+HPFX:SWOB-ML	marine/moored-buoys	Moored buoy observations	Available products	surface
+HPFX:SWOB partners	ab-firewx	AB fire weather	Available products	surface
+HPFX:SWOB partners	ab_agriculture	AB agriculture	Available products	surface
+HPFX:SWOB partners	bc-RioTinto	BC Rio Tinto	Available products	surface
+HPFX:SWOB partners	bc-agriculture	BC agriculture	Available products	surface
+HPFX:SWOB partners	bc-crd	BC Capital Regional District	Available products	surface
+HPFX:SWOB partners	bc-env-aq	BC air quality	Available products	surface
+HPFX:SWOB partners	bc-env-snow	BC snow survey	Available products	surface
+HPFX:SWOB partners	bc-forestry	BC forestry	Available products	surface
+HPFX:SWOB partners	bc-hydro	BC Hydro	Available products	surface
+HPFX:SWOB partners	bc-mvrd	BC Metro Vancouver	Available products	surface
+HPFX:SWOB partners	bc-tran	BC transportation	Available products	surface
+HPFX:SWOB partners	dnd-ccg-lighthouse	DND coastal lighthouses	Available products	surface
+HPFX:SWOB partners	mb-firewx	MB fire weather	Available products	surface
+HPFX:SWOB partners	mb_agriculture	MB agriculture	Available products	surface
+HPFX:SWOB partners	nb-firewx	NB fire weather	Available products	surface
+HPFX:SWOB partners	nb-rwin	NB road weather	Available products	surface
+HPFX:SWOB partners	nl-firewx	NL fire weather	Available products	surface
+HPFX:SWOB partners	nl-water	NL water	Available products	surface
+HPFX:SWOB partners	ns-firewx	NS fire weather	Available products	surface
+HPFX:SWOB partners	ns-rwin	NS road weather	Available products	surface
+HPFX:SWOB partners	nt-forestry	NT forestry	Available products	surface
+HPFX:SWOB partners	nt-water	NT water	Available products	surface
+HPFX:SWOB partners	on-firewx	ON fire weather	Available products	surface
+HPFX:SWOB partners	on-grca	ON Grand River	Available products	surface
+HPFX:SWOB partners	on-mto	ON road weather	Available products	surface
+HPFX:SWOB partners	on-trca	ON Toronto and Region	Available products	surface
+HPFX:SWOB partners	on_water	ON water	Available products	surface
+HPFX:SWOB partners	pc-firewx	Parks Canada fire weather	Available products	surface
+HPFX:SWOB partners	pe-rwin	PE road weather	Available products	surface
+HPFX:SWOB partners	qc-pom	QC POM	Available products	surface
+HPFX:SWOB partners	sk-forestry	SK forestry	Available products	surface
+HPFX:SWOB partners	yt-avalanche	YT avalanche	Available products	surface
+HPFX:SWOB partners	yt-firewx	YT fire weather	Available products	surface
+HPFX:Weather summaries	hourly	Hourly summaries	Available products	surface
+HPFX:Weather summaries	today	Today’s summaries	Available products	surface
+HPFX:Weather summaries	yesterday	Previous day’s summaries	Available products	surface
+HPFX:Hydrometric	hourly/level	Water level · hourly update	Available products	surface
+HPFX:Hydrometric	hourly/flow	Discharge · hourly update	Available products	surface
+HPFX:Hydrometric	daily/level	Water level · daily update	Available products	surface
+HPFX:Hydrometric	daily/flow	Discharge · daily update	Available products	surface
+HPFX:AQHI	observation	AQHI observations	Available products	surface
+HPFX:AQHI	forecast	AQHI forecasts	Available products	surface
+HPFX:DPQPE	Rain	Rain	Available products	surface
+HPFX:DPQPE	Snow	Snow	Available products	surface
+HPFX:DPQPE	Rain-Contingency	Rain fallback	Available products	surface
+HPFX:DPQPE	Snow-Contingency	Snow fallback	Available products	surface
+HPFX:24 h accumulation	Accum24h	24-hour precipitation accumulation	Available products	surface
+HPFX:Scribe	SCRIBE.NWCSTG	Hourly point forecast matrix	Available products	surface
+HPFX:Meteocode	TA	Air temperature	Available products	surface
+HPFX:Meteocode	TD	Dew point	Available products	surface
+HPFX:Meteocode	PA	Precipitation accumulation	Available products	surface
+HPFX:Meteocode	POP	Probability of precipitation	Available products	surface
+HPFX:Meteocode	WS	Wind speed and direction	Available products	surface
+HPFX:Meteocode	WG	Wind gust	Available products	surface
+HPFX:City weather	CitypageWeather	Current conditions and local forecast	Available products	surface
+HPFX:Marine weather	arctic	Arctic	Available products	surface
+HPFX:Marine weather	atlantic	Atlantic	Available products	surface
+HPFX:Marine weather	great_lakes	Great Lakes	Available products	surface
+HPFX:Marine weather	hudson	Hudson	Available products	surface
+HPFX:Marine weather	pacific	Pacific	Available products	surface
+HPFX:Marine weather	prairies	Prairies	Available products	surface
+HPFX:Marine weather	st_lawrence	St Lawrence	Available products	surface
+HPFX:Coastal flooding	CoastalFloodingRiskIndex	Coastal flood risk	Available products	surface
+HPFX:Coastal outlooks	aspc	Atlantic region	Available products	surface
+HPFX:Coastal outlooks	nlwo	Newfoundland and Labrador	Available products	surface
+HPFX:Coastal outlooks	pspc	Pacific region	Available products	surface
+HPFX:AHCCD	TMEAN	Mean air temperature	Available products	surface
+HPFX:AHCCD	TMAX	Maximum air temperature	Available products	surface
+HPFX:AHCCD	TMIN	Minimum air temperature	Available products	surface
+HPFX:AHCCD	PCP	Precipitation	Available products	surface
+HPFX:AHCCD	RA	Rainfall	Available products	surface
+HPFX:AHCCD	SN	Snowfall	Available products	surface
+HPFX:AHCCD	SFCWND	Surface wind speed	Available products	surface
+HPFX:AHCCD	PSFC	Station pressure	Available products	surface
+HPFX:AHCCD	SLP	Sea-level pressure	Available products	surface
+HPFX:Climate stations	hourly	Hourly observations	Available products	surface
+HPFX:Climate stations	daily	Daily observations	Available products	surface
+HPFX:Climate stations	monthly	Monthly observations	Available products	surface
+HPFX:Climate stations	normals	Climate normals	Available products	surface
+HPFX:LTCE	Temperature	Temperature records	Available products	surface
+HPFX:LTCE	Precipitation	Precipitation records	Available products	surface
+HPFX:LTCE	Snowfall	Snowfall records	Available products	surface
+HPFX:CanGRD	TMEAN_anomaly	Mean air temperature anomaly	Available products	surface
+HPFX:CanGRD	TMEAN_trend	Mean air temperature trend	Available products	surface
+HPFX:CanGRD	TMIN_anomaly	Minimum air temperature anomaly	Available products	surface
+HPFX:CanGRD	TMIN_trend	Minimum air temperature trend	Available products	surface
+HPFX:CanGRD	TMAX_anomaly	Maximum air temperature anomaly	Available products	surface
+HPFX:CanGRD	TMAX_trend	Maximum air temperature trend	Available products	surface
+HPFX:CanGRD	PCP_anomaly	Precipitation anomaly	Available products	surface
+HPFX:CanGRD	PCP_trend	Precipitation trend	Available products	surface
+HPFX:CMIP5	TEMP	Air temperature	Available products	surface
+HPFX:CMIP5	TEMP_anom	Air temperature anomaly	Available products	surface
+HPFX:CMIP5	PCP	Precipitation	Available products	surface
+HPFX:CMIP5	PCP_anom	Precipitation anomaly	Available products	surface
+HPFX:CMIP5	SFCWND	Surface wind speed	Available products	surface
+HPFX:CMIP5	SFCWND_anom	Surface wind speed anomaly	Available products	surface
+HPFX:CMIP5	SICECONC	Sea ice concentration	Available products	surface
+HPFX:CMIP5	SICECONC_anom	Sea ice concentration anomaly	Available products	surface
+HPFX:CMIP5	SICETHKN	Sea ice thickness	Available products	surface
+HPFX:CMIP5	SICETHKN_anom	Sea ice thickness anomaly	Available products	surface
+HPFX:CMIP5	SNDPT	Snow depth	Available products	surface
+HPFX:CMIP5	SNDPT_anom	Snow depth anomaly	Available products	surface
+HPFX:DCS	TMEAN	Mean air temperature	Available products	surface
+HPFX:DCS	TMEAN_anom	Mean air temperature anomaly	Available products	surface
+HPFX:DCS	TMAX	Maximum air temperature	Available products	surface
+HPFX:DCS	TMAX_anom	Maximum air temperature anomaly	Available products	surface
+HPFX:DCS	TMIN	Minimum air temperature	Available products	surface
+HPFX:DCS	TMIN_anom	Minimum air temperature anomaly	Available products	surface
+HPFX:DCS	PCP	Precipitation	Available products	surface
+HPFX:DCS	PCP_anom	Precipitation anomaly	Available products	surface
+HPFX:Climate indices	CDD	Cooling degree days	Available products	surface
+HPFX:Climate indices	HDD	Heating degree days	Available products	surface
+HPFX:Climate indices	GSC	Growing season for cool-season crops	Available products	surface
+HPFX:Climate indices	GSO	Growing season for overwintering crops	Available products	surface
+HPFX:Climate indices	GSW	Growing season for warm-season crops	Available products	surface
+HPFX:Climate indices	PREP1	Days with precipitation above 1 mm	Available products	surface
+HPFX:Climate indices	TN20	Nights above 20 °C	Available products	surface
+HPFX:Climate indices	TX30	Days above 30 °C	Available products	surface
+HPFX:SPEI	SPEI-1	1-month SPEI	Available products	surface
+HPFX:SPEI	SPEI-3	3-month SPEI	Available products	surface
+HPFX:SPEI	SPEI-12	12-month SPEI	Available products	surface
+HPFX:CMIP6	AirTemp	Air temperature	Available products	surface
+HPFX:CMIP6	AirTempAnomaly	Air temperature anomaly	Available products	surface
+HPFX:CMIP6	Precip	Precipitation	Available products	surface
+HPFX:CMIP6	PrecipAnomaly	Precipitation anomaly	Available products	surface
+HPFX:CMIP6	SeaIceConcentration	Sea ice concentration	Available products	surface
+HPFX:CMIP6	SeaIceConcentrationAnomaly	Sea ice concentration anomaly	Available products	surface
+HPFX:CMIP6	SeaIceThickness	Sea ice thickness	Available products	surface
+HPFX:CMIP6	SeaIceThicknessAnomaly	Sea ice thickness anomaly	Available products	surface
+HPFX:CMIP6	SnowDepth	Snow depth	Available products	surface
+HPFX:CMIP6	SnowDepthAnomaly	Snow depth anomaly	Available products	surface
+HPFX:CMIP6	Wind	Surface wind speed	Available products	surface
+HPFX:CMIP6	WindAnomaly	Surface wind speed anomaly	Available products	surface
+HPFX:CanDCS-U6	AirTemp	Air temperature	Available products	surface
+HPFX:CanDCS-U6	AirTempAnomaly	Air temperature anomaly	Available products	surface
+HPFX:CanDCS-U6	AirTempMax	Maximum air temperature	Available products	surface
+HPFX:CanDCS-U6	AirTempMaxAnomaly	Maximum air temperature anomaly	Available products	surface
+HPFX:CanDCS-U6	AirTempMin	Minimum air temperature	Available products	surface
+HPFX:CanDCS-U6	AirTempMinAnomaly	Minimum air temperature anomaly	Available products	surface
+HPFX:CanDCS-U6	Precip	Precipitation	Available products	surface
+HPFX:CanDCS-U6	PrecipAnomaly	Precipitation anomaly	Available products	surface

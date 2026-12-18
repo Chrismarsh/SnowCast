@@ -4,6 +4,7 @@ import { assertAligned } from '../lib/difference';
 import { loadProjects, parseSite } from '../lib/projects';
 import type { Catalogue } from '../lib/types';
 import { cogSnippet } from './cogs';
+import type { GeoSeries } from './geometSnippet';
 import { cogRSnippet } from './cogsR';
 import { clippedSize, planExport, type ExportPlan } from './netcdf';
 import { hrdpsOutline, hrdpsSnippet, hrdpsVariables } from './hrdps';
@@ -14,7 +15,14 @@ export const dateKey = (time: number | string) => new Date(time).toISOString().s
 export type Period = { min: string; max: string };
 export type Selection = { ids: string[]; bounds: number[]; start: string; end: string };
 export type ScriptLanguage = 'Python' | 'R';
-export type Result = { code?: string; rCode?: string; error?: string; count?: number; notes?: string[]; plan?: ExportPlan };
+// Preserve the validated window for opening individual source grids in QGIS.
+export type RegionalGrid = {
+  series: GeoSeries[]; run: string | null; bounds: number[]; size: [number, number];
+  bands?: Record<string, number>; offset?: number;
+};
+export type Result = {
+  code?: string; rCode?: string; error?: string; count?: number; notes?: string[]; plan?: ExportPlan; grid?: RegionalGrid;
+};
 
 // Read only JSON through the subdomain. Both scripts use the public COG URLs.
 export async function readCatalogues(siteURL: URL, publicRoot: string, signal: AbortSignal) {

@@ -8,10 +8,10 @@
   let preferred = $state<number | null>(readWidth());
   let drag = $state<{ id: number; x: number; width: number } | null>(null);
 
-  // Keep at least 400 px for map controls. A narrower window temporarily
+  // Keep at least 620 px for the catalogue. A narrower window temporarily
   // limits the panel without replacing the user's saved width.
-  const maximum = $derived(Math.max(minimum, viewport - 400));
-  const defaultWidth = $derived(viewport <= 970 ? 370 : Math.min(490, Math.max(400, Math.round(viewport * .32))));
+  const maximum = $derived(Math.max(minimum, viewport - 620));
+  const defaultWidth = $derived(Math.min(460, Math.max(370, Math.round(viewport * .295))));
   const width = $derived(clamp(preferred ?? defaultWidth));
 
   function clamp(value: number) {
@@ -73,6 +73,6 @@
   onpointerdown={start} onpointermove={move} onlostpointercapture={finish}
   onkeydown={keydown} ondblclick={() => save(null)}
 ></div>
-<aside id="settings" aria-label="Download settings" style:--sidebar-width={width + 'px'}>
+<aside tabindex="-1" id="settings" aria-label="Download settings" style:--sidebar-width={width + 'px'}>
   {@render children()}
 </aside>
