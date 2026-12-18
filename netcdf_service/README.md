@@ -55,7 +55,9 @@ run within its limits.
 These instructions assume the existing HTTPS virtual host for
 `data.snowcast.ca`, an Apache document root at `/var/www/html/snowcast-data`
 and a working v3 publication. Adjust the host and document root as needed.
-Build on the development machine with Node 24. Run from the repository root.
+Build on the development machine with Node 24 and Python 3. The data-page build
+refreshes its date index automatically using Python's standard library.
+Run from the repository root.
 Substitute your SSH login for `USER@HOST`.
 
 ```bash

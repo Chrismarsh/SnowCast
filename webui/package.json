@@ -8,6 +8,8 @@
     "refresh:downloads": "python -m snowcast_runner.downloads --output public/download-index.json",
     "prebuild": "npm run refresh:downloads -- --allow-stale",
     "build": "vite build",
+    "refresh:coverage": "python3 ../scripts/refresh_extract_times.py",
+    "prebuild:extract": "npm run refresh:coverage -- --allow-stale",
     "build:extract": "vite build --config vite.extract.config.ts",
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run src",

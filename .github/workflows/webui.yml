@@ -36,7 +36,8 @@ jobs:
           # CI already refreshed the compatibility index from fixtures. Skip
           # only npm lifecycle hooks so prebuild cannot contact the live archive.
           npm run --ignore-scripts build
-          npm run build:extract
+          # Use the checked-in date snapshot for the data page as well.
+          npm run --ignore-scripts build:extract
       - run: python scripts/make_multisite_demo.py
       - run: npx playwright install --with-deps chromium && npm run test:browser
         working-directory: webui
