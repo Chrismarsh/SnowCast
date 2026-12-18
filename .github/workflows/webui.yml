@@ -1,10 +1,10 @@
 name: SnowCast explorer
 on:
   pull_request:
-    paths: ['snowcast_runner/**', 'projects/**', 'sites/**', 'pyproject.toml', 'webui/**', 'scripts/**', 'tests/**', '.github/workflows/webui.yml']
+    paths: ['snowcast_runner/**', 'netcdf_service/**', 'projects/**', 'sites/**', 'pyproject.toml', 'webui/**', 'scripts/**', 'tests/**', '.github/workflows/webui.yml']
   push:
     branches: [develop]
-    paths: ['snowcast_runner/**', 'projects/**', 'sites/**', 'pyproject.toml', 'webui/**', 'scripts/**', 'tests/**', '.github/workflows/webui.yml']
+    paths: ['snowcast_runner/**', 'netcdf_service/**', 'projects/**', 'sites/**', 'pyproject.toml', 'webui/**', 'scripts/**', 'tests/**', '.github/workflows/webui.yml']
 permissions:
   contents: read
 jobs:
@@ -20,8 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install . pytest 'setuptools>=68' wheel 'rioxarray>=0.16' 'dask[array]' scipy
+      - run: python -m pip install . -r netcdf_service/requirements.txt pytest 'setuptools>=68' wheel 'rioxarray>=0.16' 'dask[array]' scipy
       - run: python -m pytest -q tests
+      - name: Install R dependencies for the generated download scripts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends r-base-core r-cran-ncdf4 r-cran-terra r-cran-codetools
+          Rscript --vanilla -e 'library(ncdf4); library(terra)'
       # Skip the legacy viewer's live HPFX prebuild in CI. The download indexer
       # is exercised offline in tests/test_tiff_downloads.py.
       - run: npm ci && npm run check && npm test && npm --ignore-scripts run build && npm run build:extract

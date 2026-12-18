@@ -47,10 +47,24 @@ describe('GeoMet advertised time dimensions', () => {
     expect(rangeOptions(rows, t(0), true).latest).toBe(t(5));
     const request = (convert: boolean) => geoRequest('GDPS', box, rows, t(0), t(2), t(5), convert);
     expect(request(true).count).toBe(8);
+    expect(JSON.parse(request(true).plan!.body)).toEqual({
+      source: 'GDPS', bounds: box, run: t(0), convert: true,
+      fields: rows.map(({ field }, i) => ({ id: field.id, times: [t(2), t(5)], previous: i < 2 ? t(1) : null })),
+    });
     expect(request(true).notes?.join()).toContain('leave gaps');
     expect(request(false).count).toBe(6);
     expect(geoRequest('GDPS', box, rows, t(0), t(2), t(1), true).error).toBeTruthy();
     expect(geoRequest('CAPS', box, rows, t(0), t(1), t(2), false).error).toMatch(/inside/);
+  });
+
+  it('allows 60 GeoMet requests and counts the preceding sample against that limit', () => {
+    const row = { field: find('precipitation'), times: Array.from({ length: 61 }, (_, i) => t(i + 1)) };
+    const request = (end: number, convert: boolean) =>
+      geoRequest('GDPS', box, [row], t(0), t(2), t(end), convert);
+    expect(request(60, true).plan?.reason).toBeUndefined();
+    expect(request(61, false).plan?.reason).toBeUndefined();
+    expect(request(61, true).plan?.reason).toContain('60 GeoMet');
+    expect(request(61, true).code).toContain('gdps.nc');
   });
 
   it('keeps HRDPA in absolute time, with separate six-hour and overlapping daily products', () => {
@@ -62,6 +76,7 @@ describe('GeoMet advertised time dimensions', () => {
     expect([start, end]).toEqual([t(24), t(42)]);
     const result = geoRequest('HRDPA', box, rows, null, start, end, true);
     expect(result.count).toBe(6);
+    expect(JSON.parse(result.plan!.body)).toMatchObject({ run: null, convert: false, source: 'HRDPA' });
     expect(result.code).not.toContain('DIM_REFERENCE_TIME');
   });
 });

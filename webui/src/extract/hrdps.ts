@@ -58,6 +58,7 @@ export const hrdpsOutline = continentalOutline();
 /** Read one full GRIB2 at a time and append only the clipped fields to NetCDF. */
 export function hrdpsSnippet(ids: string[], bounds: number[], start: string, end: string): string {
   return `# pip install xarray cfgrib netCDF4
+# Download 24 full HRDPS GRIB2 files per variable per day and save the subset as hrdps.nc.
 west, south, east, north = ${JSON.stringify(bounds)}
 fields = ${JSON.stringify(ids)}
 start, end = ${JSON.stringify(start)}, ${JSON.stringify(end)}

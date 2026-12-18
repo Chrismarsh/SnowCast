@@ -5,10 +5,12 @@
   import { geoFields, geoPresets, type GeoProduct } from './geometFields';
   import { geoRequest, rangeOptions } from './geometRequest';
   import { commonRuns, readTimes, running, schedule, type Availability } from './geometTimes';
-  import { validRegion, type Result } from './selection';
+  import { validRegion, type Result, type ScriptLanguage } from './selection';
   import Script from './Script.svelte';
 
-  let { product, bounds }: { product: GeoProduct; bounds: number[] } = $props();
+  let { product, bounds, direct, language = $bindable() }: {
+    product: GeoProduct; bounds: number[]; direct: boolean; language: ScriptLanguage;
+  } = $props();
   const analysis = $derived(product === 'HRDPA');
   const fields = $derived(geoFields(product));
   const presets = $derived(geoPresets(product));
@@ -29,7 +31,7 @@
   }
 
   // A source switch remounts this panel. Edits to bounds, times and output units
-  // only regenerate local Python, never refetch metadata or model grids.
+  // only regenerate the scripts, never refetch metadata or model grids.
   const cache = new Map<string, Availability>();
   let refresh = $state(0);
   let lookup = $state.raw<{ fields: typeof fields; info?: Availability[]; error?: string }>();
@@ -157,4 +159,4 @@
   {/if}
 </section>
 
-<Script {result} source={geoBasename(product)} format="WCS"/>
+<Script {result} {direct} bind:language source={geoBasename(product)} format="WCS"/>

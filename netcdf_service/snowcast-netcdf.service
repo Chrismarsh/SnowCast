@@ -1,0 +1,36 @@
+[Unit]
+Description=SnowCast NetCDF subset downloads
+After=network.target
+
+[Service]
+Type=simple
+User=snowcast-netcdf
+Group=snowcast-netcdf
+WorkingDirectory=/opt/snowcast-netcdf
+ExecStart=/opt/snowcast-netcdf/venv/bin/python -B -m netcdf_service
+ExecStopPost=/usr/bin/find /var/cache/snowcast-netcdf -maxdepth 1 -type f -name export-*.nc -delete
+ExecStopPost=/usr/bin/find /var/cache/snowcast-netcdf -maxdepth 1 -type f -name export-*.part -delete
+CacheDirectory=snowcast-netcdf
+CacheDirectoryMode=0700
+UMask=0077
+MemoryMax=256M
+MemorySwapMax=0
+TasksMax=24
+Nice=10
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=10
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

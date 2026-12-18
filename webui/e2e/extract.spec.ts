@@ -40,7 +40,7 @@ test('draws a box and exports the same Python shown in the sidebar', async ({ pa
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(code);
   await page.keyboard.press('Escape');
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download .py' }).click();
+  await page.getByRole('button', { name: 'Download Python script' }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('snowcast.py');
   expect(await readFile(await file.path(), 'utf8')).toBe(code);
@@ -219,7 +219,7 @@ test('mobile switching from CAPS to HRDPA exports only analysis times and fields
   await page.getByRole('combobox', { name: 'End time' }).selectOption(utc('12'));
   await expect(page.locator('.file-count')).toHaveText('2 WCS requests');
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download .py' }).click();
+  await page.getByRole('button', { name: 'Download Python script' }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('hrdpa.py');
   expect(await readFile(await file.path(), 'utf8')).toBe(await script.textContent());
@@ -259,14 +259,14 @@ test('unavailable GeoMet times block stale downloads and can be retried', async 
   const retry = page.getByRole('button', { name: 'Retry' });
   await expect(page.getByRole('alert')).toContainText('503');
   await expect(script).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Download .py' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download Python script' })).toHaveCount(0);
   await retry.click();
   await expect(script).toContainText('HRDPS.CONTINENTAL_TT');
   await expect(script).not.toContainText('grib2');
   await expect(script).toContainText('output = "hrdps_geomet.nc"');
-  await page.getByRole('button', { name: 'View Python' }).click();
-  await expect(page.getByRole('region', { name: 'Python output' })).toBeFocused();
-  await expect(page.getByRole('button', { name: 'Download .py' })).toBeInViewport();
+  await page.getByRole('button', { name: 'Downloads' }).click();
+  await expect(page.getByRole('region', { name: 'Data download scripts' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Download Python script' })).toBeInViewport();
 });
 
 test('retry keeps the current project when an earlier catalogue recovers', async ({ page }) => {
@@ -282,4 +282,189 @@ test('retry keeps the current project when an earlier catalogue recovers', async
   await expect(selector.locator('option')).toHaveCount(3);
   await expect(selector).toHaveValue('tvc');
   await expect(page.locator('aside pre')).toHaveText(code!);
+});
+
+const endpoint = '**/api/exports';
+const job = { id: 'a'.repeat(32), done: 0, total: 2 };
+const directDownload = (page: Page) => page.getByRole('button', { name: 'Download NetCDF', exact: true });
+
+test('direct SnowCast download uses catalogue IDs and delivers a queued file with a manual link', async ({ page }) => {
+  let polls = 0;
+  await page.route(endpoint, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    expect(route.request().headers()['content-type']).toBe('application/json');
+    expect(route.request().postDataJSON()).toEqual({
+      source: 'snowcast', project: 'western-cordillera', bounds: expect.any(Array),
+      fields: [
+        { id: 'swe', assets: [expect.stringMatching(/^western-cordillera:swe:20261112T230000-/)] },
+        { id: 'snowdepthavg', assets: [expect.stringMatching(/^western-cordillera:snowdepthavg:20261112T230000-/)] },
+      ],
+    });
+    return route.fulfill({ status: 202, json: { ...job, state: 'queued', position: 2 } });
+  });
+  await page.route(endpoint + '/' + job.id, route => route.fulfill({
+    json: ++polls === 1 ? { ...job, state: 'running', done: 1 } : { ...job, state: 'ready', done: 2 },
+  }));
+  await page.route(endpoint + '/' + job.id + '/file', route => route.fulfill({
+    headers: { 'Content-Disposition': 'attachment; filename="snowcast.nc"' },
+    contentType: 'application/x-netcdf', body: 'test NetCDF',
+  }));
+  await page.goto('/extract/?demo');
+  await page.getByRole('button', { name: 'Latest day' }).click();
+  const download = page.waitForEvent('download');
+  await directDownload(page).click();
+  await expect(page.locator('.netcdf')).toContainText('Queued · Position 2');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('value', '1');
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('snowcast.nc');
+  expect(await readFile(await file.path(), 'utf8')).toBe('test NetCDF');
+  const link = page.getByRole('link', { name: 'Download NetCDF again' });
+  await expect(link).toHaveAttribute('href', /^blob:/);
+  await page.getByLabel('Air temperature').check();
+  await expect(link).toHaveCount(0);
+  await expect(directDownload(page)).toBeEnabled();
+  await page.getByLabel('Data source').selectOption('archive');
+  await expect(directDownload(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download Python script' })).toBeEnabled();
+});
+
+test('mobile GeoMet downloads check the request limit and keep Python on a busy server', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await mockGeoMet(page);
+  await page.route(endpoint, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    const data = route.request().postDataJSON();
+    expect(data).toMatchObject({ source: 'GDPS', run: utc('12'), convert: true });
+    expect(data.fields).toContainEqual({
+      id: 'GDPS_15km_Precip-Accum', times: [utc('17'), utc('18')], previous: utc('16'),
+    });
+    return route.fulfill({ status: 429, json: { error: 'Queue is full.' } });
+  });
+  await page.goto('/extract/?demo');
+  await page.getByLabel('Data source').selectOption('GDPS');
+  await page.getByRole('button', { name: 'Clear all' }).click();
+  await page.getByRole('button', { name: 'Select all' }).click();
+  await expect(directDownload(page)).toBeDisabled();
+  await expect(page.locator('.netcdf')).toContainText('60 GeoMet requests');
+  await page.getByLabel('Variable preset').selectOption('core10');
+  await page.getByLabel('Start time').selectOption(utc('17'));
+  await page.getByRole('button', { name: 'Downloads', exact: true }).click();
+  await expect(directDownload(page)).toBeInViewport();
+  await directDownload(page).click();
+  await expect(page.getByRole('alert')).toContainText('Queue is full');
+  await expect(page.getByRole('button', { name: 'Download Python script' })).toBeEnabled();
+  await expect(directDownload(page)).toBeEnabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test('changing a selection discards a pending response before it can start a stale download', async ({ page }) => {
+  let release!: () => void;
+  const pending = new Promise<void>(resolve => release = resolve);
+  let fetched = false;
+  await page.route(endpoint + '/**/file', route => { fetched = true; return route.abort(); });
+  await page.route(endpoint, async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    await pending;
+    await route.fulfill({ status: 202, json: { ...job, state: 'ready', done: 2 } });
+  });
+  await page.goto('/extract/?demo');
+  await directDownload(page).click();
+  await expect(page.getByRole('progressbar')).toBeAttached();
+  const aborted = page.waitForEvent('requestfailed', req => req.method() === 'POST');
+  await page.getByRole('button', { name: 'Latest day' }).click();
+  await aborted;
+  release();
+  await expect(directDownload(page)).toBeEnabled();
+  expect(fetched).toBe(false);
+});
+
+test('retrying a status outage and a busy file transfer reuses the same export', async ({ page }) => {
+  let submitted = 0;
+  const ready = { ...job, state: 'ready', done: 2 };
+  await page.route(endpoint, route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { enabled: true } });
+    submitted++;
+    return route.fulfill({ status: 202, json: { ...job, state: 'queued' } });
+  });
+  await page.route(endpoint + '/' + job.id, route => route.fulfill({ json: ready }));
+  await page.route(endpoint + '/' + job.id, route =>
+    route.fulfill({ status: 503, json: { error: 'Offline' } }), { times: 1 });
+  const file = endpoint + '/' + job.id + '/file';
+  await page.route(file, route => route.fulfill({ contentType: 'application/x-netcdf', body: 'test NetCDF' }));
+  await page.route(file, route => route.fulfill({ status: 429, json: { error: 'Transfer busy' } }), { times: 1 });
+  await page.goto('/extract/?demo');
+  await directDownload(page).click();
+  await expect(page.getByRole('alert')).toContainText('Offline');
+  await page.getByRole('button', { name: 'Retry download' }).click();
+  await expect(page.getByRole('alert')).toContainText('Transfer busy');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Retry download' }).click();
+  expect((await download).suggestedFilename()).toBe('snowcast.nc');
+  expect(submitted).toBe(1);
+});
+
+test('R script downloads follow the selected variables and dates across sources', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await mockGeoMet(page);
+  await page.goto('/extract/?demo');
+  await page.getByRole('button', { name: 'Downloads', exact: true }).click();
+  const scripts = page.getByRole('region', { name: 'Data download scripts' });
+  await expect(scripts.getByRole('heading')).toHaveText('Download data with a script');
+  await expect(scripts).toContainText('python snowcast.py');
+  await expect(scripts).toContainText('download the selected data as snowcast.nc');
+  await expect(scripts.getByRole('button', { name: 'Python', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await scripts.getByRole('button', { name: 'R', exact: true }).click();
+  await expect(scripts).toContainText('Rscript snowcast.R');
+  const script = scripts.getByLabel('Generated R code');
+  await expect(script).toContainText('western-cordillera/cogs/swe/');
+  await expect(script).toContainText('library(terra)');
+  await expect(script).not.toContainText('/cogs/t/');
+  await page.getByLabel('Air temperature').check();
+  await page.getByRole('button', { name: 'Latest day' }).click();
+  await expect(script).toContainText('/cogs/t/');
+  await expect(script).not.toContainText('2026-11-11');
+  await page.getByLabel('West', { exact: true }).fill('-117.99');
+  await expect(script).toContainText('-117.99');
+  const code = await script.textContent();
+  await scripts.getByRole('button', { name: 'Expand code' }).click();
+  const dialog = page.getByRole('dialog', { name: 'R download script' });
+  await expect(dialog.locator('pre')).toHaveText(code!);
+  await dialog.getByRole('button', { name: 'Copy code' }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe(code);
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download R script' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('snowcast.R');
+  expect(await readFile(await file.path(), 'utf8')).toBe(code);
+  await page.keyboard.press('Escape');
+
+  const sources = page.getByLabel('Data source');
+  await sources.selectOption('HRDPS');
+  await expect(script).toContainText('HRDPS.CONTINENTAL_TT');
+  await expect(scripts).toContainText('Rscript hrdps_geomet.R');
+  await page.getByLabel('Variable preset').selectOption('dir40');
+  await expect(script).toContainText('HRDPS.CONTINENTAL_WD_40m');
+  await expect(script).toContainText('increment <-');
+  await page.getByLabel('Convert accumulations').uncheck();
+  await expect(script).not.toContainText('increment <-');
+  await sources.selectOption('HRDPA');
+  await expect(script).toContainText('HRDPA_2.5km_Precip-Accum6h');
+  await expect(script).not.toContainText('DIM_REFERENCE_TIME');
+  await page.getByRole('button', { name: 'Clear all' }).click();
+  await expect(scripts.getByRole('button', { name: 'Download R script' })).toHaveCount(0);
+});
+
+test('the mobile archive provides a choice of Python and R without the NetCDF service', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 710 });
+  await page.goto('/extract/?demo');
+  await page.getByLabel('Data source').selectOption('archive');
+  await page.getByRole('button', { name: 'Downloads', exact: true }).click();
+  await page.getByRole('button', { name: 'R', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Download R script' })).toBeInViewport();
+  await expect(page.getByLabel('Generated R code')).toContainText('TMP_AGL-2m');
+  await expect(page.locator('.script-help')).toContainText('Rscript hrdps.R');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole('button', { name: 'Python', exact: true }).click();
+  await expect(page.getByLabel('Generated Python code')).toContainText('cfgrib');
+  await expect(page.getByRole('button', { name: 'Download Python script' })).toBeVisible();
 });

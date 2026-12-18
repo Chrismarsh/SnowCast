@@ -1,4 +1,4 @@
-interface CogFile {
+export interface CogFile {
   variable: string;
   unit: string;
   datetime: string;
@@ -16,6 +16,7 @@ export function cogSnippet(assets: CogFile[], bounds: number[]): string {
   return `# pip install xarray "rioxarray>=0.16" "dask[array]" netCDF4
 bbox = ${JSON.stringify(bounds)}  # W,S,E,N
 # ${names.join(', ')} · ${days[0]} to ${days.at(-1)} UTC
+# Download the selected SnowCast data as snowcast.nc in your working directory.
 
 from contextlib import ExitStack
 from pathlib import Path

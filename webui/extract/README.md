@@ -1,7 +1,11 @@
 # SnowCast data access
 
 This static site lets a user draw a WGS84 rectangle, choose fields and inclusive
-UTC dates, and copy or download Python that writes a regional NetCDF. It shares
+UTC dates, and download data as a regional NetCDF using Python or R. The
+optional [NetCDF service and Rocky Linux installation guide](../../netcdf_service/README.md)
+adds a **Download NetCDF** button for small SnowCast and GeoMet selections.
+The page checks `/api/exports` at startup and offers both scripts
+on static-only hosts and for the full HRDPS archive. It shares
 SnowCast's catalogue reader, basemaps and appearance controls. It builds
 independently of the v3 viewer and needs no new model jobs or application server.
 
@@ -35,7 +39,7 @@ AliasMatch "^/snowcast/site[.]json$" "/var/www/html/v3/site.json"
 AliasMatch "^/snowcast/data/([a-z][a-z0-9_-]*)/catalog[.]json$" "/var/www/html/v3/data/$1/catalog.json"
 ```
 
-The browser fetches these same-origin JSON routes. Python reads the versioned
+The browser fetches these same-origin JSON routes. Both scripts read the versioned
 COGs directly from `https://snowcast.ca/v3/` with HTTP range requests. No CORS
 changes, duplicate rasters or catalogue sync are needed. Keep publishing to v3
 as usual. A new page load picks up the current catalogues. If using a separate
@@ -50,16 +54,29 @@ curl -fsS https://data.snowcast.ca/snowcast/site.json | python -m json.tool
 curl -fsS https://data.snowcast.ca/snowcast/data/western-cordillera/catalog.json | python -m json.tool
 ```
 
-Open the site, select **Latest day**, one variable and a small box. Save the
-script in a fresh directory, run the pip command on its first line in a Python
-environment, then run `python snowcast.py`. Inspect the result with
-`python -c 'import xarray as xr; print(xr.open_dataset("snowcast.nc"))'`.
-Each script replaces its named output in the working directory on success.
 Use HTTPS for clipboard support. The map needs access to Esri tile services.
 For GeoMet the browser reads layer metadata directly from
 `https://geo.weather.gc.ca/geomet`. If you set a Content Security Policy, allow
-`https://geo.weather.gc.ca` in `connect-src`. Python makes the actual data
-requests. No extra Apache proxy or local weather archive is required.
+`https://geo.weather.gc.ca` in `connect-src`. The scripts make the data requests
+from the user's computer. No R installation on the host is required.
+
+## Download data with a script
+
+Choose **SnowCast**, one variable, **Latest day** and a small box. Select
+**Downloads**, then **Python** or **R** under **Download data with a script**.
+Save the script in a fresh directory. Each script includes the selected region,
+variables and UTC times. Switching languages keeps the selection.
+
+| Button | Install the packages listed on the first line | Run in the script directory |
+| --- | --- | --- |
+| **Download Python script** | Run the `pip install` command in your Python environment | `python snowcast.py` |
+| **Download R script** | Run the `install.packages(...)` command in R | `Rscript snowcast.R` |
+
+Both examples write `snowcast.nc` in the working directory. A successful
+rerun can replace the file. Inspect the result with `ncdf4::nc_open("snowcast.nc")`
+in R or `xarray.open_dataset("snowcast.nc")` in Python. **Copy code** copies
+the same script for use in an editor or notebook. GeoMet downloads in R need
+only `ncdf4`. SnowCast and the native archive also use `terra`.
 
 ## Data and time conventions
 
@@ -67,7 +84,7 @@ requests. No extra Apache proxy or local weather archive is required.
   it, or type decimal degrees (negative west). The target button shows the full
   grid and the button beside the coordinates zooms to the selection. A dashed
   outline shows grid limits, including possible nodata cells. The script reads
-  overlapping COG tiles with rioxarray and Dask, preserving native coordinates,
+  overlapping COG tiles with rioxarray and Dask in Python or terra in R, preserving native coordinates,
   units, masks and actual valid times. The output is `snowcast.nc`.
 - The date picker spans the selected project's published snapshots. Older SWE
   and snow depth can be weekly, while temperature can have less history. The
@@ -82,8 +99,8 @@ requests. No extra Apache proxy or local weather archive is required.
   consecutive six-hour cycles give one forecast per valid hour. Midnight comes
   from the previous 18 UTC run. An unavailable ECCC file stops the script.
 - This archive transfers **24 full continental GRIB2 files per variable per day**.
-  Start small. Python clips locally using 2-D geographic cell centres on the
-  rotated grid, masks outside cells, and writes `hrdps.nc` with valid and
+  Start small. Both scripts clip locally using 2-D geographic cell centres on the
+  rotated grid, mask outside cells, and write `hrdps.nc` with valid and
   forecast reference times. A box smaller than a grid cell can be empty.
   The 10 m U and V components follow the rotated grid. Downward shortwave
   and longwave fields preserve the GRIB energy totals (J/m²) since each
@@ -95,8 +112,8 @@ requests. No extra Apache proxy or local weather archive is required.
 
 Pick a product in the **ECCC GeoMet** group. The sidebar searches by name,
 height, group and WCS coverage ID. Filtering preserves checked fields.
-Use **View Python** to jump to the generated script. The first line lists
-the Python dependencies.
+Use **Downloads** to jump to the download options. Both scripts use the same
+GeoMet times, grid and accumulation settings.
 
 | Product | Published grid | Fields | Output |
 | --- | --- | ---: | --- |
@@ -159,7 +176,9 @@ Open [the live catalogue view](http://127.0.0.1:5173/extract/) or
 Vite proxies only the JSON paths for the live view. The demo uses local
 SnowCast fixtures. GeoMet still reads real ECCC metadata and the generated
 scripts download real weather data. The production
-build excludes demo assets.
+build excludes demo assets. To test direct downloads locally, start the
+[Python service](../../netcdf_service/README.md#local-development) and launch
+Vite with `SNOWCAST_NETCDF=1` to proxy `/api/exports` to localhost.
 
 ```bash
 python -m pip install 'rioxarray>=0.16' 'dask[array]' netCDF4 scipy
@@ -171,7 +190,9 @@ npm run test:browser -- extract.spec.ts
 ```
 
 The offline tests include a range-serving HTTP raster fixture and simulated
-GRIB and WCS responses. The native archive script requires cfgrib and
-ecCodes for live downloads. For a GeoMet smoke test choose a small box,
+GRIB and WCS responses. Install R with `ncdf4` and `terra` to run the R
+integration tests locally. The native archive requires cfgrib and ecCodes
+in Python or a GDAL build with rotated GRIB2 support in R. For a GeoMet
+smoke test choose a small box,
 a single forecast field and **Latest time**. Run the downloaded script and
 inspect the time, forecast reference time, lat/lon and units in the NetCDF.
