@@ -69,6 +69,9 @@
     return wcsRequest(dataset, bounds, info, timeline.series, timeline.run, min, max, product);
   });
   const label = (iso: string) => climate ? iso.slice(0, info?.some(i => i.monthly) ? 7 : 4) : iso.slice(0, 16).replace('T', ' ');
+  export function qgis() {
+    return { grid: result.grid, message: result.error || error };
+  }
 </script>
 
 <section class="dates">

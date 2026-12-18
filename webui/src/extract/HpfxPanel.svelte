@@ -29,6 +29,9 @@
   const count = $derived(experiments.length ? new Set(active.flatMap(e => e.included.map(v => v.id))).size : ids.length);
   const countText = $derived(count + (count === 1 ? ' field' : ' fields') +
     (active.length ? ' · ' + active.length + (active.length === 1 ? ' experiment' : ' experiments') : ''));
+  export function qgis() {
+    return { listing: plan.listing, message: plan.error };
+  }
 </script>
 
 <section class="dates">

@@ -22,6 +22,13 @@ exports or open, copy or proxy rasters. QGIS reads the linked COGs directly
 from `https://snowcast.ca/v3/data/`. Refresh the QGIS Browser to see newly
 published dates. Snapshot links can expire as older files are removed.
 
+For QGIS archive links, the data page sends one relative directory to
+`POST /api/exports/hpfx`. The service reads the listing from the fixed
+`hpfx.collab.science.gc.ca` host and returns only filenames. Only supported
+product paths are accepted. Redirects are disabled. The user's QGIS
+installation reads the selected data file from ECCC. No files are staged
+on the SnowCast host and this lookup does not use the NetCDF queue.
+
 ## Limits
 
 | Resource | Behaviour |
@@ -34,6 +41,7 @@ published dates. Snapshot links can expire as older files are removed.
 | GeoMet | At most 60 WCS requests per job including samples needed to convert accumulations |
 | Time | Five minutes per running job, excluding queue time. Completed files expire after 15 minutes. Active transfers can finish |
 | Request body | 128 KiB of JSON. Full GRIB2 archive downloads use the local scripts |
+| HPFX directory lookups | One at a time, 12-second socket timeout, at most 2 MiB of HTML and 8,192 distinct filenames |
 
 The UI estimates eligibility and the service checks it again. Larger requests
 can use the Python or R script. Each job has an unguessable URL. Anyone with
@@ -125,7 +133,8 @@ Keep SELinux enforcing. Check `getsebool httpd_can_network_connect`.
 If SELinux denies the Apache proxy connection, the standard setting
 `sudo setsebool -P httpd_can_network_connect on` permits outbound network
 connections for **all httpd processes**. Use a narrower site policy if
-required by your host. The worker needs outbound DNS and HTTPS to GeoMet.
+required by your host. The service needs outbound DNS and HTTPS to GeoMet
+and, for archive listings, `hpfx.collab.science.gc.ca`.
 If using a Content Security Policy, include `'self'` and
 `https://geo.weather.gc.ca` in `connect-src`.
 
@@ -149,9 +158,17 @@ sudo restorecon -RF /var/www/html/snowcast-data
 4. Check that the catalogue below lists a child link for each published
    project and variable. Select SnowCast → **QGIS links** and try **Copy URL**
    under STAC. In the QGIS Browser add a STAC connection and open a date.
+5. Choose HPFX HRDPS and open **QGIS links**. A recent run with a published
+   field should show a GRIB2 filename and **Copy URL**. The following check
+   requests just the listing for yesterday's 00 UTC run at lead 006.
 
 ```bash
 curl -fsS https://data.snowcast.ca/api/exports/stac/catalog.json | python3.12 -m json.tool
+day=$(date -u -d yesterday +%Y%m%d)
+curl -fsS https://data.snowcast.ca/api/exports/hpfx \
+  -H 'Content-Type: application/json' \
+  -d "{\"directory\":\"${day}/WXO-DD/model_hrdps/continental/2.5km/00/006/\"}" \
+  | python3.12 -c 'import json, sys; print(len(json.load(sys.stdin)["files"]), "HPFX files")'
 sudo journalctl -u snowcast-netcdf.service -n 60 --no-pager
 sudo systemctl show snowcast-netcdf.service -p MemoryCurrent -p MemoryMax -p MemorySwapMax
 sudo du -sh /var/cache/snowcast-netcdf
@@ -166,11 +183,12 @@ smaller selection if the service reports a provider error.
 
 ## Updating or disabling
 
-For an existing NetCDF installation, enabling QGIS browsing requires the
-updated `api.py` and new `stac.py` in the service package. The upload and
-`./*.py` install steps above include both. No additional Apache rule,
-Python dependency, scheduled task or v3 viewer rebuild is required. Direct
-SnowCast raster and GeoMet links work with just the new static build.
+For an existing NetCDF installation, include the updated `api.py` and
+both `stac.py` and `hpfx.py` in the service package. The upload and
+`./*.py` install steps above include all three. No additional Apache rule,
+Python dependency, scheduled task or v3 viewer rebuild is required.
+Direct SnowCast raster, Datamart and GeoMet links work with just the new
+static build. STAC browsing and HPFX file lookup need the updated service.
 
 To update, repeat the upload, stop the unit at a quiet time, copy the new
 service files including `fields.json`, install the requirements and unit,

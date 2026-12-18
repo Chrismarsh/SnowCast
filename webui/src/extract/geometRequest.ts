@@ -61,6 +61,6 @@ export function geoRequest(product: GeoProduct, bounds: number[], timeline: Time
   return {
     code: geoSnippet(product, bounds, size, run, series, convert),
     rCode: geoRSnippet(product, bounds, size, run, series, convert),
-    count, notes, plan,
+    count, notes, plan, grid: { bounds, size, run, series },
   };
 }

@@ -167,6 +167,6 @@ export function wcsRequest(dataset: Dataset, bounds: number[], info: WcsLayer[],
   return {
     code: geoSnippet(source, bounds, size, run, series, false),
     rCode: geoRSnippet(source, bounds, size, run, series, false),
-    count, notes,
+    count, notes, grid: { bounds, size, run, series, offset, bands: source.readers ? bands : undefined },
   };
 }

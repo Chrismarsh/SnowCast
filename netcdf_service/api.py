@@ -6,11 +6,12 @@ import os
 import re
 from http import HTTPStatus
 
-from . import stac
+from . import hpfx, stac
 from .common import MAX_BODY, Invalid
 from .jobs import Busy
 
 BASE = "/api/exports"
+HPFX = BASE + "/hpfx"
 STAC = BASE + "/stac/"
 ROUTE = re.compile(BASE + r"/([0-9a-f]{32})(/file)?")
 HEADERS = [("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"),
@@ -55,12 +56,20 @@ def application(exports):
         try:
             if not exports.thread.is_alive():
                 return reply(503, {"error": "Export service unavailable. Use a Python or R script."})
-            if path == BASE and method == "POST":
+            if path == HPFX and method != "POST":
+                return reply(405, {"error": "Use POST to select an HPFX directory."}, [("Allow", "POST")])
+            if path in (BASE, HPFX) and method == "POST":
                 if env.get("HTTP_SEC_FETCH_SITE", "same-origin") != "same-origin":
                     return reply(403, {"error": "Submit selections from the data page."})
                 if env.get("CONTENT_TYPE", "").partition(";")[0].strip().lower() != "application/json":
                     return reply(415, {"error": "Expected application/json."})
-                return reply(202, exports.submit(_selection(env)))
+                selection = _selection(env)
+                if path == HPFX:
+                    files = hpfx.files(selection)
+                    if files is None:
+                        return reply(404, {"error": "No HPFX directory at this date or forecast hour."})
+                    return reply(200, {"files": files})
+                return reply(202, exports.submit(selection))
             match = ROUTE.fullmatch(path)
             if not match and path != BASE:
                 return reply(404, {"error": "Unknown endpoint."})
@@ -87,6 +96,8 @@ def application(exports):
             return reply(404, {"error": "Export expired or unavailable. Please submit again."})
         except Invalid as exc:
             return reply(400, {"error": str(exc)})
+        except hpfx.Unavailable as exc:
+            return reply(502, {"error": str(exc)})
         except Busy as exc:
             return reply(429, {"error": str(exc)}, [("Retry-After", "5")])
         except Exception:

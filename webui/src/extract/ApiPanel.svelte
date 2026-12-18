@@ -55,6 +55,11 @@
   }));
   const downloads = $derived(files.every(item => item.downloads?.length)
     ? files.flatMap(item => item.downloads ?? []) : []);
+  export function qgis() {
+    const message = !ids.length ? 'Select a collection.' : ids.some(id => failed[id])
+      ? 'Refresh the collection metadata and try again.' : files.find(item => item.error)?.error;
+    return { downloads, message };
+  }
 </script>
 
 <section class="dates">

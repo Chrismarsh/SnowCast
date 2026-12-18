@@ -11,7 +11,7 @@
   import HpfxPanel from './HpfxPanel.svelte';
   import DatasetPicker from './DatasetPicker.svelte';
   import QgisLinks from './QgisLinks.svelte';
-  import { qgisSource } from './qgis';
+  import { qgisSource, type SourcePanel } from './qgis';
   import Variables from './Variables.svelte';
   import { externalDatasets, landProduct, sections, snowcastDataset, type Dataset, type CoverageIndex } from './catalogue';
   import { matchesField, tokenize } from './picker';
@@ -51,7 +51,8 @@
   const external = $derived(externalDatasets(index));
   const datasets = $derived([...external, ...projects.map(snowcastDataset)]);
   const dataset = $derived(datasets.find(d => d.id === choice));
-  const qgis = $derived(dataset && qgisSource(dataset, datasets));
+  let sourcePanel = $state<SourcePanel>();
+  const qgis = $derived(dataset && qgisSource(dataset, datasets, ids));
   const alternate = $derived(datasets.find(d => d.row === dataset?.row && d.id !== choice));
   const catalogue = $derived(projects.find(p => 'snowcast:' + p.id === choice)?.catalogue);
   const archive = $derived(choice === 'archive');
@@ -163,7 +164,7 @@
           {/if}
           {#if qgis}
             {#key choice}
-              <QgisLinks {dataset} source={qgis} {catalogue} {ids} {start} {end}/>
+              <QgisLinks {dataset} source={qgis} {catalogue} {ids} {start} {end} {sourcePanel}/>
             {/key}
           {/if}
           <button class="link" onclick={showDownloads}>Downloads</button>
@@ -208,13 +209,13 @@
           <Script result={buildRequest({ ids, bounds, start, end }, dates, catalogue)}
             {direct} bind:language source={archive ? 'HRDPS' : 'SnowCast'} format={archive ? 'GRIB2' : 'COG'}/>
         {:else if product && curated}
-          <GeoPanel {product} {bounds} {ids} {convert} {direct} bind:language/>
+          <GeoPanel {product} {bounds} {ids} {convert} {direct} bind:language bind:this={sourcePanel}/>
         {:else if dataset.provider === 'HPFX'}
-          <HpfxPanel {dataset} {ids} {bounds} bind:language/>
+          <HpfxPanel {dataset} {ids} {bounds} bind:language bind:this={sourcePanel}/>
         {:else if dataset.api}
-          <ApiPanel {dataset} {ids} {bounds} bind:language/>
+          <ApiPanel {dataset} {ids} {bounds} bind:language bind:this={sourcePanel}/>
         {:else}
-          <WcsPanel {dataset} {ids} {bounds} bind:language/>
+          <WcsPanel {dataset} {ids} {bounds} bind:language bind:this={sourcePanel}/>
         {/if}
       {/key}
     {/if}
@@ -249,7 +250,7 @@
     <li>Where regional selection is available, expand the map, drag the box or draw a new one. You can enter WGS84 coordinates below the map. Use negative longitudes west of Greenwich. The map sets download bounds only.</li>
     <li>Choose the inclusive UTC dates or forecast run and times. Some products have different dates by field or station. On desktop, drag the divider to resize the sidebar. Double-click to reset.</li>
     <li>For climate projections, check the experiments you need. HPFX shows the selected fields for each experiment and skips unavailable combinations.</li>
-    <li>Open QGIS links beside the dataset description to copy a compatible connection or a SnowCast raster URL. GeoMet in QGIS opens a related map service with its own dates and fields.</li>
+    <li>Open QGIS links beside the dataset description. Regional GeoMet links use the map box. SnowCast, HPFX and Datamart links open original files. GeoMet in QGIS identifies a related service with its own dates and fields.</li>
     <li>Download NetCDF supports small SnowCast and selected GeoMet requests up to 25 MiB of uncompressed data and 60 GeoMet requests. When the button is disabled, the message below explains why.</li>
     <li>Switch between Python and R to preview, copy or save the code. Install the packages listed at the top and run it locally. Other products offer links to the provider's files. Check output paths before running a script, as existing files may be overwritten.</li>
   </ol>

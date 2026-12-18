@@ -58,6 +58,9 @@
     return geoRequest(product, bounds, timeline, run, start, end, convert);
   });
   const label = (iso: string) => iso.slice(0, 10) + ' ' + iso.slice(11, 16);
+  export function qgis() {
+    return { grid: result.grid, message: result.error || error };
+  }
 </script>
 
 <section class="dates">

@@ -43,10 +43,11 @@ visible with an explanation when a selection or the service is unavailable.
 
 ## Connect to QGIS
 
-Choose **QGIS links** beside the dataset description. Copy the URL and paste
-it into the indicated QGIS connection. These links open the published layers
-at their original extent. The download box and conversions still apply only
-to downloads.
+Choose **QGIS links** beside the dataset description. Copy the URL or path
+into the indicated QGIS connection. Regional GeoMet links use the current
+box and time controls. SnowCast, HPFX and Datamart files retain their full
+extent. The **Convert accumulations** option only applies to downloads.
+Check the dates on any saved links to rolling archives.
 
 - **SnowCast, all projects** — In the [QGIS Browser](https://docs.qgis.org/3.44/en/docs/user_manual/working_with_ogc/ogc_client_support.html#stac-client),
   right-click **STAC → New STAC Connection**. Paste
@@ -63,15 +64,46 @@ to downloads.
 - **GeoMet Weather and Climate** — Add a **WMS/WMTS** connection using the
   selected layer or the whole service. Choose a time in QGIS. Try
   `EPSG:4326` if QGIS cannot determine the extent. WMS supplies styled maps.
-  For numerical values use the download options. The QGIS WCS provider
-  failed to open or read several tested grids reliably.
+  For numerical values, pick a layer and time and use **Regional GeoTIFF**.
+  This issues a single WCS 2.0.1 GetCoverage request with the same box,
+  resolution and run or climate band as the download script. Use the script
+  for OHPS grids that need a longitude shift.
+- **GeoMet API grids** — Choose a file to open the selected field and
+  experiment. Each URL matches the corresponding subset in the sidebar.
+  CanSIPS hindcast uses CoverageJSON and remains a download.
 - **GeoMet API feature collections** — Choose **WFS / OGC API – Features**,
   set the version to **OGC API – Features**, paste `https://api.weather.gc.ca/`
-  and search for the copied collection ID.
+  and search for the copied collection ID. For a preview of up to 1,000
+  features from your selection, paste the regional path in **Vector → File**.
+- **Datamart** — Choose a field and valid UTC hour. The URL uses the same
+  HRDPS run and lead as the hourly scripts, including the previous day's
+  18 UTC run for midnight.
 
-**GeoMet in QGIS** flags a related map service for products such as HPFX
-HRDPS. Check its fields and dates before using it. This connection does
-not serve archived HPFX files.
+For **regional rasters**, paste the full URL in **Raster → File**, click
+**Add** and choose **No** if QGIS offers streaming. GeoMet generates the
+subset on demand and may reject range requests. For large or slow responses,
+save the file locally first. Some longitude/latitude climate files omit the
+CRS. Assign `EPSG:4326` to those layers if prompted.
+
+### HPFX files
+
+Choose an archive directory and forecast lead if your request covers several.
+The page checks one listing on demand through the [Python service](../../netcdf_service/README.md).
+The same filters used by the scripts select files for the chosen variables
+and experiment. Filter long lists by date, field or percentile. If the
+lookup is unavailable, the dialog links to the archive directory directly.
+
+| File | QGIS Data Source Manager |
+| --- | --- |
+| GRIB2 or GeoTIFF | **Raster → Protocol → HTTP/HTTPS/FTP** |
+| NetCDF | **Raster → File** and paste the complete `NETCDF:https://…nc#mode=bytes` URI. This needs [NetCDF byte-range support](https://docs.unidata.ucar.edu/netcdf-c/current/netcdf_byterange.html). If slow or unsupported, download the file first. Assign `EPSG:4326` for CanDCS-U6 if prompted. |
+| GeoJSON or shapefile | **Vector → Protocol → HTTP/HTTPS/FTP**. For HRDPA watershed polygons, the related layer-specific WMS URL also works in WFS 2.0.0. |
+| Weather summary XML | **Vector → File**. Paste the whole path with the coordinate swap option and set the layer CRS to `EPSG:4326`. |
+
+**GeoMet in QGIS** identifies a related service. Check its own fields and
+dates. For instance, the SWOB partners connection supplies station locations.
+NAEFS station XML, Scribe, Meteocode, DPQPE and 24-hour radar GIFs, and
+coastal outlook graphics have no verified QGIS connection.
 
 ## Deploy on the SnowCast Apache host
 

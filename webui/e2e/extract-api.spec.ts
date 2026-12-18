@@ -35,6 +35,11 @@ test('GeoMet keeps each collection’s field and experiments together in both sc
   await expect(page.locator('.file-count')).toHaveText('3 files');
   const link = page.getByRole('link', { name: 'Download NetCDF from GeoMet · AirTempAnomaly · SSP585' });
   await expect(link).toHaveAttribute('href', /properties=AirTempAnomaly.*scenario%28SSP585%29/);
+  await page.getByRole('button', { name: 'QGIS links' }).click();
+  const dialog = page.getByRole('dialog', { name: 'QGIS connections' });
+  await dialog.getByLabel('Selected file').selectOption({ index: 2 });
+  await expect(dialog.getByLabel('regional raster URL', { exact: true })).toHaveValue((await link.getAttribute('href'))!);
+  await page.keyboard.press('Escape');
   for (const language of ['Python', 'R']) {
     await page.locator('.script').getByRole('button', { name: language, exact: true }).click();
     const code = page.locator('aside pre');
