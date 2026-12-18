@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 test.beforeEach(async ({ page }) => {
@@ -118,7 +118,7 @@ test('resizes the sidebar without changing the selection and restores its width 
   await expect.poll(() => width()).toBe(initial);
 });
 
-test('mobile HRDPS selection works independently of a SnowCast outage', async ({ page }) => {
+test('mobile HRDPS archive selection works independently of a SnowCast outage', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.route('**/snowcast/site.json', route => route.fulfill({ status: 503 }));
   await page.goto('/extract/');
@@ -126,7 +126,7 @@ test('mobile HRDPS selection works independently of a SnowCast outage', async ({
   await expect(page.getByRole('separator', { name: 'Resize sidebar' })).toBeHidden();
   const map = (await page.locator('.canvas').boundingBox())!;
   expect((await page.locator('aside').boundingBox())!.y).toBeGreaterThanOrEqual(map.y + map.height);
-  await page.getByRole('button', { name: 'HRDPS' }).click();
+  await page.getByRole('combobox', { name: 'Data source' }).selectOption('archive');
   await page.getByLabel('Relative humidity at 2 m').check();
   await page.getByLabel('West', { exact: true }).fill('-118.75');
   await expect(page.locator('aside pre')).toContainText('TMP_AGL-2m');
@@ -134,6 +134,139 @@ test('mobile HRDPS selection works independently of a SnowCast outage', async ({
   await expect(page.locator('aside pre')).toContainText('-118.75');
   await expect(page.locator('.file-count')).toHaveText('48 GRIB2 files');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+const geomet = 'https://geo.weather.gc.ca/geomet?**';
+const utc = (hour: string) => `2026-12-15T${hour}:00:00Z`;
+
+async function mockGeoMet(page: Page) {
+  await page.route(geomet, async route => {
+    const params = new URL(route.request().url()).searchParams;
+    expect(params.get('SERVICE')).toBe('WMS');
+    expect(params.get('REQUEST')).toBe('GetCapabilities');
+    const layer = params.get('LAYER')!;
+    const analysis = layer.startsWith('HRDPA');
+    // The WMS time dimension describes valid times for the default run.
+    // Precipitation totals start at hour 1. Analyses have no model run.
+    const first = analysis ? '00' : layer.endsWith('Precip-Accum') ? '13' : '12';
+    const reference = analysis ? '' : `<Dimension name="reference_time" default="${utc('12')}">
+      ${utc('00')}/${utc('12')}/PT12H</Dimension>`;
+    await route.fulfill({
+      headers: { 'Access-Control-Allow-Origin': '*' }, contentType: 'text/xml',
+      body: `<WMS_Capabilities xmlns="http://www.opengis.net/wms"><Capability><Layer><Layer>
+        <Name>${layer}</Name>
+        <Dimension name="time" default="${utc('18')}">${utc(first)}/${utc('18')}/PT${analysis ? 6 : 1}H</Dimension>
+        ${reference}
+      </Layer></Layer></Capability></WMS_Capabilities>`,
+    });
+  });
+}
+
+test('GeoMet presets change wind height and pin a selected forecast run and time range', async ({ page }) => {
+  await mockGeoMet(page);
+  await page.goto('/extract/?demo');
+  await page.getByRole('combobox', { name: 'Data source' }).selectOption('GDPS');
+  const script = page.locator('aside pre');
+  const preset = page.getByRole('combobox', { name: 'Variable preset' });
+  await preset.selectOption('core10');
+  await expect(script).toContainText('GDPS_15km_WindSpeed_10m');
+  await expect(script).not.toContainText('GDPS_15km_WindDir');
+  await preset.selectOption('dir40');
+  await expect(script).toContainText('GDPS_15km_WindSpeed_40m');
+  await expect(script).toContainText('GDPS_15km_WindDir_40m');
+  await expect(script).not.toContainText('GDPS_15km_WindSpeed_10m');
+  await expect(script).toContainText('GDPS_15km_AirTemp_2m');
+
+  const convert = page.getByRole('checkbox', { name: /Convert accumulations/ });
+  await convert.uncheck();
+  await page.getByRole('combobox', { name: 'Forecast run' }).selectOption(utc('00'));
+  await page.getByRole('combobox', { name: 'End time' }).selectOption(utc('05'));
+  await page.getByRole('combobox', { name: 'Start time' }).selectOption(utc('04'));
+  await expect(script).toContainText('DIM_REFERENCE_TIME');
+  await expect(script).toContainText(utc('00'));
+  await expect(script).toContainText(utc('04'));
+  await expect(script).toContainText(utc('05'));
+  await expect(page.locator('.file-count')).toHaveText('16 WCS requests');
+  // The three running totals need the preceding sample for differencing.
+  await convert.check();
+  await expect(page.locator('.file-count')).toHaveText('19 WCS requests');
+  await expect(script).toContainText(utc('03'));
+});
+
+test('mobile switching from CAPS to HRDPA exports only analysis times and fields', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await mockGeoMet(page);
+  await page.goto('/extract/?demo');
+  const source = page.getByRole('combobox', { name: 'Data source' });
+  const script = page.locator('aside pre');
+  await source.selectOption('CAPS');
+  await page.getByRole('combobox', { name: 'Variable preset' }).selectOption('wind');
+  await expect(script).toContainText('CAPS_3km_WindSpeed_10m');
+  await expect(script).toContainText('CAPS_3km_WindDir_40m');
+  await page.getByRole('searchbox', { name: 'Filter variables' }).fill('40 m');
+  await page.getByRole('checkbox', { name: /Wind direction at 40 m/ }).uncheck();
+  // Filtering the list must preserve selections currently hidden from view.
+  await expect(script).toContainText('CAPS_3km_WindSpeed_10m');
+  await expect(script).not.toContainText('CAPS_3km_WindDir_40m');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+
+  await source.selectOption('HRDPA');
+  await expect(script).toContainText('HRDPA_2.5km_Precip-Accum6h');
+  await expect(script).not.toContainText('CAPS_3km');
+  await expect(script).not.toContainText('DIM_REFERENCE_TIME');
+  await expect(page.getByRole('combobox', { name: 'Forecast run' })).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Start time' }).selectOption(utc('06'));
+  await page.getByRole('combobox', { name: 'End time' }).selectOption(utc('12'));
+  await expect(page.locator('.file-count')).toHaveText('2 WCS requests');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download .py' }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('hrdpa.py');
+  expect(await readFile(await file.path(), 'utf8')).toBe(await script.textContent());
+  await source.selectOption('snowcast');
+  await expect(script).toContainText('western-cordillera/cogs/swe/');
+});
+
+test('preserves a partially overlapping box but blocks a GeoMet request outside the grid', async ({ page }) => {
+  await mockGeoMet(page);
+  await page.goto('/extract/?demo');
+  const source = page.getByRole('combobox', { name: 'Data source' });
+  await source.selectOption('GDPS');
+  const south = page.getByLabel('South', { exact: true });
+  const north = page.getByLabel('North', { exact: true });
+  await north.fill('72');
+  await south.fill('65');
+  await source.selectOption('HRDPS');
+  await expect(page.locator('.script .warning')).toContainText('whole box');
+  await expect(north).toHaveValue('72');
+  await expect(page.locator('aside pre')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await expect(page.locator('aside pre')).toContainText('HRDPS.CONTINENTAL_TT');
+  await source.selectOption('CAPS');
+  await expect(page.locator('.source .warning')).toContainText('default region');
+  await expect(page.locator('aside pre')).toContainText('CAPS_3km_AirTemp_2m');
+});
+
+test('unavailable GeoMet times block stale downloads and can be retried', async ({ page }) => {
+  await mockGeoMet(page);
+  await page.route(geomet, route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': '*' }, status: 503,
+  }), { times: 1 });
+  await page.goto('/extract/?demo');
+  const script = page.locator('aside pre');
+  await expect(script).toContainText('western-cordillera/cogs/swe/');
+  await page.getByRole('combobox', { name: 'Data source' }).selectOption('HRDPS');
+  const retry = page.getByRole('button', { name: 'Retry' });
+  await expect(page.getByRole('alert')).toContainText('503');
+  await expect(script).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Download .py' })).toHaveCount(0);
+  await retry.click();
+  await expect(script).toContainText('HRDPS.CONTINENTAL_TT');
+  await expect(script).not.toContainText('grib2');
+  await expect(script).toContainText('output = "hrdps_geomet.nc"');
+  await page.getByRole('button', { name: 'View Python' }).click();
+  await expect(page.getByRole('region', { name: 'Python output' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Download .py' })).toBeInViewport();
 });
 
 test('retry keeps the current project when an earlier catalogue recovers', async ({ page }) => {

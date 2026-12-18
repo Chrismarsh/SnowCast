@@ -20,9 +20,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install . pytest 'setuptools>=68' wheel 'rioxarray>=0.16' 'dask[array]'
+      - run: python -m pip install . pytest 'setuptools>=68' wheel 'rioxarray>=0.16' 'dask[array]' scipy
       - run: python -m pytest -q tests
-      - run: npm ci && npm run check && npm test && npm run build && npm run build:extract
+      # Skip the legacy viewer's live HPFX prebuild in CI. The download indexer
+      # is exercised offline in tests/test_tiff_downloads.py.
+      - run: npm ci && npm run check && npm test && npm --ignore-scripts run build && npm run build:extract
         working-directory: webui
       - run: python scripts/make_multisite_demo.py
       - run: npx playwright install --with-deps chromium && npm run test:browser

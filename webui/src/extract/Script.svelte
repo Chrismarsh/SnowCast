@@ -3,7 +3,7 @@
   import Icon from '../components/Icon.svelte';
   import type { Result } from './selection';
 
-  let { result, source }: { result: Result; source: 'SnowCast' | 'HRDPS' } = $props();
+  let { result, source, format }: { result: Result; source: string; format: 'COG' | 'GRIB2' | 'WCS' } = $props();
   let viewer: HTMLDialogElement;
   let expanded = $state(false);
   let copied = $state('');
@@ -11,7 +11,7 @@
   let timer: ReturnType<typeof setTimeout>;
   const code = $derived(result.code ?? '');
   const file = $derived(source.toLowerCase() + '.py');
-  const format = $derived(source === 'SnowCast' ? 'COG' : 'GRIB2');
+  const noun = $derived(format === 'WCS' ? 'request' : 'file');
 
   // A small, escaped Python preview. Copy and save always use the original source.
   const parts = $derived(code.split(/(#[^\n]*|"(?:\\.|[^"\\])*"|\b(?:from|import|as|with|for|in|if|not|raise|True|False|None|def|return)\b|\b\d+(?:\.\d+)?\b)/g));
@@ -52,14 +52,14 @@
   {#if failed}<p role="status">Clipboard unavailable. Select the code to copy it, or download the script.</p>{/if}
 {/snippet}
 
-<section class="script">
+<section class="script" tabindex="-1" aria-label="Python output">
   <div class="row">
     <h2>
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6-5 6 5 6m12-12 5 6-5 6M15 3l-6 18"/></svg>
       Python
     </h2>
     {#if code}
-      <span class="file-count" role="status">{result.count?.toLocaleString('en-CA')} {format} {result.count === 1 ? 'file' : 'files'}</span>
+      <span class="file-count" role="status">{result.count?.toLocaleString('en-CA')} {format} {noun}{result.count === 1 ? '' : 's'}</span>
       <button class="expand" aria-label="Expand code" title="Expand code" onclick={() => { expanded = true; viewer.showModal(); }}>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6m0-6-7 7M9 21H3v-6m0 6 7-7"/></svg>
       </button>

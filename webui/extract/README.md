@@ -54,9 +54,12 @@ Open the site, select **Latest day**, one variable and a small box. Save the
 script in a fresh directory, run the pip command on its first line in a Python
 environment, then run `python snowcast.py`. Inspect the result with
 `python -c 'import xarray as xr; print(xr.open_dataset("snowcast.nc"))'`.
-Both scripts replace their named output in the working directory on success.
+Each script replaces its named output in the working directory on success.
 Use HTTPS for clipboard support. The map needs access to Esri tile services.
-The browser never contacts ECCC for model data.
+For GeoMet the browser reads layer metadata directly from
+`https://geo.weather.gc.ca/geomet`. If you set a Content Security Policy, allow
+`https://geo.weather.gc.ca` in `connect-src`. Python makes the actual data
+requests. No extra Apache proxy or local weather archive is required.
 
 ## Data and time conventions
 
@@ -71,14 +74,14 @@ The browser never contacts ECCC for model data.
   script keeps the union of selected timestamps, with NaN for missing fields.
   It never fills intervening days. The UI reports gaps and blocks empty fields
   and mismatched grids. Regenerate a script if a referenced file has expired.
-- **HRDPS** uses 15 surface and near-surface fields directly from
+- **HRDPS · Recent archive** uses 15 surface and near-surface fields directly from
   [ECCC's 2.5 km continental forecasts](https://eccc-msc.github.io/open-data/msc-data/nwp_hrdps/readme_hrdps-datamart_en/).
   The picker offers up to 28 recent complete UTC days within the
   [Datamart retention window](https://eccc-msc.github.io/open-data/msc-datamart/readme_en/).
   It allows the previous day's final run until 02 UTC to arrive. Hours 1–6 of
   consecutive six-hour cycles give one forecast per valid hour. Midnight comes
   from the previous 18 UTC run. An unavailable ECCC file stops the script.
-- HRDPS transfers **24 full continental GRIB2 files per variable per day**.
+- This archive transfers **24 full continental GRIB2 files per variable per day**.
   Start small. Python clips locally using 2-D geographic cell centres on the
   rotated grid, masks outside cells, and writes `hrdps.nc` with valid and
   forecast reference times. A box smaller than a grid cell can be empty.
@@ -86,7 +89,59 @@ The browser never contacts ECCC for model data.
   and longwave fields preserve the GRIB energy totals (J/m²) since each
   forecast initialization. They reset every six hours in this series.
   [ECCC's data licence](https://eccc-msc.github.io/open-data/licence/readme_en/)
-  applies. Neither script combines SnowCast and HRDPS grids.
+  applies. Each script handles one product at a time.
+
+## GeoMet subsets
+
+Pick a product in the **ECCC GeoMet** group. The sidebar searches by name,
+height, group and WCS coverage ID. Filtering preserves checked fields.
+Use **View Python** to jump to the generated script. The first line lists
+the Python dependencies.
+
+| Product | Published grid | Fields | Output |
+| --- | --- | ---: | --- |
+| Continental HRDPS | 2.5 km | 36 | `hrdps_geomet.nc` |
+| GDPS | 15 km | 32 | `gdps.nc` |
+| Arctic CAPS (experimental) | 3 km | 35 | `caps.nc` |
+| HRDPA precipitation analysis | 2.5 km | 6 | `hrdpa.nc` |
+
+- **LSM** selects 2 m temperature and specific humidity, surface pressure,
+  total precipitation, incoming shortwave and longwave radiation, and wind
+  speed. **CHM** adds direction at the selected wind height. Select 10 or 40 m
+  and configure your model's reference heights accordingly. Other presets
+  select wind at both heights, all available 40 m variables or land states and
+  energy fluxes. These are field selections. Check model-specific units and
+  conventions before using them as forcing.
+- **HRDPA** offers preliminary and final 6 h totals and 24 h totals ending
+  at 06 or 12 UTC. Choose one stage and one window for a time series.
+  Daily windows overlap and the timestamp is the end of the period.
+- Forecasts use one common initialization, with **Start time** and **End time**
+  inclusive in UTC. The page queries the matching
+  [WMS time dimensions](https://eccc-msc.github.io/open-data/msc-geomet/wms_en/#handling-time)
+  for each selected field. It carries the advertised forecast leads across
+  runs and keeps the union of valid times. GDPS spacing changes with lead
+  time. Missing samples stay NaN, and a field with no times in the window
+  blocks generation. HRDPA uses absolute times without a run. Select
+  **Refresh** to discover new runs and regenerate a script if a run expires.
+- The script makes one [WCS GetCoverage](https://eccc-msc.github.io/open-data/msc-geomet/wcs_en/)
+  request per field and time, plus any preceding samples needed for
+  differencing. It requests a regular WGS84 grid, nearest-neighbour resampled
+  at approximately the product spacing at the box centre. Keep the entire
+  box within the grid since out-of-domain cells can be returned as zeros.
+  The web map is limited to ±85° latitude. The HRDPA service envelope ends at
+  66.6° N. For HRDPS on the native rotated grid use the recent archive.
+- **Convert accumulations** is on by default. The script differences running
+  totals within the selected run, using zero at the forecast origin when no
+  prior sample is advertised. Radiation becomes mean W m⁻² over the interval.
+  Precipitation becomes mm for that interval. Small negative precipitation
+  increments down to −0.0001 mm are treated as rounding noise and set to zero.
+  Larger decreases produce a warning and a missing value. This only affects
+  converted precipitation. Each converted field includes
+  an interval duration in seconds. There is no interval ending at lead zero.
+  Uncheck to keep raw totals (J m⁻² or mm). Fixed 1 h amounts, instantaneous
+  rates, HRDPA analyses and snowpack SWE are never differenced. Keep total
+  precipitation separate from its phase components. Air temperatures remain
+  in °C and soil temperatures in K.
 
 ## Local development
 
@@ -102,11 +157,12 @@ npm run dev -- --host 127.0.0.1
 Open [the live catalogue view](http://127.0.0.1:5173/extract/) or
 [the synthetic multi-project demo](http://127.0.0.1:5173/extract/?demo).
 Vite proxies only the JSON paths for the live view. The demo uses local
-SnowCast fixtures while HRDPS still generates real ECCC URLs. The production
+SnowCast fixtures. GeoMet still reads real ECCC metadata and the generated
+scripts download real weather data. The production
 build excludes demo assets.
 
 ```bash
-python -m pip install 'rioxarray>=0.16' 'dask[array]' netCDF4
+python -m pip install 'rioxarray>=0.16' 'dask[array]' netCDF4 scipy
 npm run check
 npm test
 npm run build:extract
@@ -115,5 +171,7 @@ npm run test:browser -- extract.spec.ts
 ```
 
 The offline tests include a range-serving HTTP raster fixture and simulated
-HRDPS fields. The generated HRDPS script requires cfgrib and ecCodes for live
-downloads.
+GRIB and WCS responses. The native archive script requires cfgrib and
+ecCodes for live downloads. For a GeoMet smoke test choose a small box,
+a single forecast field and **Latest time**. Run the downloaded script and
+inspect the time, forecast reference time, lat/lon and units in the NetCDF.

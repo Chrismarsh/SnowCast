@@ -118,11 +118,29 @@ aside {
 aside > section { padding: var(--section-gap) 0; flex-shrink: 0; }
 aside > section + section { border-top: 1px solid var(--border); }
 .source h2 { font-size: 19px; letter-spacing: -.55px; }
-.choices { display: flex; background: var(--soft); border-radius: 8px; margin-top: 13px; padding: 4px; }
-.choices button {
-  flex: 1; padding: 8px; border-radius: 6px; color: var(--muted); font-size: 13px; font-weight: 650;
+.picker {
+  width: 100%; min-width: 0; height: 38px; padding: 0 10px; margin-top: 10px;
+  display: block; background: var(--panel); color: inherit; border-radius: 6px;
+  border: 1px solid var(--ui-border-strong, #cbd6d7); font-size: 13px; text-overflow: ellipsis;
 }
-.choices [aria-pressed=true] { background: var(--panel); box-shadow: 0 1px 4px #17373b25; color: var(--teal); }
+.source .picker { font-size: 14px; font-weight: 600; height: 42px; }
+.geofields { border-block: 1px solid var(--border); }
+.geofields.analysis { max-height: none; }
+.geofields h3 {
+  color: var(--teal); font-size: 12px; font-weight: 650; margin: 10px 0 3px;
+}
+.geofields h3:first-child { margin-top: 0; }
+.geofields label, .conversion { font-size: 13px; }
+.geofields span { white-space: nowrap; }
+.geofields input { flex-shrink: 0; }
+.conversion { display: flex; gap: 10px; align-items: center; margin-top: 12px; cursor: pointer; }
+.conversion input { accent-color: var(--teal); width: 17px; height: 17px; margin: 0 0 0 3px; }
+.run { display: block; color: var(--muted); font-size: 12px; margin-top: 10px; }
+.run .picker, .date-inputs .picker {
+  color: var(--ui-text-primary, #253537); padding: 0 5px;
+  font-variant-numeric: tabular-nums; font-size: 12px; margin-top: 5px;
+}
+.date-inputs label { min-width: 0; }
 .variables { margin-top: 9px; }
 .variables label { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 500; min-height: 34px; }
 .variables label:hover { color: var(--teal); }
@@ -131,9 +149,10 @@ aside > section + section { border-top: 1px solid var(--border); }
 .hourly { overflow: auto; max-height: 184px; scrollbar-width: thin; padding: 2px 10px 2px 3px; }
 .date-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 13px 0 10px; }
 .date-inputs input { height: 38px; font-size: 14px; }
-.shortcuts { display: flex; gap: 18px; }
+.shortcuts { display: flex; gap: 8px 16px; flex-wrap: wrap; }
 .script, .viewer { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.script { flex: 1 0 auto; }
+.script { flex: 1 0 auto; scroll-margin: 12px; }
+.script:focus { outline-offset: 3px; }
 .expand { width: 28px; height: 28px; border-radius: 5px; }
 .file-count { font-variant-numeric: tabular-nums; }
 .warning, .row .warning {
@@ -166,7 +185,7 @@ dialog:has(.viewer) { width: min(94vw, 1060px); }
 .viewer .actions { width: min(100%, 335px); align-self: end; }
 @media(max-height: 810px) {
   aside { --section-gap: 12px; padding: 0 22px; }
-  .choices, .date-inputs { margin-top: 8px; }
+  .picker, .date-inputs { margin-top: 8px; }
   .variables label { min-height: 31px; }
   .variables { margin-top: 5px; }
   .script { gap: 9px; }
@@ -205,7 +224,7 @@ dialog:has(.viewer) { width: min(94vw, 1060px); }
   .variables label { min-height: 39px; }
   .date-inputs input { font-size: 15px; }
   .script pre { flex: none; height: 250px; }
-  .actions button, .choices button { min-height: 44px; }
+  .actions button, .picker { min-height: 44px; }
   dialog { padding: 15px; }
 }
 @media(max-width: 360px) {

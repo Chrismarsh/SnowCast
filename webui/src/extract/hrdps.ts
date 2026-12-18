@@ -42,12 +42,18 @@ function geographic(i: number, j: number) {
 }
 
 // Densify the edges so the curved northern boundary reaches 70.6°N.
-const corners = [[0, 0], [2539, 0], [2539, 1289], [0, 1289]];
-export const hrdpsOutline = corners.flatMap(([x, y], i) => {
-  const [x1, y1] = corners[(i + 1) % corners.length];
-  return Array.from({ length: 128 }, (_, k) => geographic(x + (x1 - x) * k / 128, y + (y1 - y) * k / 128));
-});
-hrdpsOutline.push(hrdpsOutline[0]);
+// The analysis grid omits one cell along each edge of the forecast grid.
+export function continentalOutline(inset = 0) {
+  const east = 2539 - inset, north = 1289 - inset;
+  const corners = [[inset, inset], [east, inset], [east, north], [inset, north]];
+  const ring = corners.flatMap(([x, y], i) => {
+    const [x1, y1] = corners[(i + 1) % corners.length];
+    return Array.from({ length: 128 }, (_, k) => geographic(x + (x1 - x) * k / 128, y + (y1 - y) * k / 128));
+  });
+  return [...ring, ring[0]];
+}
+
+export const hrdpsOutline = continentalOutline();
 
 /** Read one full GRIB2 at a time and append only the clipped fields to NetCDF. */
 export function hrdpsSnippet(ids: string[], bounds: number[], start: string, end: string): string {

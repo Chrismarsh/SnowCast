@@ -6,6 +6,9 @@
   import logo from '../assets/snowcast-snowflake.png';
   import type { ProjectCatalogue } from '../lib/projects';
   import RegionMap from './RegionMap.svelte';
+  import GeoPanel from './GeoPanel.svelte';
+  import { geoDefaultRegion, geoDomain } from './geometDomain';
+  import type { GeoProduct } from './geometFields';
   import Script from './Script.svelte';
   import Sidebar from './Sidebar.svelte';
   import { hrdpsDates, hrdpsVariables } from './hrdps';
@@ -14,6 +17,13 @@
   const demo = import.meta.env.DEV && new URLSearchParams(location.search).has('demo');
   const site = new URL(demo ? '/demo-site/site.json' : '/snowcast/site.json', location.href);
   const root = demo ? new URL('.', site).href : 'https://snowcast.ca/v3/';
+  const products: Record<GeoProduct, { area: string; summary: string }> = {
+    HRDPS: { area: 'Continental', summary: '2.5 km · Regional forecasts' },
+    GDPS: { area: 'Global', summary: '15 km · Global forecasts' },
+    HRDPA: { area: 'Continental', summary: '2.5 km · Precipitation analysis' },
+    CAPS: { area: 'Arctic', summary: '3 km · Arctic forecasts · Experimental' },
+  };
+  type Source = 'snowcast' | 'archive' | GeoProduct;
   const forecast = hrdpsDates(new Date());
   const controller = new AbortController();
   let help: HTMLDialogElement;
@@ -22,13 +32,16 @@
   let warnings: string[] = $state([]);
   let projects = $state.raw<ProjectCatalogue[]>([]);
   let project = $state('');
-  let hrdps = $state(false);
+  let source = $state<Source>('snowcast');
+  const geomet = $derived(source === 'snowcast' || source === 'archive' ? null : source);
+  const archive = $derived(source === 'archive');
   let ids = $state<string[]>([]);
   let start = $state('');
   let end = $state('');
+  let moved = $state(false);
   let bounds = $state(defaultRegion(hrdpsDomain.getExtent()));
-  const catalogue = $derived(hrdps ? undefined : projects.find(p => p.id === project)?.catalogue);
-  const domain = $derived(catalogue ? fromExtent(catalogue.bounds) : hrdpsDomain);
+  const catalogue = $derived(source !== 'snowcast' ? undefined : projects.find(p => p.id === project)?.catalogue);
+  const domain = $derived(geomet ? geoDomain(geomet) : catalogue ? fromExtent(catalogue.bounds) : hrdpsDomain);
   const variables = $derived(catalogue?.variables ?? hrdpsVariables);
   const dates = $derived(catalogue ? period(catalogue) : forecast);
   const result = $derived(buildRequest({ ids, bounds, start, end }, dates, catalogue));
@@ -38,19 +51,32 @@
     start = days ? dateKey(Math.max(Date.parse(dates.min), Date.parse(end) - (days - 1) * dayMs)) : dates.min;
   }
 
-  async function reset() {
-    bounds = defaultRegion(domain.getExtent());
+  function showScript() {
+    const section = document.querySelector<HTMLElement>('aside .script');
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView({ block: 'nearest' });
+  }
+
+  async function reset(repositioned = false) {
+    moved = repositioned;
+    bounds = geomet ? geoDefaultRegion(geomet) : defaultRegion(domain.getExtent());
     await tick();
     regionMap.fitSelection();
   }
 
-  function chooseSource(weather: boolean, id = project) {
+  function chooseSource(value: Source, id = project) {
     const switchingProject = project && project !== id;
-    hrdps = weather;
+    source = value;
     project = id;
-    ids = variables.slice(0, hrdps ? 1 : 2).map(v => v.id);
-    recent(hrdps ? 1 : 7);
-    if (switchingProject || !validRegion(bounds) || !domain.intersectsExtent(bounds)) void reset();
+    if (!geomet) {
+      ids = variables.slice(0, archive ? 1 : 2).map(v => v.id);
+      recent(archive ? 1 : 7);
+    }
+    // Keep a partially overlapping box so users can adjust it themselves.
+    moved = false;
+    if (switchingProject || !validRegion(bounds) || !domain.intersectsExtent(bounds)) {
+      void reset(!!geomet);
+    }
   }
 
   async function load() {
@@ -62,8 +88,8 @@
       warnings = data.warnings;
       // A previously unavailable catalogue can change the order of the list.
       if (!projects.some(p => p.id === project)) {
-        if (hrdps) project = projects[0].id;
-        else chooseSource(false, projects[0].id);
+        if (source !== 'snowcast') project = projects[0].id;
+        else chooseSource('snowcast', projects[0].id);
       }
     } catch (error) {
       warnings = [error instanceof Error ? error.message : 'Catalogue unavailable'];
@@ -89,13 +115,15 @@
 </header>
 
 <main>
-  <RegionMap bind:this={regionMap} {bounds} {domain} onchange={b => bounds = b} {reset}>
+  <RegionMap bind:this={regionMap} {bounds} {domain} onchange={b => { bounds = b; moved = false; }} reset={() => reset()}>
     <div class="surface project">
       <Icon name="pin" size={18}/>
-      {#if hrdps}
+      {#if geomet}
+        {products[geomet].area} {geomet}
+      {:else if archive}
         Continental HRDPS
       {:else if projects.length}
-        <select aria-label="SnowCast project" value={project} onchange={e => chooseSource(false, e.currentTarget.value)}>
+        <select aria-label="SnowCast project" value={project} onchange={e => chooseSource('snowcast', e.currentTarget.value)}>
           {#each projects as p}<option value={p.id}>{p.name}</option>{/each}
         </select>
         <Icon name="chevron" size={16}/>
@@ -109,13 +137,30 @@
     <section class="source">
       <div class="row">
         <h2>Data source</h2>
+        {#if geomet}
+          <button class="link" onclick={showScript}>
+            View Python <Icon name="chevron" size={14}/>
+          </button>
+        {/if}
         {#if catalogue?.sample_data}<span class="warning">Synthetic data</span>{/if}
       </div>
-      <div class="choices" role="group" aria-label="Data source">
-        <button aria-pressed={!hrdps} onclick={() => hrdps && chooseSource(false)}>SnowCast</button>
-        <button aria-pressed={hrdps} onclick={() => !hrdps && chooseSource(true)}>HRDPS</button>
-      </div>
-      {#if hrdps}
+      <select aria-label="Data source" class="picker" value={source}
+        onchange={e => chooseSource(e.currentTarget.value as Source)}>
+        <option value="snowcast">SnowCast · Model outputs</option>
+        <optgroup label="ECCC GeoMet · Regional subsets">
+          <option value="HRDPS">HRDPS · Continental forecast</option>
+          <option value="GDPS">GDPS · Global forecast</option>
+          <option value="HRDPA">HRDPA · Precipitation analysis</option>
+          <option value="CAPS">CAPS · Arctic forecast</option>
+        </optgroup>
+        <optgroup label="ECCC Datamart · Full GRIB2 files">
+          <option value="archive">HRDPS · Recent archive</option>
+        </optgroup>
+      </select>
+      {#if geomet}
+        <p><a href="https://eccc-msc.github.io/open-data/msc-geomet/wcs_en/" target="_blank" rel="noreferrer">MSC GeoMet <Icon name="external" size={12}/></a> · {products[geomet].summary}</p>
+        {#if moved}<p class="warning" role="status">Previous box outside this grid. The map now shows the default region.</p>{/if}
+      {:else if archive}
         <p><a href="https://eccc-msc.github.io/open-data/msc-data/nwp_hrdps/readme_hrdps-datamart_en/" target="_blank" rel="noreferrer">ECCC Datamart <Icon name="external" size={12}/></a> · 2.5 km · Hourly forecasts</p>
       {:else if loading}
         <p role="status">Reading SnowCast catalogues…</p>
@@ -127,16 +172,20 @@
       {/if}
     </section>
 
-    {#if hrdps || catalogue}
+    {#if geomet}
+      {#key geomet}
+        <GeoPanel product={geomet} {bounds}/>
+      {/key}
+    {:else if archive || catalogue}
       <section>
         <div class="row">
           <h2><Icon name="layers" size={18}/>Variables</h2>
-          {#if hrdps}<span>{ids.length} of {variables.length} selected</span>{/if}
+          {#if archive}<span>{ids.length} of {variables.length} selected</span>{/if}
           <button class="link" onclick={() => ids = ids.length === variables.length ? [] : variables.map(v => v.id)}>
             {ids.length === variables.length ? 'Clear all' : 'Select all'}
           </button>
         </div>
-        <div class="variables" class:hourly={hrdps}>
+        <div class="variables" class:hourly={archive}>
           {#each variables as variable (variable.id)}
             <label>
               <input type="checkbox" value={variable.id} bind:group={ids}/>
@@ -163,12 +212,12 @@
           <button class="link" onclick={() => recent(7)}>Last 7 days</button>
           <button class="link" onclick={() => recent()}>All dates</button>
         </div>
-        {#if hrdps}
+        {#if archive}
           <p>Forecast hours 1–6 from each run. Python downloads full GRIB2 files before clipping to your region.</p>
         {/if}
       </section>
 
-      <Script {result} source={hrdps ? 'HRDPS' : 'SnowCast'}/>
+      <Script {result} source={archive ? 'HRDPS' : 'SnowCast'} format={archive ? 'GRIB2' : 'COG'}/>
     {/if}
   </Sidebar>
 </main>
@@ -176,11 +225,13 @@
 <dialog bind:this={help} aria-label="How to use">
   <div class="row"><h2>How to use</h2><button aria-label="Close help" onclick={() => help.close()}><Icon name="close"/></button></div>
   <ol>
-    <li>Choose a source and, for SnowCast, a project on the map. The dashed outline marks its grid. Some cells inside may have no data.</li>
+    <li>Choose a source and, for SnowCast, a project on the map. The dashed outline marks the approximate grid. For GeoMet, keep the whole box inside it. Some cells inside may have no data.</li>
     <li>Drag the box or resize it by an edge or corner. Use <b>Draw region</b> for a new box, or enter WGS84 coordinates in decimal degrees. Use negative longitudes west of Greenwich.</li>
     <li>Select variables and inclusive UTC dates. Older SnowCast snow snapshots can be weekly. Temperature covers recent days only.</li>
+    <li>For GeoMet, choose individual fields or a preset. LSM selects seven forcing variables. CHM adds wind direction. Both keep temperature and humidity at 2 m. Set your model’s wind height to match the preset.</li>
+    <li>Pick a forecast run and valid times in UTC. HRDPA has analysis times only. Refresh times if the run has expired.</li>
     <li>On desktop, drag the sidebar edge to resize it. Double-click to restore the default width.</li>
-    <li>Copy or save the Python script. Run the pip command on the first line in your environment, then run the script to create <b>snowcast.nc</b> or <b>hrdps.nc</b> in your current directory. An existing file of that name may be overwritten.</li>
+    <li>Copy or save the Python script. Run the pip command on the first line in your environment, then run the script to create a NetCDF file named after the product in your current directory. An existing file of that name may be overwritten.</li>
   </ol>
-  <p>SnowCast reads only overlapping raster tiles. HRDPS uses recent complete days and downloads one continental GRIB2 per hour per variable. Both sources rotate files, so run your script promptly.</p>
+  <p>SnowCast reads only overlapping raster tiles. GeoMet downloads geographic NetCDF subsets. The HRDPS archive downloads full GRIB2 files and clips on the native grid. Run your script promptly as data expire. <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noreferrer">ECCC data licence</a></p>
 </dialog>
