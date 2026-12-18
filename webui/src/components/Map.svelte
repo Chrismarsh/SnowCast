@@ -113,7 +113,12 @@
       duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration,
     });
   }
-  export function zoom(delta: number) { if (terrain) { terrain.map.zoomTo(terrain.map.getZoom() + delta); return; } if (map) map.getView().animate({ zoom: (map.getView().getZoom() || 8) + delta, duration: 200 }); }
+  export function zoom(delta: number) {
+    if (!map) return;
+    fitted = true;
+    if (terrain) { terrain.map.zoomTo(terrain.map.getZoom() + delta); return; }
+    map.getView().animate({ zoom: (map.getView().getZoom() || 8) + delta, duration: 200 });
+  }
   export function focusStation(station: SnowStation) {
     if (!map) return;
     fitted = true;
@@ -180,6 +185,7 @@
         const feature = flatPixel && skiEnabled && skiOpacity > 0 ? map.forEachFeatureAtPixel(flatPixel, f => f, { layerFilter: l => l === skiLayer, hitTolerance: 4 }) : null;
         skiHover = feature ? skiDescription(feature) : ''; hoverPixel = pixel;
       }, mode);
+      terrain.map.on('movestart', event => { if (event.originalEvent) fitted = true; });
     } catch (error) {
       terrain?.dispose(); terrain = undefined; terrainActive = false;
       target.style.width = ''; target.style.height = ''; map.updateSize();
@@ -259,6 +265,12 @@
       if (view && !terrainActive && fitted) onviewchange(view, transformExtent(map.getView().calculateExtent(map.getSize()), map.getView().getProjection(), 'EPSG:4326'));
     });
     map.on('change:size', () => { if (!terrainActive) map.setPixelRatio(displayPixelRatio(window.devicePixelRatio, map.getSize() || [1, 1], lowDetail)); });
+    // Once the user navigates the provisional overview, keep that camera when
+    // the catalogue arrives instead of replacing it with the domain fit.
+    const navigate = () => { fitted = true; };
+    map.on('pointerdrag', navigate);
+    map.on('dblclick', navigate);
+    target.addEventListener('wheel', navigate, { passive: true });
     map.on('singleclick', e => {
       const cluster = map.forEachFeatureAtPixel(e.pixel, feature => feature, { layerFilter: layer => layer === stationLayer, hitTolerance: 6 });
       if (cluster) {
@@ -279,7 +291,7 @@
     const clearSkiHover = () => { skiHover = ''; };
     target.addEventListener('pointerleave', clearSkiHover);
     mounted = true;
-    return () => { mounted = false; terrainGeneration++; terrain?.dispose(); target.removeEventListener('pointerleave', clearSkiHover); cancelAnimationFrame(satelliteStatusFrame); base.getSource()?.dispose(); baseLabels.getSource()?.dispose(); satelliteLayer.getSource()?.dispose(); caldasLayer.dispose(); skiLayer.dispose(); models.dispose(); map.setTarget(undefined); map.dispose(); };
+    return () => { mounted = false; terrainGeneration++; terrain?.dispose(); target.removeEventListener('pointerleave', clearSkiHover); target.removeEventListener('wheel', navigate); cancelAnimationFrame(satelliteStatusFrame); base.getSource()?.dispose(); baseLabels.getSource()?.dispose(); satelliteLayer.getSource()?.dispose(); caldasLayer.dispose(); skiLayer.dispose(); models.dispose(); map.setTarget(undefined); map.dispose(); };
   });
 
   function queueSatelliteStatus() {

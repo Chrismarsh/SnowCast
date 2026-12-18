@@ -45,6 +45,8 @@ export class TerrainMap {
   readonly map: Map;
   private canvas = document.createElement('canvas');
   private frame = 0;
+  private textureTimer = 0;
+  private lastTextureAt = -Infinity;
   private resize: ResizeObserver;
   private renderKey;
   private styleReady = false;
@@ -153,8 +155,20 @@ export class TerrainMap {
   }
 
   private queueTexture() {
-    if (this.frame || !this.styleReady || this.disposed) return;
-    this.frame = requestAnimationFrame(() => { this.frame = 0; this.texture(); });
+    if (this.frame || this.textureTimer || !this.styleReady || this.disposed) return;
+    // RasterSource requests flat-map renders every animation frame while tiles
+    // are pending. Uploading an unchanged 2048px texture on each one can starve
+    // input and raster work. Coalesce uploads; MapLibre camera motion is separate.
+    const delay = Math.max(0, 100 - (performance.now() - this.lastTextureAt));
+    if (delay > 0) {
+      // Always retain a trailing update so the last completed raster is drawn,
+      // even when no further postrender event follows it.
+      this.textureTimer = window.setTimeout(() => { this.textureTimer = 0; this.queueTexture(); }, delay);
+      return;
+    }
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0; this.lastTextureAt = performance.now(); this.texture();
+    });
   }
 
   private texture() {
@@ -207,7 +221,7 @@ export class TerrainMap {
 
   pixel(lonLat: number[]) { return this.flat.getPixelFromCoordinate(fromLonLat(lonLat)); }
   dispose() {
-    this.disposed = true; cancelAnimationFrame(this.frame);
+    this.disposed = true; cancelAnimationFrame(this.frame); clearTimeout(this.textureTimer);
     if (this.pauseAfterRender) this.map.off('render', this.pauseAfterRender);
     this.resize.disconnect(); unByKey(this.renderKey); this.map.remove();
   }

@@ -690,9 +690,17 @@ cover site navigation, full-domain reset, date/point preservation, and dismissal
   On startup, basemap requests begin alongside the simulation catalogue. A
   shared camera is restored immediately; otherwise an initial overview is
   replaced by the published model-domain view once the catalogue is available.
+  Navigating that overview keeps the chosen camera when the catalogue arrives.
   Basemap tiles and model rasters can appear independently. Larger catalogue
   and frame-loading indicators remain visible while model data are pending,
   with compact sizing on mobile and reduced-motion support.
+  WebGL model tiles use a separate bounded queue, so slow basemap requests
+  cannot occupy their loading slots after a zoom. Local colour-scale updates
+  retain pending reads for the same model frame; changing dates or retrying
+  still cancels obsolete reads.
+  The 3D view coalesces scientific texture uploads to at most ten per second
+  while keeping camera animation independent. A trailing update ensures the
+  final completed raster appears even if no further render event follows it.
   Direct byte-range reads bypass geotiff.js 3.1's shared block cache: a live
   zoomed SWE check reproduced an internal `AggregateError: Request failed`
   after every HTTP request had succeeded, with required blocks missing from

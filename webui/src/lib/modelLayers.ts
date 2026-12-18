@@ -17,6 +17,7 @@ import { colorPixel, rasterColor, paletteColors } from './data';
 import { RasterRequests, RequestPool, TileFailures, rasterSourceOptions } from './rasterRequests';
 import { TileProgress } from './mapPerformance';
 import { watchFrameLoad } from './frameLoad';
+import { IndependentTileLayer } from './independentTileLayer';
 import type { RendererSelection } from './renderer';
 
 type RasterLayer = WebGLTile | ImageLayer<ProjectedRaster>;
@@ -30,7 +31,7 @@ interface Entry {
 export class ModelLayers {
   private entries = new Map<string, Entry>();
   private active = new Set<string>();
-  private cancellations: (() => void)[] = [];
+  private cancellations: ((retained: ReadonlySet<string>) => void)[] = [];
   private pool = new RequestPool();
   private generation = 0;
   private key = '';
@@ -77,7 +78,10 @@ export class ModelLayers {
     this.entries.delete(id); this.active.delete(id);
   }
 
-  private cancel() { for (const cancel of this.cancellations) cancel(); this.cancellations = []; }
+  private cancel(retained: ReadonlySet<string> = new Set()) {
+    for (const cancel of this.cancellations) cancel(retained);
+    this.cancellations = [];
+  }
 
   dispose() {
     this.disposed = true; this.generation++; this.cancel();
@@ -95,7 +99,9 @@ export class ModelLayers {
     if (this.disposed || key === this.key) return;
     this.key = key; this.frames = frames; this.selection = selection;
     const generation = ++this.generation;
-    this.cancel(); this.lastFailure = undefined;
+    // Navigation can change the colour range while this same COG is loading.
+    // Replace its readiness/style watchers without aborting its pending reads.
+    this.cancel(new Set(frames.map(frame => frame.asset.id))); this.lastFailure = undefined;
     // Hide every old date immediately, including projects absent on this day.
     for (const entry of this.entries.values()) entry.layer.setVisible(false);
     this.active.clear();
@@ -141,7 +147,7 @@ export class ModelLayers {
     let layer: RasterLayer;
     let restyle: Entry['restyle'];
     if (this.renderer.mode === 'webgl') {
-      const webgl = new WebGLTile({ source, style: { color: rasterColor(next, variable, this.hideZero) }, cacheSize: 64 });
+      const webgl = new IndependentTileLayer({ source, style: { color: rasterColor(next, variable, this.hideZero) }, cacheSize: 64 });
       layer = webgl;
       restyle = v => { variable = v; webgl.setStyle({ color: rasterColor(next, v, this.hideZero) }); };
     } else {
@@ -213,7 +219,14 @@ export class ModelLayers {
       });
       const watchdog = watchFrameLoad(() => this.callbacks.slow(this.selection),
         () => fail('No raster loading progress for 90 seconds. Retry this date.', true));
-      this.cancellations.push(() => { cleanup(); if (!finished) { finished = true; this.remove(frame.asset.id); resolve(null); } });
+      this.cancellations.push(retained => {
+        cleanup();
+        if (!finished) {
+          finished = true;
+          if (!retained.has(frame.asset.id)) this.remove(frame.asset.id);
+          resolve(null);
+        }
+      });
       if (!entry.failures.clear) fail('A cached raster failed. Retry this date.');
       else if (source.getState() === 'error') fail('The COG could not be opened');
       this.map.render();
