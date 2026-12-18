@@ -110,11 +110,10 @@ coastal outlook graphics have no verified QGIS connection.
 The example uses `data.snowcast.ca` and a dedicated document root. Substitute
 your hostname, user and paths. Point its DNS at the v3 host and provision TLS
 for that name. Create the new directory with the usual web content permissions
-and SELinux context. From the repository root, build with Node 24 and upload
-only the new site.
+and SELinux context. From the repository root, use Node 24 and Python 3 to build,
+then upload only the new site.
 
 ```bash
-python3 scripts/refresh_extract_times.py
 (cd webui && npm ci && npm run build:extract)
 rsync -rt --protect-args webui/dist-extract/ USER@HOST:/var/www/html/snowcast-data/
 ```
@@ -160,12 +159,19 @@ search index is bundled locally so typing does not query ECCC.
 
 ## Keep the date column current
 
-The deployment includes `coverage.json`. Before a build, the refresh command
-above updates the copy in `webui/extract/public/`. It only needs the Python
-standard library. It streams the Weather WMS capabilities once and reads the
-HPFX root directory. It never fetches weather files or sends the 40 MB
-capabilities document to page visitors. The build also works offline with
-the checked-in index.
+The deployment includes `coverage.json`. `npm run build:extract` automatically
+refreshes the copy in `webui/extract/public/` before Vite copies it into the build.
+This uses Python 3's standard library. It streams the Weather WMS capabilities
+once and reads the HPFX root directory; it never fetches weather files or sends
+the roughly 40 MB capabilities document to page visitors. A December 2026 check
+took about 10 seconds, but the duration depends on the providers and connection.
+
+If refreshing fails, the build warns and retains a valid, complete saved snapshot
+with its original timestamp. A missing or invalid snapshot fails the build.
+To deliberately build offline without attempting the refresh, run
+`npm --prefix webui run --ignore-scripts build:extract` from the repository root.
+CI uses this offline path. For a strict refresh without building, run
+`npm --prefix webui run refresh:coverage` or `python3 scripts/refresh_extract_times.py`.
 
 For a deployed site, schedule the command below under an account with write
 access to the document root. Adjust the repository and interpreter paths

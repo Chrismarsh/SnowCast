@@ -9,6 +9,7 @@ from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import re
+import sys
 from tempfile import NamedTemporaryFile
 from urllib.request import urlopen
 from xml.etree import ElementTree
@@ -68,18 +69,52 @@ def publish(path, weather, archive):
     output.replace(path)
 
 
+def saved_snapshot(path, products):
+    """Only fall back to a complete, dated index for this field inventory."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if (not isinstance(data, dict) or not isinstance(data.get("checked"), str)
+            or not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})", data["checked"])
+            or not isinstance(data.get("weather"), dict)
+            or set(data["weather"]) != set(products.values()) or "archive" not in data):
+        raise ValueError("Incomplete saved coverage snapshot")
+    if datetime.fromisoformat(data["checked"].replace("Z", "+00:00")).tzinfo is None:
+        raise ValueError("Saved coverage timestamp must include a time zone")
+    for span in [data["archive"], *data["weather"].values()]:
+        if (not isinstance(span, list) or len(span) != 2
+                or any(not isinstance(day, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day) for day in span)):
+            raise ValueError("Invalid saved coverage dates")
+        if date.fromisoformat(span[0]) > date.fromisoformat(span[1]):
+            raise ValueError("Saved coverage dates out of order")
+    return data
+
+
+def refresh(output, products, allow_stale=False):
+    try:
+        with urlopen(WEATHER, timeout=90) as response:
+            weather = weather_ranges(response, products)
+        with urlopen(HPFX, timeout=30) as response:
+            archive = archive_range(response.read(1024 * 1024).decode("utf-8"))
+        publish(output, weather, archive)
+    except Exception as error:
+        if not allow_stale:
+            raise
+        try:
+            previous = saved_snapshot(output, products)
+        except (OSError, ValueError, TypeError) as invalid:
+            raise RuntimeError(f"Coverage refresh failed ({error}); no valid saved snapshot at {output}: {invalid}") from error
+        print(f"WARNING: Could not refresh coverage: {error}. Using snapshot from {previous['checked']}.", file=sys.stderr)
+        return
+    print(f"Indexed {len(weather)} GeoMet products and HPFX dates {archive} in {output}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "extract" / "public" / "coverage.json")
+    parser.add_argument("--allow-stale", action="store_true", help="Keep a valid saved snapshot if refreshing fails")
     args = parser.parse_args()
     with (ROOT / "src/extract/catalogue/weather.tsv").open(encoding="utf-8") as table:
         products = {row["id"]: row["dataset"] for row in csv.DictReader(table, delimiter="\t")}
-    with urlopen(WEATHER, timeout=90) as response:
-        weather = weather_ranges(response, products)
-    with urlopen(HPFX, timeout=30) as response:
-        archive = archive_range(response.read(1024 * 1024).decode("utf-8"))
-    publish(args.output, weather, archive)
-    print(f"Indexed {len(weather)} GeoMet products and HPFX dates {archive} in {args.output}")
+    refresh(args.output, products, args.allow_stale)
 
 
 if __name__ == "__main__":
