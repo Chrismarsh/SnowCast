@@ -85,7 +85,7 @@
   .inspector-heading button { width: 44px; height: 44px; }
   .inspector-actions button { min-height: 44px; }
   .map-banner, .map-workspace:has(.project-picker) .map-banner { top: 70px; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); max-width: none; transform: none; font-size: 11px; flex-wrap: wrap; }
-  .map-message.map-loading, .map-banner.map-loading { gap: 12px; padding: 12px 14px; font-size: 13px; }
+  .map-message.map-loading, .map-workspace .map-banner.map-loading { gap: 12px; padding: 12px 14px; font-size: 13px; }
   .map-banner.map-loading { max-width: none; }
   .map-loading > .spinner { width: 32px; height: 32px; border-width: 3px; }
   .ol-attribution { bottom: env(safe-area-inset-bottom)!important; font-size: 8px!important; }
