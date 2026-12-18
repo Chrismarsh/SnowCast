@@ -33,13 +33,45 @@ the region, times and download controls follow the field list.
 | HPFX | Regional subsets of supported grids, stations and polygons, native files, or directories for individual stations and issues |
 | Datamart | Existing hourly HRDPS series assembled from consecutive runs |
 
-The static site builds independently of the v3 viewer. The optional
-[NetCDF service and Rocky Linux installation guide](../../netcdf_service/README.md)
-applies unchanged. The page checks `/api/exports` at startup. Only local
-SnowCast files and the existing 109 approved GeoMet fields can reach this
-service. The 25 MiB and 60 GeoMet request limits still apply. Additional
+The static site builds independently of the v3 viewer. The page checks for
+the optional [NetCDF service](../../netcdf_service/README.md) at
+`/api/exports` on startup. Only local SnowCast files and the existing 109
+approved GeoMet fields are eligible for direct NetCDF export.
+The 25 MiB and 60 GeoMet request limits still apply. Additional
 sources use the user's computer for data transfers. **Download NetCDF** stays
 visible with an explanation when a selection or the service is unavailable.
+
+## Connect to QGIS
+
+Choose **QGIS links** beside the dataset description. Copy the URL and paste
+it into the indicated QGIS connection. These links open the published layers
+at their original extent. The download box and conversions still apply only
+to downloads.
+
+- **SnowCast, all projects** — In the [QGIS Browser](https://docs.qgis.org/3.44/en/docs/user_manual/working_with_ogc/ogc_client_support.html#stac-client),
+  right-click **STAC → New STAC Connection**. Paste
+  `https://data.snowcast.ca/api/exports/stac/catalog.json`. Expand a project
+  and variable, then add a UTC snapshot to the map. Use the Browser for
+  this browsable catalogue. It has no STAC API search endpoint. This option
+  appears once the [updated service](../../netcdf_service/README.md#updating-or-disabling)
+  lists the selected project.
+- **SnowCast, one snapshot** — Choose a variable and time within your
+  selection. In **Data Source Manager → Raster → Protocol → HTTP/HTTPS/FTP**,
+  paste the URL into **URI**. This works even on the static site. QGIS
+  reads numerical values from the original cloud-optimized GeoTIFF over
+  HTTP. A saved link expires when the publication drops that snapshot.
+- **GeoMet Weather and Climate** — Add a **WMS/WMTS** connection using the
+  selected layer or the whole service. Choose a time in QGIS. Try
+  `EPSG:4326` if QGIS cannot determine the extent. WMS supplies styled maps.
+  For numerical values use the download options. The QGIS WCS provider
+  failed to open or read several tested grids reliably.
+- **GeoMet API feature collections** — Choose **WFS / OGC API – Features**,
+  set the version to **OGC API – Features**, paste `https://api.weather.gc.ca/`
+  and search for the copied collection ID.
+
+**GeoMet in QGIS** flags a related map service for products such as HPFX
+HRDPS. Check its fields and dates before using it. This connection does
+not serve archived HPFX files.
 
 ## Deploy on the SnowCast Apache host
 

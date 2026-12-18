@@ -6,10 +6,12 @@ import os
 import re
 from http import HTTPStatus
 
+from . import stac
 from .common import MAX_BODY, Invalid
 from .jobs import Busy
 
 BASE = "/api/exports"
+STAC = BASE + "/stac/"
 ROUTE = re.compile(BASE + r"/([0-9a-f]{32})(/file)?")
 HEADERS = [("Cache-Control", "no-store"), ("Referrer-Policy", "no-referrer"),
            ("X-Content-Type-Options", "nosniff")]
@@ -28,14 +30,28 @@ def _selection(env):
 
 def application(exports):
     def app(env, start_response):
-        def reply(status, data, extra=()):
+        def reply(status, data, extra=(), media_type="application/json"):
             body = json.dumps(data).encode()
             start_response(f"{status} {HTTPStatus(status).phrase}", [
-                *HEADERS, ("Content-Type", "application/json"), ("Content-Length", str(len(body))), *extra])
-            return [body]
+                *HEADERS, ("Content-Type", media_type), ("Content-Length", str(len(body))), *extra])
+            return [] if method == "HEAD" else [body]
 
         path = env["PATH_INFO"]
         method = env["REQUEST_METHOD"]
+        # A read-only STAC catalog shares the existing Apache proxy. It serves
+        # metadata only, independently of the export worker and its queue.
+        if path.startswith(STAC):
+            if method not in ("GET", "HEAD"):
+                return reply(405, {"error": "Read-only catalog."}, [("Allow", "GET, HEAD")])
+            try:
+                doc = stac.document(exports.root, path[len(STAC):])
+            except (OSError, ValueError, TypeError, KeyError):
+                logging.exception("Unable to read published SnowCast metadata")
+                return reply(503, {"error": "SnowCast catalog is temporarily unavailable."})
+            if doc is None:
+                return reply(404, {"error": "Unknown or expired SnowCast catalog entry."})
+            media_type = "application/geo+json" if doc["type"] == "Feature" else "application/json"
+            return reply(200, doc, media_type=media_type)
         try:
             if not exports.thread.is_alive():
                 return reply(503, {"error": "Export service unavailable. Use a Python or R script."})
