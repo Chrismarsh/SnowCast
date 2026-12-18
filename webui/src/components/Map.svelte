@@ -113,7 +113,12 @@
       duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : duration,
     });
   }
-  export function zoom(delta: number) { if (terrain) { terrain.map.zoomTo(terrain.map.getZoom() + delta); return; } if (map) map.getView().animate({ zoom: (map.getView().getZoom() || 8) + delta, duration: 200 }); }
+  export function zoom(delta: number) {
+    if (!map) return;
+    fitted = true;
+    if (terrain) { terrain.map.zoomTo(terrain.map.getZoom() + delta); return; }
+    map.getView().animate({ zoom: (map.getView().getZoom() || 8) + delta, duration: 200 });
+  }
   export function focusStation(station: SnowStation) {
     if (!map) return;
     fitted = true;
@@ -170,7 +175,7 @@
       if (rendering.mode !== 'canvas') { rendering.mode = 'canvas'; models.retry(); }
       terrainActive = true;
       terrain = new TerrainMap(terrainTarget, map, { ...view, pitch: terrainPitch, bearing: terrainBearing }, () => {
-        if (terrain) { terrainPitch = terrain.map.getPitch(); terrainBearing = terrain.map.getBearing(); onviewchange(terrain.viewState(), terrain.extent()); }
+        if (terrain) { terrainPitch = terrain.map.getPitch(); terrainBearing = terrain.map.getBearing(); if (fitted) onviewchange(terrain.viewState(), terrain.extent()); }
       }, message => terrainError = message, lonLat => {
         const pixel = terrain?.pixel(lonLat);
         if (pixel && pickStation(pixel)) return;
@@ -180,6 +185,7 @@
         const feature = flatPixel && skiEnabled && skiOpacity > 0 ? map.forEachFeatureAtPixel(flatPixel, f => f, { layerFilter: l => l === skiLayer, hitTolerance: 4 }) : null;
         skiHover = feature ? skiDescription(feature) : ''; hoverPixel = pixel;
       }, mode);
+      terrain.map.on('movestart', event => { if (event.originalEvent) fitted = true; });
     } catch (error) {
       terrain?.dispose(); terrain = undefined; terrainActive = false;
       target.style.width = ''; target.style.height = ''; map.updateSize();
@@ -205,6 +211,9 @@
     const probe = preference === 'canvas' ? null : document.createElement('canvas').getContext('webgl2');
     rendering = new RendererSelection(preference, !!probe, rememberRenderer);
     probe?.getExtension('WEBGL_lose_context')?.loseContext();
+    // Terrain composites Canvas layers. Choose that renderer before COGs can
+    // arrive, avoiding a cancelled first read when the 3D module finishes.
+    if (isTerrainBasemap(basemap)) rendering.mode = 'canvas';
     base = new TileLayer({ preload: 0 });
     baseLabels = new TileLayer({ preload: 0, zIndex: 1 });
     satelliteLayer = new TileLayer({ zIndex: 20, preload: 0, cacheSize: 64, visible: false, minZoom: HLS_MIN_ZOOM - 0.001 });
@@ -233,7 +242,7 @@
         source: marker, zIndex: 50,
         style: new Style({ image: new Circle({ radius: 7, fill: new Fill({ color: '#08777a' }), stroke: new Stroke({ color: 'white', width: 3 }) }) }),
       })],
-      // Restore a shared view before loading tiles; otherwise await domain bounds.
+      // Restore a shared view before loading tiles.
       view: new View({ projection: 'EPSG:3857', maxZoom: MAP_MAX_ZOOM,
         ...(initialView ? { center: fromLonLat([initialView.lon, initialView.lat]), zoom: initialView.zoom } : {}),
       }),
@@ -242,12 +251,26 @@
       ready: (id, errors) => onready(id, errors), error: message => onerror(message), slow: id => onslow(id),
     });
     fitted = !!initialView;
+    if (!fitted) {
+      // Start basemap requests alongside the catalogue. This provisional view
+      // is still fitted to the actual project bounds when the first frame is
+      // selected, and is not written into the shared URL.
+      map.getView().fit(transformExtent(bounds, 'EPSG:4326', map.getView().getProjection()), {
+        padding: [65, 30, 165, 30],
+      });
+    }
     map.on('moveend', () => {
       queueSatelliteStatus();
       const view = viewState();
-      if (view && !terrainActive) onviewchange(view, transformExtent(map.getView().calculateExtent(map.getSize()), map.getView().getProjection(), 'EPSG:4326'));
+      if (view && !terrainActive && fitted) onviewchange(view, transformExtent(map.getView().calculateExtent(map.getSize()), map.getView().getProjection(), 'EPSG:4326'));
     });
     map.on('change:size', () => { if (!terrainActive) map.setPixelRatio(displayPixelRatio(window.devicePixelRatio, map.getSize() || [1, 1], lowDetail)); });
+    // Once the user navigates the provisional overview, keep that camera when
+    // the catalogue arrives instead of replacing it with the domain fit.
+    const navigate = () => { fitted = true; };
+    map.on('pointerdrag', navigate);
+    map.on('dblclick', navigate);
+    target.addEventListener('wheel', navigate, { passive: true });
     map.on('singleclick', e => {
       const cluster = map.forEachFeatureAtPixel(e.pixel, feature => feature, { layerFilter: layer => layer === stationLayer, hitTolerance: 6 });
       if (cluster) {
@@ -268,7 +291,7 @@
     const clearSkiHover = () => { skiHover = ''; };
     target.addEventListener('pointerleave', clearSkiHover);
     mounted = true;
-    return () => { mounted = false; terrainGeneration++; terrain?.dispose(); target.removeEventListener('pointerleave', clearSkiHover); cancelAnimationFrame(satelliteStatusFrame); base.getSource()?.dispose(); baseLabels.getSource()?.dispose(); satelliteLayer.getSource()?.dispose(); caldasLayer.dispose(); skiLayer.dispose(); models.dispose(); map.setTarget(undefined); map.dispose(); };
+    return () => { mounted = false; terrainGeneration++; terrain?.dispose(); target.removeEventListener('pointerleave', clearSkiHover); target.removeEventListener('wheel', navigate); cancelAnimationFrame(satelliteStatusFrame); base.getSource()?.dispose(); baseLabels.getSource()?.dispose(); satelliteLayer.getSource()?.dispose(); caldasLayer.dispose(); skiLayer.dispose(); models.dispose(); map.setTarget(undefined); map.dispose(); };
   });
 
   function queueSatelliteStatus() {

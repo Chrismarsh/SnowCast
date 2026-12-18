@@ -444,11 +444,22 @@ Routine archive/index updates need no UI rebuild. UI deployment's `data/`
 exclusion protects these indexes together with the map products.
 
 Older single-project installations without `site.json` retain support for the
-legacy `download-index.json` sourced from the Western HPFX TIFF/ASCII listings.
-The npm prebuild still refreshes that compatibility snapshot. It does not archive
-originals or update unified project indexes. The standalone
+compatibility `download-index.json`. The npm prebuild refreshes it from the
+[Western Cordillera archive manifest](https://hpfx.collab.science.gc.ca/~chm003/western-cordillera/archive-index.json),
+preserving the version 2 project identity, archive URLs, grids, timestamps, byte
+sizes and companion files. It downloads metadata only; it does not archive
+originals or update unified project indexes. TVC and other projects continue to
+use their own `data/PROJECT/downloads.json` and are never merged into this
+Western Cordillera fallback. The standalone
 `python -m snowcast_runner.upload --downloads-only` command is also legacy-only;
 do not use it to refresh a unified site's project downloads.
+
+The former flat HPFX `tiff/` and `asc/` roots are retired. If a live refresh fails,
+`--allow-stale` can retain a valid Western Cordillera version 2 snapshot, but it
+explicitly rejects an old version 1 snapshot with those dead download URLs and
+leaves the existing file untouched. The paired `--listing` / `--ascii-listing`
+options remain available for saved legacy listings and offline CI fixtures;
+they are not the production refresh path.
 
 ## Publish project map history
 
@@ -676,6 +687,20 @@ cover site navigation, full-domain reset, date/point preservation, and dismissal
   reported change requires a valid first frame and a valid selected frame.
 - Playback waits for the selected raster's viewport to render before changing
   the displayed timestamp. Basemap loading does not hold back a ready raster.
+  On startup, basemap requests begin alongside the simulation catalogue. A
+  shared camera is restored immediately; otherwise an initial overview is
+  replaced by the published model-domain view once the catalogue is available.
+  Navigating that overview keeps the chosen camera when the catalogue arrives.
+  Basemap tiles and model rasters can appear independently. Larger catalogue
+  and frame-loading indicators remain visible while model data are pending,
+  with compact sizing on mobile and reduced-motion support.
+  WebGL model tiles use a separate bounded queue, so slow basemap requests
+  cannot occupy their loading slots after a zoom. Local colour-scale updates
+  retain pending reads for the same model frame; changing dates or retrying
+  still cancels obsolete reads.
+  The 3D view coalesces scientific texture uploads to at most ten per second
+  while keeping camera animation independent. A trailing update ensures the
+  final completed raster appears even if no further render event follows it.
   Direct byte-range reads bypass geotiff.js 3.1's shared block cache: a live
   zoomed SWE check reproduced an internal `AggregateError: Request failed`
   after every HTTP request had succeeded, with required blocks missing from
@@ -967,6 +992,11 @@ transparent texture and MapLibre drapes it over the terrain. This preserves
 model COG reprojection, differences, zero masks, CaLDAS, satellite and ski
 layers. Point queries still sample the original data at the clicked geographic
 location. CANSWE station clicks open the station or cluster list.
+Scientific rendering starts as soon as the 3D style is initialized, without
+waiting for satellite imagery or elevation downloads to finish. The texture
+footprint is refreshed when terrain finishes loading. The Canvas renderer is
+selected before model requests begin, avoiding a restart when the 3D module
+arrives.
 The texture is capped at 2048 pixels on its longest side and refreshed after
 navigation and layer changes. During a pan, the previous texture remains at its
 original geographic location until the new view renders. This bounds GPU memory,
