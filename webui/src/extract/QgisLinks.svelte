@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Catalogue } from '../lib/types';
+  import Icon from '../components/Icon.svelte';
   import type { Dataset } from './catalogue';
   import { geotiff, mapUrl, snapshots, snowcastStac, type Connection, type SourcePanel } from './qgis';
   import QgisArchive from './QgisArchive.svelte';
@@ -109,7 +110,12 @@
   {/if}
 {/snippet}
 
-<button class="link" aria-haspopup="dialog" onclick={show}>{related && !archive && !dataset.api ? 'GeoMet in QGIS' : 'QGIS links'}</button>
+<div class="qgis-action">
+  <button aria-haspopup="dialog" onclick={show}>
+    <Icon name="layers" size={18}/>
+    {related && !archive && !dataset.api ? 'View GeoMet in QGIS' : 'View in QGIS'}
+  </button>
+</div>
 <dialog bind:this={dialog} aria-label="QGIS connections" onclose={close}>
   <div class="row">
     <h2>Connect to QGIS</h2>
@@ -248,6 +254,15 @@
 </dialog>
 
 <style>
+  .qgis-action { padding-block: 10px; background: inherit; }
+  .qgis-action button {
+    width: 100%; min-height: 44px; border-radius: 7px; font-weight: 650;
+    color: var(--teal); background: var(--panel); border: 1px solid currentColor;
+  }
+  .qgis-action button:hover { background: color-mix(in srgb, var(--teal) 8%, var(--panel)); }
+  @media (min-height: 540px) {
+    .qgis-action { position: sticky; top: 0; z-index: 2; }
+  }
   dialog { width: min(92vw, 550px); max-height: 90dvh; overflow-wrap: anywhere; }
   .product { margin-top: 4px; font-size: 13px; }
   section { margin-top: 18px; padding-top: 17px; border-top: 1px solid var(--border); }

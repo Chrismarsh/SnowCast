@@ -162,11 +162,6 @@
             {@const other = alternate}
             <button class="link" onclick={() => choose(other)}>Switch to {other.source}</button>
           {/if}
-          {#if qgis}
-            {#key choice}
-              <QgisLinks {dataset} source={qgis} {catalogue} {ids} {start} {end} {sourcePanel}/>
-            {/key}
-          {/if}
           <button class="link" onclick={showDownloads}>Downloads</button>
         </div>
       {/if}
@@ -185,6 +180,11 @@
   </article>
 
   <Sidebar>
+    {#if dataset && qgis}
+      {#key choice}
+        <QgisLinks {dataset} source={qgis} {catalogue} {ids} {start} {end} {sourcePanel}/>
+      {/key}
+    {/if}
     {#if region}
       <RegionMap bind:this={regionMap} {bounds} {domain} onchange={b => { bounds = b; moved = false; }} reset={() => reset()}/>
     {/if}
@@ -250,7 +250,7 @@
     <li>Where regional selection is available, expand the map, drag the box or draw a new one. You can enter WGS84 coordinates below the map. Use negative longitudes west of Greenwich. The map sets download bounds only.</li>
     <li>Choose the inclusive UTC dates or forecast run and times. Some products have different dates by field or station. On desktop, drag the divider to resize the sidebar. Double-click to reset.</li>
     <li>For climate projections, check the experiments you need. HPFX shows the selected fields for each experiment and skips unavailable combinations.</li>
-    <li>Open QGIS links beside the dataset description. Regional GeoMet links use the map box. SnowCast, HPFX and Datamart links open original files. GeoMet in QGIS identifies a related service with its own dates and fields.</li>
+    <li>Choose View in QGIS at the top of the download sidebar to copy a connection link. Regional GeoMet links use the map box. SnowCast, HPFX and Datamart links open original files. View GeoMet in QGIS identifies a related service with its own dates and fields.</li>
     <li>Download NetCDF supports small SnowCast and selected GeoMet requests up to 25 MiB of uncompressed data and 60 GeoMet requests. When the button is disabled, the message below explains why.</li>
     <li>Switch between Python and R to preview, copy or save the code. Install the packages listed at the top and run it locally. Other products offer links to the provider's files. Check output paths before running a script, as existing files may be overwritten.</li>
   </ol>

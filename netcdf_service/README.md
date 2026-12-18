@@ -158,9 +158,9 @@ sudo restorecon -RF /var/www/html/snowcast-data
 3. Select a larger area or longer period. When the page reports a limit,
    verify that both Python and R script downloads still work.
 4. Check that the catalogue below lists a child link for each published
-   project and variable. Select SnowCast → **QGIS links** and try **Copy URL**
+   project and variable. Select SnowCast → **View in QGIS** and try **Copy URL**
    under STAC. In the QGIS Browser add a STAC connection and open a date.
-5. Choose HPFX HRDPS and open **QGIS links**. A recent run with a published
+5. Choose HPFX HRDPS and open **View in QGIS**. A recent run with a published
    field should show a GRIB2 filename and **Copy URL**. The following check
    requests just the listing for yesterday's 00 UTC run at lead 006.
 
