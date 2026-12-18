@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { expect, it } from 'vitest';
-import { coverage, describe, features } from './ogc';
+import { coverages, describe, features } from './ogc';
 import { apiScripts } from './ogcScripts';
 
 const bounds = [-122, 48, -115, 55];
@@ -27,37 +27,67 @@ it('uses the advertised native format and a closed monthly time range with axis 
     temporal: { interval: [['2006-01', '2100-12']] }, percentile: { interval: [[5, 50, 95]] },
     scenario: { interval: [['RCP2.6', 'RCP4.5']] },
   } }, props);
-  c.values.scenario = 'RCP4.5';
-  const file = coverage(id, bounds, c);
+  c.experiments!.selected = ['RCP4.5'];
+  const [file] = coverages(id, bounds, c);
   const request = new URL(file.url);
-  expect(file.name).toBe('climate-dcs-projected-monthly-absolute.nc');
+  expect(file.name).toBe('climate-dcs-projected-monthly-absolute-pr-RCP4.5.nc');
   expect(request.pathname).toBe('/collections/' + id + '/coverage');
   expect(Object.fromEntries(request.searchParams)).toEqual({
     f: 'NetCDF', bbox: bounds.join(','), properties: 'pr',
     datetime: '2100-12/2100-12', subset: 'percentile(50),scenario(RCP4.5)',
   });
   c.period!.from = '2005-11';
-  expect(() => coverage(id, bounds, c)).toThrow();
+  expect(() => coverages(id, bounds, c)).toThrow();
   const mean = describe({ links, extent: {
     temporal: { interval: [['2030', '2040']] }, 'P20Y-Avg': { interval: [['2021-2040', '2041-2060']] },
   } }, props);
   expect(mean.period).toBeUndefined();
 });
 
+it('keeps experiments and fields scoped to each collection and prevents duplicate file writes', () => {
+  const id = 'climate:candcsu6:projected:annual:P30Y-Avg';
+  const c = describe({ links, extent: {
+    scenario: { interval: [['SSP126', 'SSP245', 'SSP585']] }, 'P30Y-Avg': { interval: [['2021-2050']] },
+  } }, { AirTempAnomaly: {}, PrecipAnomaly: {} });
+  expect(c.experiments!.selected).toEqual(['SSP126']);
+  c.property = 'PrecipAnomaly';
+  c.experiments!.selected = ['SSP585', 'SSP126', 'SSP126'];
+  const files = coverages(id, bounds, c);
+  expect(files.map(f => f.experiment)).toEqual(['SSP126', 'SSP585']);
+  const script = apiScripts(files, false);
+  for (const file of files) {
+    const query = new URL(file.url).searchParams;
+    expect(query.get('properties')).toBe('PrecipAnomaly');
+    expect(query.get('subset')).toBe('P30Y-Avg(2021-2050),scenario(' + file.experiment + ')');
+    expect(file.name).toContain('-PrecipAnomaly-' + file.experiment + '.nc');
+    for (const code of [script.code, script.rCode]) {
+      expect(code).toContain(file.name);
+      expect(code).toContain(file.url);
+    }
+  }
+  c.experiments!.selected = [];
+  expect(() => coverages(id, bounds, c)).toThrow('Select at least one experiment');
+  c.experiments!.selected = ['SSP370'];
+  expect(() => coverages(id, bounds, c)).toThrow('available field');
+  c.experiments!.selected = ['SSP126'];
+  c.property = 'Precip';
+  expect(() => coverages(id, bounds, c)).toThrow('available field');
+});
+
 it('checks the special RDPA accumulation hours and keeps the native GRIB', () => {
   const c = describe({ links: [{ ...links[0], type: 'application/x-grib2' }],
     extent: { temporal: { interval: [['2011-04-06T12Z', '2012-10-02T12Z']] } } }, props);
   const id = 'weather:rdpa:15km:24f';
-  expect(coverage(id, bounds, c).name).toMatch(/\.grib2$/);
+  expect(coverages(id, bounds, c)[0].name).toMatch(/\.grib2$/);
   c.period!.from = '2012-01-01T06Z';
-  expect(() => coverage(id, bounds, c)).toThrow();
+  expect(() => coverages(id, bounds, c)).toThrow();
   c.period!.from = '2012-01-01T12Z';
-  expect(new URL(coverage(id, bounds, c).url).searchParams.get('datetime')).toBe('2012-01-01T12Z/2012-10-02T12Z');
+  expect(new URL(coverages(id, bounds, c)[0].url).searchParams.get('datetime')).toBe('2012-01-01T12Z/2012-10-02T12Z');
 });
 
 it.runIf(spawnSync('python', ['--version']).status === 0)('runs the scripts against short pages and a native response', () => {
   const grid = describe({ links, extent: {} }, props);
-  const raster = coverage('climate:cmip5:projected:annual:anomaly', bounds, grid);
+  const [raster] = coverages('climate:cmip5:projected:annual:anomaly', bounds, grid);
   const pages = apiScripts([stations, daily], true);
   const native = apiScripts([raster], false);
   expect(pages.rCode).toContain(stations.url);
@@ -89,7 +119,7 @@ it('pins the CanSIPS initialization month and uses CoverageJSON for regional hin
       period: { interval: ['P00M', 'P01M'] } } }, props);
   expect(c.axes.member).toHaveLength(40);
   c.run!.month = '2019-06';
-  const file = coverage('weather:cansips:100km:hindcast', bounds, c);
+  const [file] = coverages('weather:cansips:100km:hindcast', bounds, c);
   const query = new URL(file.url).searchParams;
   expect(file.name).toMatch(/\.covjson$/);
   expect(query.get('f')).toBe('json');
@@ -97,9 +127,9 @@ it('pins the CanSIPS initialization month and uses CoverageJSON for regional hin
   const member = describe({ links, extent: {
     reference_time: { interval: [['2013-04', '2026-04']] }, member: { interval: [[1, 20]] },
   } }, props);
-  const q = new URL(coverage('weather:cansips:250km:forecast:members', bounds, member).url).searchParams;
+  const q = new URL(coverages('weather:cansips:250km:forecast:members', bounds, member)[0].url).searchParams;
   expect(q.get('subset')).toBe('member(1)');
   expect(q.get('datetime')).toBe('2026-04/2026-04');
   c.run!.month = '2021-01';
-  expect(() => coverage('weather:cansips:100km:hindcast', bounds, c)).toThrow();
+  expect(() => coverages('weather:cansips:100km:hindcast', bounds, c)).toThrow();
 });

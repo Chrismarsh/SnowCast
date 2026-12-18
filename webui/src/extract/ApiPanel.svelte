@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import type { Dataset } from './catalogue';
   import { dateKey, dayMs, type ScriptLanguage } from './selection';
-  import { collection, coverage, features, hasDate, readCoverage, type Coverage, type Download } from './ogc';
+  import { collection, coverages, features, hasDate, readCoverage, type Coverage, type Download } from './ogc';
   import { apiScripts } from './ogcScripts';
   import Script from './Script.svelte';
 
@@ -45,15 +45,16 @@
     return () => { clearTimeout(timer); controller.abort(); };
   });
 
-  const files = $derived(ids.map((id): { file?: Download; error?: string } => {
+  const files = $derived(ids.map((id): { downloads?: Download[]; error?: string } => {
     try {
-      if (paged) return { file: features(id, bounds, start, end) };
-      return grids[id] ? { file: coverage(id, bounds, grids[id]) } : {};
+      if (paged) return { downloads: [features(id, bounds, start, end)] };
+      return grids[id] ? { downloads: coverages(id, bounds, grids[id]) } : {};
     } catch (e) {
       return { error: e instanceof Error ? e.message : 'Invalid subset.' };
     }
   }));
-  const downloads = $derived(files.flatMap(item => item.file ?? []));
+  const downloads = $derived(files.every(item => item.downloads?.length)
+    ? files.flatMap(item => item.downloads ?? []) : []);
 </script>
 
 <section class="dates">
@@ -109,6 +110,20 @@
               </select>
             </label>
           {/each}
+          {#if c.experiments}
+            {@const experiments = c.experiments}
+            <fieldset>
+              <legend>Experiments for {c.property}</legend>
+              {#each experiments.options as option}
+                <label class="conversion">
+                  <input type="checkbox" value={option} checked={experiments.selected.includes(option)}
+                    onchange={e => experiments.selected = e.currentTarget.checked
+                      ? [...experiments.selected, option] : experiments.selected.filter(value => value !== option)}/>
+                  {option}
+                </label>
+              {/each}
+            </fieldset>
+          {/if}
         {:else if failed[id]}
           <p class="warning" role="alert">Unable to read GeoMet fields. <button class="link" onclick={() => refresh++}>Retry</button></p>
         {:else}
@@ -117,21 +132,23 @@
       {/if}
       {#if item.error}
         <p class="warning" role="status">{item.error}</p>
-      {:else if item.file}
-        <a class="link" href={item.file.url} target="_blank" rel="noreferrer">
-          {paged ? 'Preview GeoJSON' : 'Download ' + item.file.format}
-        </a>
+      {:else}
+        {#each item.downloads ?? [] as file}
+          <a class="link" href={file.url} target="_blank" rel="noreferrer">
+            {paged ? 'Preview GeoJSON' : 'Download ' + file.format + ' from GeoMet'}
+            {#if file.experiment} · {c.property} · {file.experiment}{/if}
+          </a>
+        {/each}
       {/if}
     </div>
   {/each}
 </section>
 
-{#if ids.length && downloads.length === ids.length}
-  <Script result={apiScripts(downloads, paged)} source="geomet_api" format="GeoMet API"
-    countText={ids.length + (ids.length === 1 ? ' collection' : ' collections')}
-    output={paged ? 'GeoJSON pages in a new folder' : 'regional files in a new folder'}
-    direct={false} bind:language/>
-{/if}
+<Script result={downloads.length ? apiScripts(downloads, paged) : {}} source="geomet_api" format="GeoMet API"
+  countText={paged ? ids.length + (ids.length === 1 ? ' collection' : ' collections')
+    : downloads.length + (downloads.length === 1 ? ' file' : ' files')}
+  output={paged ? 'GeoJSON pages in a new folder' : 'regional files in a new folder'}
+  direct={false} bind:language/>
 
 <style>
   .collection { display: grid; gap: 8px; margin-top: 14px; font-size: 13px; min-width: 0; grid-template-columns: minmax(0,1fr); }
@@ -139,4 +156,7 @@
   .collection .date-inputs, .collection p { margin: 0; }
   .collection label { color: var(--muted); font-size: 12px; }
   .collection .picker { margin-top: 4px; }
+  fieldset { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 16px; }
+  legend { font-weight: 600; padding: 0; overflow-wrap: anywhere; }
+  .collection .conversion { color: inherit; font-size: 13px; margin: 0; min-height: 34px; cursor: pointer; }
 </style>

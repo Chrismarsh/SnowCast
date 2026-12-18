@@ -22,11 +22,27 @@
   type View = 'land' | 'all' | 'selected';
   let query = $state(untrack(() => filter));
   let view = $state<View>(untrack(() => !filter && land.length ? 'land' : 'all'));
+  // Climate WCS publishes separate layers for each combination of field,
+  // experiment and period. The checklist narrows the layer list only.
+  const byExperiment = $derived.by(() => {
+    const labels = new Map<string, string>();
+    if (dataset.source === 'GeoMet Climate') {
+      for (const field of dataset.vars) {
+        const label = field.name.split(' · ', 2)[1];
+        if (/^(Historical|SSP\d|RCP\d)/.test(label)) labels.set(field.id, label);
+      }
+    }
+    return labels;
+  });
+  const experiments = $derived([...new Set(byExperiment.values())].sort());
+  let visible = $state<string[]>(untrack(() => experiments));
+  const filtered = $derived(view === 'all' && visible.length < experiments.length);
   const groups = $derived.by(() => {
     const terms = tokenize(query);
     const result = new Map<string, Field[]>();
     for (const field of view === 'land' ? land : dataset.vars) {
       if (view === 'selected' && !selected.has(field.id)) continue;
+      if (filtered && !visible.includes(byExperiment.get(field.id) ?? '')) continue;
       if (terms.length && !matchesField(field, terms)) continue;
       if (!result.has(field.group)) result.set(field.group, []);
       result.get(field.group)!.push(field);
@@ -62,7 +78,7 @@
   // A bulk action on a large catalogue should never silently add thousands
   // of hidden fields. Restrict it to rows in the expanded, loaded pages.
   const scope = $derived(view === 'land' ? land : dataset.vars);
-  const all = $derived(view !== 'selected' && !query.trim() && scope.length <= pageSize);
+  const all = $derived(view !== 'selected' && !query.trim() && !filtered && scope.length <= pageSize);
   const bulk = $derived(all ? scope : groups.flatMap(([name, fields]) =>
     open.includes(name) ? fields.slice(0, limits[name] ?? pageSize) : []));
   const clear = $derived(ids.length > 0 && !(all && ids.length < scope.length &&
@@ -103,6 +119,24 @@
     {/if}
   </div>
 
+  {#if experiments.length && view === 'all'}
+    <fieldset>
+      <legend>Filter variables by experiment</legend>
+      {#each experiments as value}
+        <label><input type="checkbox" {value} checked={visible.includes(value)}
+          onchange={e => {
+            visible = e.currentTarget.checked ? [...visible, value] : visible.filter(v => v !== value);
+            show('all', query);
+          }}/>{value}</label>
+      {/each}
+      {#if filtered}
+        <button class="link" onclick={() => { visible = experiments; show('all', query); }}>Show all experiments</button>
+        {#if ids.some(id => !visible.includes(byExperiment.get(id) ?? ''))}
+          <p class="note">Hidden selections are still included. Open Selected to review them.</p>
+        {/if}
+      {/if}
+    </fieldset>
+  {/if}
   <div class="groups" bind:this={list}>
     {#each groups as [name, fields] (name)}
       {@const expanded = open.includes(name)}
@@ -147,7 +181,7 @@
     {:else}
       <div class="empty">
         <p role="status">{view === 'selected' && !query ? 'No ' + noun + ' selected.' : 'No matches in this view.'}</p>
-        <button class="link" onclick={() => show('all')}>Show all {noun}</button>
+        <button class="link" onclick={() => { visible = experiments; show('all'); }}>Show all {noun}</button>
       </div>
     {/each}
   </div>
@@ -165,6 +199,11 @@
 
 <style>
   .fields { container-type: inline-size; border-top: 1px solid var(--border); padding-top: 22px; }
+  fieldset { display: flex; flex-wrap: wrap; align-items: center; min-width: 0; gap: 4px 16px; border: 0; padding: 0; margin: 0 0 14px; font-size: 13px; }
+  legend { padding: 0; font-weight: 650; }
+  fieldset label { display: flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; }
+  fieldset input { width: 16px; height: 16px; margin: 0; accent-color: var(--teal); }
+  fieldset .note { margin: 0; flex-basis: 100%; }
   .heading, .counter, .views, .preset, .options label, .convert, .convert label { display: flex; align-items: center; }
   .heading { justify-content: space-between; flex-wrap: wrap; gap: 8px; }
   h2 { font-size: 23px; letter-spacing: -.75px; overflow-wrap: anywhere; }

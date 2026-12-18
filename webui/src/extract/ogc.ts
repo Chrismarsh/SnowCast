@@ -1,13 +1,14 @@
 import { dateKey, validRegion } from './selection';
 
 export const collection = (id: string) => 'https://api.weather.gc.ca/collections/' + id;
-export type Download = { url: string; name: string; format: string };
+export type Download = { url: string; name: string; format: string; experiment?: string };
 type Interval = { interval?: (string | number | (string | number)[])[] };
 type Metadata = { extent: Record<string, Interval>; links: { href: string; type: string }[] };
 type Properties = Record<string, { title?: string }>;
 export type Coverage = {
   properties: Properties; format: string; extension: string; axes: Record<string, string[]>;
   property: string; values: Record<string, string>;
+  experiments?: { axis: string; options: string[]; selected: string[] };
   run?: { min: string; max: string; month: string };
   period?: { from: string; to: string; min: string; max: string };
 };
@@ -51,10 +52,15 @@ export function describe({ extent, links }: Metadata, properties: Properties): C
   const property = Object.keys(properties)[0];
   if (!property || !native) throw new Error('Missing fields or file format.');
   const axes: Coverage['axes'] = {}, values: Coverage['values'] = {};
+  let experiments: Coverage['experiments'];
   for (const [name, axis] of Object.entries(extent)) {
     if (['spatial', 'temporal', 'reference_time'].includes(name) || !axis.interval) continue;
     const choices = axis.interval.flat().map(String);
     if (!choices.length) continue;
+    if (name === 'scenario' || name === 'experiment') {
+      experiments = { axis: name, options: [...new Set(choices)], selected: [choices[0]] };
+      continue;
+    }
     if (name === 'member' && choices.length === 2) {
       const [low, high] = choices.map(Number);
       if (high > low && high - low < 1000) {
@@ -70,7 +76,7 @@ export function describe({ extent, links }: Metadata, properties: Properties): C
   const run = first && last ? { min: first, max: last, month: last } : undefined;
   const period = min && max && !run && !Object.keys(axes).some(k => k === 'period' || k.endsWith('-Avg'))
     ? { min, max, from: max, to: max } : undefined;
-  return { format: native[1], extension: native[2], properties, property, axes, values, period, run };
+  return { format: native[1], extension: native[2], properties, property, axes, values, period, run, experiments };
 }
 
 export async function readCoverage(id: string, signal: AbortSignal) {
@@ -94,7 +100,7 @@ function validTime(id: string, value: string, example: string) {
   return /^\d{4}(-[01]\d)?$/.test(value) && Number.isFinite(Date.parse(value));
 }
 
-export function coverage(id: string, bounds: number[], c: Coverage): Download {
+export function coverages(id: string, bounds: number[], c: Coverage): Download[] {
   // The CanSIPS hindcast advertises GRIB but that response fails on
   // regional requests. GeoMet serves the same subset as CoverageJSON.
   const hindcast = id === 'weather:cansips:100km:hindcast';
@@ -120,7 +126,22 @@ export function coverage(id: string, bounds: number[], c: Coverage): Download {
     if (!id.endsWith(':members')) parts.push('reference_time(' + month + ')');
     if (id.endsWith(':members') || hindcast) params.set('datetime', month + '/' + month);
   }
-  if (parts.length) params.set('subset', parts.join(','));
-  const name = id.replaceAll(':', '-') + '.' + (hindcast ? 'covjson' : c.extension);
-  return { url: collection(id) + '/coverage?' + params, name, format: hindcast ? 'CoverageJSON' : c.format };
+  // Each collection advertises its own fields and scenarios. Request one
+  // scenario per file so scripts and individual links use the same subsets.
+  const { experiments } = c;
+  const file = (experiment?: string): Download => {
+    const subset = experiments ? [...parts, experiments.axis + '(' + experiment + ')'] : parts;
+    if (subset.length) params.set('subset', subset.join(','));
+    const suffix = experiment ? '-' + c.property + '-' + experiment : '';
+    const name = id.replaceAll(':', '-') + suffix + '.' + (hindcast ? 'covjson' : c.extension);
+    return { url: collection(id) + '/coverage?' + params, name, format: hindcast ? 'CoverageJSON' : c.format, experiment };
+  };
+  if (!experiments) return [file()];
+  const { selected, options } = experiments;
+  if (!selected.length) throw new Error('Select at least one experiment for this collection.');
+  if (!Object.hasOwn(c.properties, c.property) || !selected.every(value => options.includes(value)) ||
+      ![c.property, ...selected].every(value => /^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(value))) {
+    throw new Error('Choose an available field and experiments for this collection.');
+  }
+  return options.filter(value => selected.includes(value)).map(file);
 }

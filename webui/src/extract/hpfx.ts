@@ -12,11 +12,20 @@ const escapeId = (id: string) => id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const provinces = 'AB BC MB NB NL NS NT NU ON PE QC SK YT'.split(' ');
 const radars = 'CASAG CASBE CASBI CASBV CASCL CASCM CASCV CASDR CASET CASFM CASFT CASFW CASGO CASHP CASHR CASKR CASLA CASMA CASMB CASMM CASMR CASPG CASRA CASRF CASSF CASSM CASSN CASSR CASSS CASSU CASVD CASWL'.split(' ');
 
-export function hpfxSubset(d: Dataset) {
-  // The script clips one single-field GRIB grid at a time. Bundled ensembles,
-  // point reports and mixed ocean/atmosphere products stay in native format.
-  return d.provider === 'HPFX' && d.kind === 'GRIB2' && d.cat !== 'Ensembles' &&
-    !['CanSIPS', 'GEWPS', 'REWPS'].includes(d.key);
+// Choose a reader only for products with a known geometry. In particular
+// AQHI observations are station codes in CSV, while forecasts include points.
+export function hpfxClipKind(d: Dataset, ids: string[] = []) {
+  if (d.provider !== 'HPFX') return;
+  if (['GRIB2', 'GRIB2 + NetCDF', 'NetCDF', 'GeoTIFF', 'GeoJSON', 'Shapefile'].includes(d.kind)) return d.kind;
+  if (d.key === 'Weather summaries') return 'XML';
+  if (d.key === 'Hydrometric') return 'CSV';
+  if (d.key === 'Coastal flooding') return 'GeoJSON polygons';
+  if (d.kind === 'JSON' && (d.key.endsWith(' PROGNOS') || d.url.includes('/watersheds/'))) return 'GeoJSON';
+  if (d.key === 'AQHI' && ids.length === 1 && ids[0] === 'forecast') return 'GeoJSON';
+}
+
+export function hpfxSubset(d: Dataset, ids?: string[]) {
+  return !!hpfxClipKind(d, ids);
 }
 
 export function hpfxOptions(d: Dataset) {
@@ -38,7 +47,7 @@ export function hpfxOptions(d: Dataset) {
     if (h % step === 0) leads.push(pad(h, 3));
   }
 
-  let label = '', options: string[] = [];
+  let label = '', options: string[] = [], experiments: string[] = [];
   if (path.includes('/watersheds/')) {
     label = 'Drainage area';
     options = Array.from({ length: 11 }, (_, i) => 'area' + pad(i + 1));
@@ -52,42 +61,57 @@ export function hpfxOptions(d: Dataset) {
     label = 'Radar site';
     options = radars.filter(s => s !== 'CASRF' || d.key === 'DPQPE');
   } else if (path.startsWith('climate/') && d.kind === 'NetCDF') {
-    label = 'Experiment';
     const scenarios = d.key === 'CMIP6' ? ['ssp126', 'ssp245', 'ssp370', 'ssp585'] :
       d.key === 'CanDCS-U6' ? ['ssp126', 'ssp245', 'ssp585'] : ['RCP2.6', 'RCP4.5', 'RCP8.5'];
-    options = ['historical', ...scenarios];
+    experiments = ['historical', ...scenarios];
   }
   const periods = ['CanGRD', 'CMIP5', 'DCS', 'AHCCD'].includes(d.key) ?
     ['annual', 'monthly', 'DJF', 'MAM', 'JJA', 'SON'] : [];
-  return { path, periods, model, seasonal, dated, cycles, leads, flat, label, options };
+  return { path, periods, model, seasonal, dated, cycles, leads, flat, label, options, experiments };
 }
 
 export type ArchiveChoice = {
   start: string; end: string; hour: string; first: string; last: string; option: string; period: string;
+  experiments: string[];
 };
 
 export function hpfxDefaults(d: Dataset, now = new Date()): ArchiveChoice {
-  const { cycles, leads, options, seasonal, path } = hpfxOptions(d);
+  const { cycles, leads, options, experiments, seasonal, path } = hpfxOptions(d);
   const day = dateKey(now.getTime() - dayMs);
   const start = seasonal ? (path.endsWith('/hindcast/') ? '2020-01' : day.slice(0, 7)) : day;
   // The first WEonG accumulation is only present at later leads.
   const lead = d.key === 'HRDPS-WEonG' ? '018' : leads.includes('006') ? '006' : leads[0] ?? '';
   const hour = d.key === 'HRDPS-WEonG' ? '12' : ['RDPA', 'HRDPA'].includes(d.key) ? '06' : cycles[0] ?? '';
-  return { start, end: start, hour, first: lead, last: lead, option: options[0] ?? '', period: 'annual' };
+  return { start, end: start, hour, first: lead, last: lead, option: options[0] ?? '', period: 'annual',
+    experiments: experiments.slice(0, 1) };
 }
 
-export type Listing = { folders: string[]; pattern: string; leads: string[] };
+export type Listing = { folders: string[]; pattern: string; patterns?: string[]; leads: string[]; kind?: string };
 export type ArchivePlan = { links: string[]; listing?: Listing; note?: string; error?: string };
 
+// HPFX climate directory contents differ by experiment and reporting period.
+// Use the same partition for the checkbox summaries and the file matchers.
+export function experimentFields(d: Dataset, ids: string[], experiment: string, period: string) {
+  const fields = d.vars.filter(v => ids.includes(v.id));
+  function available(id: string) {
+    if (d.key === 'CanDCS-U6' && experiment === 'historical') return !id.endsWith('Anomaly');
+    if (period === 'monthly' && id.endsWith('_anom')) {
+      if (d.key === 'DCS') return false;
+      if (d.key === 'CMIP5') return id === 'TEMP_anom';
+    }
+    return true;
+  }
+  return { included: fields.filter(v => available(v.id)), missing: fields.filter(v => !available(v.id)) };
+}
+
 export function hpfxPlan(d: Dataset, ids: string[], c: ArchiveChoice, now = new Date()): ArchivePlan {
-  const { path, model, seasonal, dated, cycles, leads, flat, options, periods } = hpfxOptions(d);
+  const { path, model, seasonal, dated, cycles, leads, flat, options, experiments, periods } = hpfxOptions(d);
   const fail = (error: string) => ({ links: [d.url], error });
   if (!ids.length || !ids.every(id => d.vars.some(v => v.id === id))) return fail('Select at least one field or product.');
   if (cycles.length && !cycles.includes(c.hour)) return fail('Choose a UTC run hour.');
   if (options.length && !options.includes(c.option)) return fail('Choose an archive option.');
   if (periods.length && !periods.includes(c.period)) return fail('Choose a reporting period.');
-  if (c.period === 'monthly' && ((d.key === 'DCS' && ids.some(id => id.endsWith('_anom'))) ||
-      (d.key === 'CanGRD' && ids.some(id => id.endsWith('_trend'))))) {
+  if (c.period === 'monthly' && d.key === 'CanGRD' && ids.some(id => id.endsWith('_trend'))) {
     return fail('This series is published annually or seasonally. Choose a different reporting period.');
   }
   const selected = leads.filter(h => h >= c.first && h <= c.last);
@@ -111,7 +135,7 @@ export function hpfxPlan(d: Dataset, ids: string[], c: ArchiveChoice, now = new 
   const fields = alternatives(ids.map(escapeId));
   const plan = (suffixes: string[], pattern?: string, note?: string, hours: string[] = []): ArchivePlan => {
     const folders = bases.flatMap(base => [...new Set(suffixes)].map(suffix => base + suffix));
-    return { links: folders, listing: pattern ? { folders, pattern, leads: hours } : undefined, note };
+    return { links: folders, listing: pattern ? { folders, pattern, leads: hours, kind: hpfxClipKind(d, ids) } : undefined, note };
   };
   if (seasonal) {
     if (!/^\d{4}-(0[1-9]|1[012])$/.test(c.start)) return fail('Choose a year and month.');
@@ -142,11 +166,31 @@ export function hpfxPlan(d: Dataset, ids: string[], c: ArchiveChoice, now = new 
     const tokens = ids.map(id => escapeId(id).replace('_', area + '_'));
     return plan([area ? c.option + '/' : ''], '_MSC_' + alternatives(tokens) + '_', 'Files contain the complete time series.');
   }
-  return otherProducts(d, ids, fields, c.option, c.period, plan);
+  if (!experiments.length) return otherProducts(d, ids, fields, c.option, c.period, plan);
+  if (!c.experiments.length || c.experiments.some(e => !experiments.includes(e))) {
+    return fail('Choose at least one listed experiment.');
+  }
+  const folders: string[] = [], patterns: string[] = [];
+  let note: string | undefined;
+  for (const experiment of experiments.filter(e => c.experiments.includes(e))) {
+    const { included } = experimentFields(d, ids, experiment, c.period);
+    if (!included.length) continue;
+    const selectedIds = included.map(v => v.id);
+    const part = otherProducts(d, selectedIds, alternatives(selectedIds.map(escapeId)), experiment, c.period, plan);
+    if (!part.listing) return fail('No files listed for ' + experiment + '.');
+    for (const folder of part.listing.folders) {
+      folders.push(folder);
+      patterns.push(part.listing.pattern);
+    }
+    note = part.note;
+  }
+  if (!folders.length) return fail('No selected fields are available. Change the experiment, fields or reporting period.');
+  return { links: folders, listing: { folders, pattern: patterns[0], patterns, leads: [], kind: d.kind }, note };
 }
 
 export function hpfxRequest(plan: ArchivePlan, bounds?: number[]): Result {
   if (!plan.listing || plan.error) return { error: plan.error };
+  if (bounds && !plan.listing.kind) return { error: 'Local subsetting is unavailable for this file type.' };
   if (bounds && !validRegion(bounds)) return { error: 'Choose a valid download area.' };
   return hpfxScripts(plan.listing, bounds);
 }
@@ -172,7 +216,7 @@ function otherProducts(
       return plan(ids.map(id => option + '/' + id + '/'), '[.]xml$');
     case 'Hydrometric':
       return plan(ids.map(id => option + '/' + id.split('/')[0] + '/'), '_hydrometric[.]csv$',
-        'Each file includes both level and discharge. The script downloads all stations in the province or territory.');
+        'Each file includes both level and discharge.');
     case 'AQHI':
       return plan(ids.map(id => option + '/' + id + '/realtime/' + (id === 'observation' ? 'csv/' : 'json/')), '[.](csv|json)$');
     case 'DPQPE':

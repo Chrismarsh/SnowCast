@@ -6,6 +6,13 @@ maximum lead. Other rows show observation, analysis, projection or archive
 dates. The bounds are the outer range across fields and may include gaps.
 Use the source controls to check individual fields, stations and cycles.
 
+Choose **Point** for station and location records or **Spatial** for grids,
+areas, tracks and maps. **Spatial resolution** filters by the published
+spacing in metres, kilometres or degrees. Products with several grid sizes
+match any of their sizes. **Grid / type** names the geometry for records
+without a regular grid. **No grid** groups those products. A missing grid
+spacing is labelled **Grid size unknown**.
+
 The selected dataset includes a short description and a link to its
 documentation. Choose **Info** beside any variable, collection or product to
 inspect its source identifier, definition, level, units and dates where
@@ -23,7 +30,7 @@ the region, times and download controls follow the field list.
 | SnowCast | Published project COGs, cropped locally or by the optional NetCDF service |
 | GeoMet Weather and Climate WCS | Python or R to regional NetCDF, plus direct NetCDF for supported land fields |
 | GeoMet API | Direct subset links and scripts for gridded collections and GeoJSON features, including points |
-| HPFX | Native files from the archive, local clipping on supported grids, or selected directories for individual stations and issues |
+| HPFX | Regional subsets of supported grids, stations and polygons, native files, or directories for individual stations and issues |
 | Datamart | Existing hourly HRDPS series assembled from consecutive runs |
 
 The static site builds independently of the v3 viewer. The optional
@@ -31,7 +38,8 @@ The static site builds independently of the v3 viewer. The optional
 applies unchanged. The page checks `/api/exports` at startup. Only local
 SnowCast files and the existing 109 approved GeoMet fields can reach this
 service. The 25 MiB and 60 GeoMet request limits still apply. Additional
-sources use the user's computer for data transfers.
+sources use the user's computer for data transfers. **Download NetCDF** stays
+visible with an explanation when a selection or the service is unavailable.
 
 ## Deploy on the SnowCast Apache host
 
@@ -122,9 +130,9 @@ identifier changes require an inventory review and a rebuild.
 ## Download data with a script
 
 Choose **SnowCast**, one variable, **Latest day** and a small box. Select
-**Downloads**, then **Python script** or **R script** under **Download data with a script**.
-Save the script in a fresh directory. Each script includes the selected region,
-variables and UTC times. Switching languages keeps the selection.
+**Downloads**, then choose **Python** or **R** above the code. The preview
+opens by default and updates as you edit the selection. Save the script in
+a fresh directory. Switching languages keeps the region, variables and UTC times.
 
 | Button | Install the packages listed on the first line | Run in the script directory |
 | --- | --- | --- |
@@ -136,7 +144,7 @@ rerun can replace the file. Inspect the result with `ncdf4::nc_open("snowcast.nc
 in R or `xarray.open_dataset("snowcast.nc")` in Python. **Copy code** copies
 the same script for use in an editor or notebook. GeoMet Weather WCS downloads in R use
 `ncdf4`. SnowCast, Climate WCS and local GRIB clipping also use `terra`.
-Use **Show code** for an inline preview that follows your selection.
+Use **Show code** to collapse or reopen the preview.
 
 ## Data and time conventions
 
@@ -231,7 +239,9 @@ checked fields. **Selected** shows the fields included in your request.
   named bands for years or months. The timestamp of a fixed-period statistic
   is the start of its period. See the [GeoMet WCS guide](https://eccc-msc.github.io/open-data/msc-geomet/wcs_en/).
 - **GeoMet API** lets you select collections and then the available grid
-  properties, periods or members. The file format depends on the collection.
+  properties, periods or members. Where a collection offers experiments,
+  check one or more for its chosen field. Each field and experiment pair has
+  a separate download link and filename. The file format depends on the collection.
   CanSIPS hindcasts use CoverageJSON. Pick a box spanning several grid cells
   for coarse products. For features, the scripts save paginated GeoJSON,
   including station and geometry attributes. Dates appear for collections
@@ -240,11 +250,29 @@ checked fields. **Selected** shows the fields included in your request.
   point products. The archive date picker supports up to 60 days per script.
   These are file archive dates, which can differ from the forecast times.
   A directory may have only a subset of the listed fields. Use a short
-  period initially. Each selected GRIB2 file is transferred in full. Where
-  **Clip to download area** is available, the script writes one local
-  NetCDF subset per file. Turn it off to keep the original files. The
-  remaining native downloads can include complete archives or all stations
-  in a province. Read the scope shown before running the script.
+  period initially. Read the scope shown before running the script.
+- **Climate experiments** in HPFX share the field selection. Each checked
+  experiment lists its matching fields. Unavailable combinations are flagged
+  and omitted. For example, CanDCS-U6 historical files have no anomalies.
+  Monthly DCS has no anomalies and monthly CMIP5 has only temperature
+  anomalies. Review these rules in `hpfx.ts` when refreshing the catalogue.
+  Climate WCS publishes a separate layer per field, period and experiment.
+  Filtering its layers keeps checked layers in **Selected**.
+- **Clip to download area** is on by default for supported HPFX files.
+  For NetCDF, GRIB2 and GeoTIFF, both scripts transfer full source files
+  temporarily, select cell centres within the map box and save regional
+  NetCDF files. Allow enough disk space for a full input file and the
+  outputs. Multi-group GRIBs can produce several files. For NetCDF inputs
+  and mixed-format CAPS, R requires the NetCDF Operators command `ncks`
+  on your PATH. The generated code lists the other dependencies.
+- **HPFX features** use station positions or, for CaSR watersheds, the
+  published representative point. HRDPA watershed polygons and coastal
+  flood polygons are clipped to the box and saved as GeoJSON. Weather
+  summaries retain matching stations in XML. Hydrometric CSVs are selected
+  using each archive day's station list. Scripts report and skip stations
+  missing from that list. AQHI supports regional selection for forecasts
+  alone. Turn off clipping to save native files. Some reports and images
+  lack usable coordinates and offer native downloads only.
 - **Station and issue directories** for NAEFS, SWOB-ML, SWOB partners, city
   weather, marine weather, climate stations and long-term climate extremes
   open on HPFX for individual file selection. Use the GeoMet API option for
@@ -276,12 +304,13 @@ npm run check
 npm test
 npm run build:extract
 npx playwright install chromium
-npm run test:browser -- extract.spec.ts
+npm run test:browser -- e2e/extract
 ```
 
 The offline tests include a range-serving HTTP raster fixture and simulated
-GRIB and WCS responses. Install R with `ncdf4` and `terra` to run the R
-integration tests locally. The native archive requires cfgrib and ecCodes
+GRIB and WCS responses. Install R with `ncdf4`, `terra`, `jsonlite`, `xml2`
+and the external `ncks` command to run the R integration tests locally.
+The native archive requires cfgrib and ecCodes
 in Python or a GDAL build with rotated GRIB2 support in R. For a GeoMet
 smoke test choose a small box,
 a single forecast field and **Latest time**. Run the downloaded script and

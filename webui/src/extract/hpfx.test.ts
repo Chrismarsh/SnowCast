@@ -65,4 +65,54 @@ describe('HPFX archive', () => {
     expect(hpfxRequest(p).code).not.toContain('xarray');
     expect(hpfxRequest(p).rCode).not.toContain('terra');
   });
+
+  it('only lists compatible fields for each selected experiment', () => {
+    const d = get('CanDCS-U6');
+    const c = { ...defaults(d.key), experiments: ['historical', 'ssp245', 'ssp585'] };
+    const p = hpfxPlan(d, ['AirTemp', 'PrecipAnomaly'], c, now);
+    expect(p.links.map(url => url.split('10km/')[1])).toEqual(['historical/', 'scenarios/ssp245/', 'scenarios/ssp585/']);
+    const patterns = p.listing!.patterns!.map(s => new RegExp(s));
+    expect(patterns.map(re => re.test('_AirTemp-Pct10_Sfc_'))).toEqual([true, true, true]);
+    expect(patterns.map(re => re.test('_PrecipAnomaly-Pct50_Sfc_'))).toEqual([false, true, true]);
+    expect(patterns.some(re => re.test('_AirTempAnomaly-Pct50_Sfc_'))).toBe(false);
+    const subset = hpfxPlan(d, ['PrecipAnomaly'], c, now);
+    expect(subset.links).toEqual(p.links.slice(1));
+    expect(plan(d.key, ['AirTempAnomaly']).error).toMatch(/No selected fields/);
+    for (const experiments of [[], ['ssp370'], ['../']]) {
+      expect(hpfxPlan(d, ['AirTemp'], { ...c, experiments }, now).listing).toBeUndefined();
+    }
+  });
+
+  it('respects reporting periods and matches each climate archive directory once', () => {
+    const experiments = ['historical', 'RCP2.6'];
+    const monthly = (key: string) => ({ ...defaults(key), experiments, period: 'monthly' });
+    const dcs = hpfxPlan(get('DCS'), ['TMEAN_anom', 'TMEAN', 'TMIN'], monthly('DCS'), now);
+    expect(dcs.links).toHaveLength(2);
+    expect(dcs.links.every(link => link.endsWith('monthly_ens/absolute/'))).toBe(true);
+    expect(dcs.listing!.pattern).not.toContain('anom');
+    const cmip = hpfxPlan(get('CMIP5'), ['TEMP_anom', 'SNDPT_anom'], monthly('CMIP5'), now);
+    expect(cmip.links).toHaveLength(2);
+    expect(cmip.listing!.pattern).toContain('TEMP');
+    expect(cmip.listing!.pattern).not.toContain('SNDPT');
+    for (const d of archive.filter(d => hpfxOptions(d).experiments.length)) {
+      const c = { ...hpfxDefaults(d, now), experiments: hpfxOptions(d).experiments };
+      const p = hpfxPlan(d, d.vars.map(v => v.id), c, now);
+      expect(new Set(p.links).size).toBe(p.links.length);
+      expect(p.listing!.patterns).toHaveLength(p.links.length);
+      expect(p.links.length).toBeGreaterThanOrEqual(c.experiments.length);
+    }
+  });
+
+  it('enables local clipping on gridded products and georeferenced features', () => {
+    for (const key of ['GEPS', 'CanSIPS', 'CAPS', 'CanGRD', 'HRDLPS', 'CanDCS-U6', 'HRDPS PROGNOS',
+      'AHCCD', 'Weather summaries', 'HRDPA watersheds', 'Coastal flooding']) {
+      expect(hpfxSubset(get(key)), key).toBe(true);
+    }
+    expect(hpfxSubset(get('AQHI'), ['forecast'])).toBe(true);
+    expect(hpfxSubset(get('AQHI'), ['observation', 'forecast'])).toBe(false);
+    expect(hpfxSubset(get('DPQPE'))).toBe(false);
+    const p = hpfxRequest(plan('HRDPA watersheds', ['WATERSHED-06']), [-68, 45, -66, 47]);
+    expect(p.code).toContain('".shp", ".shx", ".dbf", ".prj"');
+    expect(p.rCode).toContain('".shp", ".shx", ".dbf", ".prj"');
+  });
 });

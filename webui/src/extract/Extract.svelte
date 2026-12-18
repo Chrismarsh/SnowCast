@@ -56,7 +56,7 @@
   const presets = $derived(product ? geoPresets(product) : []);
   const supported = $derived(new Set(product ? geoFields(product).map(f => f.id) : []));
   const curated = $derived(product && ids.every(id => supported.has(id)));
-  const region = $derived(dataset && (dataset.provider !== 'HPFX' || hpfxSubset(dataset)));
+  const region = $derived(dataset && (dataset.provider !== 'HPFX' || hpfxSubset(dataset, ids)));
   const domain = $derived(product ? geoDomain(product) : catalogue ? fromExtent(catalogue.bounds)
     : archive || dataset?.key === 'HRDPS' ? hrdpsDomain
     : dataset?.key.startsWith('CAPS') ? geoDomain('CAPS')
@@ -236,11 +236,12 @@
 <dialog bind:this={help} aria-label="How to use">
   <div class="row"><h2>How to use</h2><button class="link" aria-label="Close help" onclick={() => help.close()}>Close</button></div>
   <ol>
-    <li>Filter the dataset list by source or category. Search by model, variable, height or ID. Choose a source beside its coverage dates. The list stays open above the variables.</li>
+    <li>Filter by source, category, data type or spatial resolution. Search by model, variable, height or ID. Choose a source beside its coverage dates. The list stays open above the variables.</li>
     <li>Use Info beside a variable to check its meaning, units and source identifier. Select variables or a land modelling preset. CHM adds wind direction to the seven LSM forcing fields. Set your model’s wind height to match.</li>
     <li>Where regional selection is available, expand the map, drag the box or draw a new one. You can enter WGS84 coordinates below the map. Use negative longitudes west of Greenwich. The map sets download bounds only.</li>
     <li>Choose the inclusive UTC dates or forecast run and times. Some products have different dates by field or station. On desktop, drag the divider to resize the sidebar. Double-click to reset.</li>
-    {#if direct}<li>Use Download NetCDF for small SnowCast and supported GeoMet selections, up to 25 MiB of uncompressed data and 60 GeoMet requests.</li>{/if}
-    <li>Use the Python or R script buttons to preview, copy or save the code. Install the packages listed at the top and run it locally. Other products offer links to the provider's files. Check output paths before running a script, as existing files may be overwritten.</li>
+    <li>For climate projections, check the experiments you need. HPFX shows the selected fields for each experiment and skips unavailable combinations.</li>
+    <li>Download NetCDF supports small SnowCast and selected GeoMet requests up to 25 MiB of uncompressed data and 60 GeoMet requests. When the button is disabled, the message below explains why.</li>
+    <li>Switch between Python and R to preview, copy or save the code. Install the packages listed at the top and run it locally. Other products offer links to the provider's files. Check output paths before running a script, as existing files may be overwritten.</li>
   </ol>
 </dialog>

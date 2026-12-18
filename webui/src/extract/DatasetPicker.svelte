@@ -2,6 +2,7 @@
   import { tick } from 'svelte';
   import type { Dataset } from './catalogue';
   import { allDatasets, allSources, searchDatasets } from './picker';
+  import { resolutionOptions, spatialInfo, type DataType } from './spatial';
 
   let { datasets, dataset, sections, onchoose, onabout }: {
     datasets: Dataset[]; dataset: Dataset | undefined; sections: Record<string, string>;
@@ -15,9 +16,12 @@
   let list = $state<HTMLDivElement>()!;
   let filter = $state('');
   let source = $state(allSources);
+  let dataType = $state<DataType | ''>('');
+  let resolution = $state('');
+  const resolutions = $derived(resolutionOptions(datasets));
   // Follow the initial SnowCast project as it loads, until the user chooses a category.
   let category = $state<string>();
-  const results = $derived(searchDatasets(datasets, sections, source, filter));
+  const results = $derived(searchDatasets(datasets, sections, source, filter, dataType, resolution));
   const requested = $derived(category ?? dataset?.cat ?? allDatasets);
   const active = $derived(results.counts[requested] ? requested : allDatasets);
   const rows = $derived(results.rows.filter(r => active === allDatasets || r.dataset.cat === active));
@@ -43,9 +47,16 @@
     }
   });
 
+  function filterChanged() {
+    category ??= allDatasets;
+    list.scrollTop = 0;
+  }
+
   async function showSelected() {
     filter = '';
     source = allSources;
+    dataType = '';
+    resolution = '';
     category = undefined;
     await tick();
     const selected = list.querySelector<HTMLButtonElement>('[data-dataset][aria-pressed=true]');
@@ -53,7 +64,7 @@
   }
 
   function shortcuts(event: KeyboardEvent) {
-    if (event.isComposing || !catalogue.contains(event.target as Node)) return;
+    if (event.isComposing || event.target instanceof HTMLSelectElement || !catalogue.contains(event.target as Node)) return;
     if (event.key === 'Escape' && event.target !== search) {
       event.preventDefault();
       search.focus();
@@ -92,9 +103,34 @@
       <div class="providers" role="group" aria-label="Filter by source">
         {#each sources as s}
           <button data-source={s} aria-pressed={source === s}
-            onclick={() => { source = s; list.scrollTop = 0; }}>{s}</button>
+            onclick={() => { source = s; filterChanged(); }}>{s}</button>
         {/each}
       </div>
+    </div>
+    <div class="facets">
+      <label>Data type
+        <select value={dataType} onchange={event => {
+          dataType = event.currentTarget.value as DataType | '';
+          if (dataType === 'Point') resolution = '';
+          filterChanged();
+        }}>
+          <option value="">All types</option>
+          <option>Point</option>
+          <option>Spatial</option>
+        </select>
+      </label>
+      <label>Spatial resolution
+        <select value={resolution} disabled={dataType === 'Point'} onchange={event => {
+          resolution = event.currentTarget.value;
+          filterChanged();
+        }}>
+          <option value="">{dataType === 'Point' ? 'No grid' : 'All resolutions'}</option>
+          {#each resolutions as size (size)}
+            <option value={size}>{size}</option>
+          {/each}
+        </select>
+      </label>
+      <span>Point includes stations and locations. Spatial includes grids, maps and areas.</span>
     </div>
     <div class="browse">
       <div class="categories" bind:this={categories} role="group" aria-label="Category">
@@ -114,7 +150,7 @@
           <span role="status">{rows.length} {rows.length === 1 ? 'dataset' : 'datasets'}</span>
         </div>
         <div class="columns caption">
-          <span>Dataset</span><span>Grid</span><span>Temporal coverage</span><span>Source</span>
+          <span>Dataset</span><span>Grid / type</span><span>Temporal coverage</span><span>Source</span>
         </div>
         <div class="list" bind:this={list}>
           {#each rows as row, index (row.dataset.row)}
@@ -125,7 +161,7 @@
             {/if}
             <div class="result" class:selected>
               <div class="label"><b>{d.key}</b> {d.name}</div>
-              <span class="grid">{d.res || '—'}</span>
+              <span class="grid">{spatialInfo(d).grid}</span>
               <div class="options">
                 {#each row.choices as option, i (option.dataset.id)}
                   {@const item = option.dataset}
@@ -133,7 +169,7 @@
                   {@const lead = coverage.lead ? ' · up to ' + coverage.lead + ' ahead' : ''}
                   <button data-dataset={item.id} aria-pressed={item.id === dataset?.id}
                     class:rowDefault={selected ? item.id === dataset?.id : i === 0}
-                    aria-label={[item.key, item.name, item.source, item.res, coverage.short + lead].filter(Boolean).join(' · ')}
+                    aria-label={[item.key, item.name, item.source, spatialInfo(item).grid, coverage.short + lead].join(' · ')}
                     title={coverage.detail} onclick={() => onchoose(item, option.filter)}>
                     <span class="period"><span>{coverage.short}</span>
                       {#if coverage.lead}<span class="lead">+{coverage.lead}</span>{/if}
@@ -161,7 +197,7 @@
 <div class="selection" id="selection" tabindex="-1" aria-label="Data source" role="status">
   {#if dataset}
     <b>{dataset.key}</b><span class="name">{dataset.name}</span>
-    <span class="meta">{dataset.res}<strong>{dataset.source}</strong></span>
+    <span class="meta">{spatialInfo(dataset).grid}<strong>{dataset.source}</strong></span>
   {/if}
 </div>
 
@@ -190,7 +226,19 @@
     background: var(--panel); border: 1px solid var(--ui-border, #c4d4d7); border-radius: 10px;
     overflow: hidden;
   }
-  .filters { padding: 12px 16px; border-bottom: 1px solid var(--border); gap: 20px; flex: none; }
+  .filters { padding: 12px 16px 10px; gap: 20px; flex: none; }
+  .facets, .facets label { display: flex; align-items: center; gap: 8px; }
+  .facets {
+    gap: 20px; padding: 0 16px 10px; color: var(--secondary); font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+  .facets label { font-weight: 600; white-space: nowrap; }
+  .facets span { margin-left: auto; font-size: 12px; color: var(--muted); text-wrap: balance; }
+  .facets select {
+    padding: 0 7px; height: 34px; border-radius: 6px; font-weight: 500;
+    background: var(--panel); border: 1px solid var(--ui-border-strong, #c7d5d9);
+  }
+  .facets select:disabled { color: var(--muted); background: var(--soft); cursor: default; }
   input {
     flex: 1; height: 42px; background: var(--panel); border: 1px solid var(--ui-border-strong, #c7d5d9);
     border-radius: 6px; padding: 0 14px; font-size: 14.5px; font-weight: 450;
@@ -238,7 +286,7 @@
   .heading span { font-size: 13px; color: var(--muted); white-space: nowrap; flex-shrink: 0; }
   .columns, .result {
     --service: 94px; --spacing: 12px;
-    display: grid; grid-template-columns: minmax(0,1fr) 75px 204px var(--service);
+    display: grid; grid-template-columns: minmax(0,1fr) 87px 204px var(--service);
     gap: var(--spacing); align-items: center;
   }
   .columns { padding: 4px 22px 9px; border-bottom: 1px solid var(--border); }
@@ -286,13 +334,15 @@
   @container (max-width: 880px) {
     .browse { grid-template-columns: 204px minmax(0,1fr); }
     .providers button { padding: 0 9px; }
-    .columns, .result { --service: 84px; --spacing: 9px; grid-template-columns: minmax(0,1fr) 66px 187px var(--service); }
+    .columns, .result { --service: 84px; --spacing: 9px; grid-template-columns: minmax(0,1fr) 81px 187px var(--service); }
     .result { font-size: 13px; }
     .label b { font-size: 14px; }
     .service, .lead { font-size: 12px; }
   }
   @container (max-width: 798px) {
     .filters { flex-wrap: wrap; gap: 8px; padding: 12px; }
+    .facets { gap: 12px; padding: 0 12px 10px; }
+    .facets span { display: none; }
     input { flex-basis: 100%; }
     .browse { display: flex; flex-direction: column; height: clamp(315px, 41dvh, 435px); }
     .categories { flex-direction: row; flex: none; padding: 6px 8px; gap: 5px; background: var(--panel); border: 0; }
@@ -306,7 +356,7 @@
     .heading span, .foot { font-size: 11px; }
     .foot { padding: 6px 12px; }
     .caption { font-size: 10px; letter-spacing: .6px; }
-    .columns, .result { --service: 80px; --spacing: 7px; grid-template-columns: minmax(0,1fr) 62px 174px var(--service); }
+    .columns, .result { --service: 80px; --spacing: 7px; grid-template-columns: minmax(0,1fr) 76px 174px var(--service); }
     .columns { padding: 5px 13px; }
     .result { padding: 0 6px; font-size: 12px; }
     .grid { font-size: 12px; }
@@ -320,6 +370,9 @@
     .providers button { font-size: 12px; padding: 0 6px; }
   }
   @container (max-width: 550px) {
+    .facets { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; font-size: 12px; }
+    .facets label { display: grid; gap: 4px; }
+    .facets select { padding: 0 3px; }
     .providers { width: 100%; gap: 0; display: grid; grid-template-columns: 1.27fr .91fr .76fr 1.12fr 1.13fr; }
     .providers button { padding: 0 2px; font-size: 12px; }
     .columns, .result { grid-template-columns: minmax(0,1fr) var(--service); gap: 0 10px; }
@@ -334,6 +387,7 @@
   }
   @container (max-width: 350px) {
     .filters { padding: 8px; }
+    .facets { padding: 0 8px 6px; }
     .providers { grid-template-columns: 1.38fr .99fr .76fr 1.2fr 1.2fr; }
     .columns, .result { --service: 74px; }
     .lead, .providers button { font-size: 11px; }

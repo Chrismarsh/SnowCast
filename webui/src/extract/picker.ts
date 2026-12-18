@@ -1,4 +1,5 @@
 import type { Dataset, Field } from './catalogue';
+import { spatialInfo, type DataType } from './spatial';
 
 export const allSources = 'All sources';
 export const allDatasets = 'All datasets';
@@ -32,15 +33,24 @@ export function matchesField(field: Field, terms: string[]): boolean {
 type Option = { dataset: Dataset; filter: string };
 type Row = { dataset: Dataset; choices: Option[] };
 
-export function searchDatasets(datasets: Dataset[], sections: Record<string, string>, source: string, query: string) {
+export function searchDatasets(datasets: Dataset[], sections: Record<string, string>, source: string, query: string,
+    type: DataType | '' = '', resolution = '') {
   const terms = tokenize(query);
   const rows = new Map<string, Row>();
   const counts: Record<string, number> = {};
   for (const d of datasets) {
     if (source !== allSources && source !== d.provider) continue;
-    const title = normalize([d.key, d.name, d.res, d.cat, d.source, d.keywords, sections[d.cat], d.kind].join(' '));
+    const info = spatialInfo(d);
+    if (type && info.type !== type) continue;
+    if (resolution && !info.resolutions.includes(resolution)) continue;
+    const multipleGrids = info.resolutions.length > 1;
+    const title = normalize([d.key, d.name, multipleGrids ? '' : info.grid, d.cat, d.source,
+      d.keywords, sections[d.cat], d.kind].join(' '));
     // Pass just the variable part of e.g. "HRDPS wind 40 m" to the next step.
     const rest = terms.filter(t => height.test(t) || !title.includes(t));
+    // RDPA and CanSIPS collection IDs encode their grid. Forward the selected
+    // size so the first suggested collection also uses the requested spacing.
+    if (resolution && multipleGrids) rest.push(normalize(resolution));
     if (rest.length && !d.vars.some(v => matchesField(v, rest))) continue;
     if (!rows.has(d.row)) {
       rows.set(d.row, { dataset: d, choices: [] });
