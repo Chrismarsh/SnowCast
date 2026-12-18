@@ -48,7 +48,6 @@ export class TerrainMap {
   private resize: ResizeObserver;
   private renderKey;
   private styleReady = false;
-  private loaded = false;
   private disposed = false;
   private lastError = '';
   private attribution = new AttributionControl({ compact: false });
@@ -74,8 +73,16 @@ export class TerrainMap {
       const message = `3D terrain: ${event.error.message}`;
       if (message !== this.lastError) { this.lastError = message; this.error(message); }
     });
-    this.map.on('style.load', () => { if (!this.disposed) { this.styleReady = true; this.setBasemap(this.basemap); } });
-    this.map.on('load', () => { if (!this.disposed) { this.loaded = true; this.sync(); } });
+    this.map.on('style.load', () => {
+      if (this.disposed) return;
+      this.styleReady = true;
+      this.setBasemap(this.basemap);
+      // Scientific layers can load and draw as soon as the style exists. The
+      // map's load event also waits for remote imagery and elevation tiles.
+      this.sync();
+    });
+    // Elevation can refine the pitched footprint after the first snow texture.
+    this.map.on('load', () => this.sync());
     this.map.on('moveend', () => { this.sync(); this.changed(); });
     this.map.on('mousemove', event => hover([event.lngLat.lng, event.lngLat.lat], [event.point.x, event.point.y]));
     this.map.on('mouseout', () => hover(null, [0, 0]));
@@ -123,7 +130,7 @@ export class TerrainMap {
   }
 
   private sync() {
-    if (!this.loaded || this.disposed) return;
+    if (!this.styleReady || this.disposed) return;
     const extent = transformExtent(this.extent(), 'EPSG:4326', 'EPSG:3857');
     if (!extent.every(Number.isFinite)) return;
     // Keep the full pitched footprint with a bounded texture. The flat map is
@@ -146,7 +153,7 @@ export class TerrainMap {
   }
 
   private queueTexture() {
-    if (this.frame || !this.loaded || this.disposed) return;
+    if (this.frame || !this.styleReady || this.disposed) return;
     this.frame = requestAnimationFrame(() => { this.frame = 0; this.texture(); });
   }
 

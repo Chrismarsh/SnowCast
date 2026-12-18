@@ -676,6 +676,12 @@ cover site navigation, full-domain reset, date/point preservation, and dismissal
   reported change requires a valid first frame and a valid selected frame.
 - Playback waits for the selected raster's viewport to render before changing
   the displayed timestamp. Basemap loading does not hold back a ready raster.
+  On startup, basemap requests begin alongside the simulation catalogue. A
+  shared camera is restored immediately; otherwise an initial overview is
+  replaced by the published model-domain view once the catalogue is available.
+  Basemap tiles and model rasters can appear independently. Larger catalogue
+  and frame-loading indicators remain visible while model data are pending,
+  with compact sizing on mobile and reduced-motion support.
   Direct byte-range reads bypass geotiff.js 3.1's shared block cache: a live
   zoomed SWE check reproduced an internal `AggregateError: Request failed`
   after every HTTP request had succeeded, with required blocks missing from
@@ -967,6 +973,11 @@ transparent texture and MapLibre drapes it over the terrain. This preserves
 model COG reprojection, differences, zero masks, CaLDAS, satellite and ski
 layers. Point queries still sample the original data at the clicked geographic
 location. CANSWE station clicks open the station or cluster list.
+Scientific rendering starts as soon as the 3D style is initialized, without
+waiting for satellite imagery or elevation downloads to finish. The texture
+footprint is refreshed when terrain finishes loading. The Canvas renderer is
+selected before model requests begin, avoiding a restart when the 3D module
+arrives.
 The texture is capped at 2048 pixels on its longest side and refreshed after
 navigation and layer changes. During a pan, the previous texture remains at its
 original geographic location until the new view renders. This bounds GPU memory,

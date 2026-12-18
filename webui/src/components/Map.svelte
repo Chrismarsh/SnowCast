@@ -170,7 +170,7 @@
       if (rendering.mode !== 'canvas') { rendering.mode = 'canvas'; models.retry(); }
       terrainActive = true;
       terrain = new TerrainMap(terrainTarget, map, { ...view, pitch: terrainPitch, bearing: terrainBearing }, () => {
-        if (terrain) { terrainPitch = terrain.map.getPitch(); terrainBearing = terrain.map.getBearing(); onviewchange(terrain.viewState(), terrain.extent()); }
+        if (terrain) { terrainPitch = terrain.map.getPitch(); terrainBearing = terrain.map.getBearing(); if (fitted) onviewchange(terrain.viewState(), terrain.extent()); }
       }, message => terrainError = message, lonLat => {
         const pixel = terrain?.pixel(lonLat);
         if (pixel && pickStation(pixel)) return;
@@ -205,6 +205,9 @@
     const probe = preference === 'canvas' ? null : document.createElement('canvas').getContext('webgl2');
     rendering = new RendererSelection(preference, !!probe, rememberRenderer);
     probe?.getExtension('WEBGL_lose_context')?.loseContext();
+    // Terrain composites Canvas layers. Choose that renderer before COGs can
+    // arrive, avoiding a cancelled first read when the 3D module finishes.
+    if (isTerrainBasemap(basemap)) rendering.mode = 'canvas';
     base = new TileLayer({ preload: 0 });
     baseLabels = new TileLayer({ preload: 0, zIndex: 1 });
     satelliteLayer = new TileLayer({ zIndex: 20, preload: 0, cacheSize: 64, visible: false, minZoom: HLS_MIN_ZOOM - 0.001 });
@@ -233,7 +236,7 @@
         source: marker, zIndex: 50,
         style: new Style({ image: new Circle({ radius: 7, fill: new Fill({ color: '#08777a' }), stroke: new Stroke({ color: 'white', width: 3 }) }) }),
       })],
-      // Restore a shared view before loading tiles; otherwise await domain bounds.
+      // Restore a shared view before loading tiles.
       view: new View({ projection: 'EPSG:3857', maxZoom: MAP_MAX_ZOOM,
         ...(initialView ? { center: fromLonLat([initialView.lon, initialView.lat]), zoom: initialView.zoom } : {}),
       }),
@@ -242,10 +245,18 @@
       ready: (id, errors) => onready(id, errors), error: message => onerror(message), slow: id => onslow(id),
     });
     fitted = !!initialView;
+    if (!fitted) {
+      // Start basemap requests alongside the catalogue. This provisional view
+      // is still fitted to the actual project bounds when the first frame is
+      // selected, and is not written into the shared URL.
+      map.getView().fit(transformExtent(bounds, 'EPSG:4326', map.getView().getProjection()), {
+        padding: [65, 30, 165, 30],
+      });
+    }
     map.on('moveend', () => {
       queueSatelliteStatus();
       const view = viewState();
-      if (view && !terrainActive) onviewchange(view, transformExtent(map.getView().calculateExtent(map.getSize()), map.getView().getProjection(), 'EPSG:4326'));
+      if (view && !terrainActive && fitted) onviewchange(view, transformExtent(map.getView().calculateExtent(map.getSize()), map.getView().getProjection(), 'EPSG:4326'));
     });
     map.on('change:size', () => { if (!terrainActive) map.setPixelRatio(displayPixelRatio(window.devicePixelRatio, map.getSize() || [1, 1], lowDetail)); });
     map.on('singleclick', e => {
